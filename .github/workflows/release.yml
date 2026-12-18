@@ -1,0 +1,120 @@
+# Tests, versions, builds and publishes Bytebloom, one stage after the other:
+#
+#   test -> version -> build (Windows, Linux) -> release -> arch-repo
+#
+#   Push a tag like v1.2.0  ->  every stage: a GitHub release that installed copies of the game find and update
+#                               themselves from (scripts/core/Updater.cs), then the [devstarbyte] pacman repo.
+#                               v1.3.0-beta.1 tags become pre-releases (bytebloom-beta only).
+#   Run it by hand (Actions tab -> Release -> Run workflow)  ->  test, version and build only; downloads appear
+#                               as artifacts of the run.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  VPK_VERSION: "1.2.161"
+
+jobs:
+  
+
+  # One version for every build: the tag (v1.2.0 -> 1.2.0), or a dev version for runs by hand.
+  version:
+    name: Version
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      value: ${{ steps.version.outputs.value }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - id: version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            ver="${GITHUB_REF_NAME#v}"
+          else
+            ver="0.0.1-dev.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "value=$ver" >> "$GITHUB_OUTPUT"
+          [[ "$ver" == *-* ]] && echo "prerelease=true" >> "$GITHUB_OUTPUT" || echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          echo "Bytebloom $ver" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build ${{ matrix.rid }}
+    needs: version
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Godot exports Windows builds from Linux too.
+        rid: [win-x64, linux-x64]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-godot
+
+      - name: Install tools
+        run: |
+          dotnet tool install -g vpk --version "$VPK_VERSION"
+          sudo apt-get update -q && sudo apt-get install -y -q squashfs-tools
+
+      - name: Build installer
+        env:
+          RID: ${{ matrix.rid }}
+          VERSION: ${{ needs.version.outputs.value }}
+        run: bash .github/scripts/package.sh "$RID" "$VERSION" dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Bytebloom-${{ matrix.rid }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [version, build]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          # vX.Y.Z-beta.N tags are pre-releases: installed copies on a stable version skip them
+          pre=""
+          [ "$PRERELEASE" = true ] && pre="--prerelease"
+
+          # Only what players or the updater use: Velopack reads releases.<rid>.json and the .nupkg files.
+          # assets.*.json is vpk's own upload list; RELEASES-* is only for apps coming from Squirrel.
+          rm -f dist/assets.*.json dist/RELEASES-*
+
+          # Download links on top; GitHub's generated changelog goes below them
+          dl="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          cat > notes.md <<EOF
+          ## Downloads
+
+          | | Installer | No install |
+          |---|---|---|
+          | **Windows** | [ByteRPG-win-x64-Setup.exe]($dl/ByteRPG-win-x64-Setup.exe) | [Portable.zip]($dl/ByteRPG-win-x64-Portable.zip) |
+          | **Linux** | [ByteRPG-linux-x64.AppImage]($dl/ByteRPG-linux-x64.AppImage) | Arch: \`sudo pacman -S bytebloom\` from [devstarbyte] |
+
+          Installed copies update themselves. The .nupkg and releases.*.json files are for the updater.
+
+          EOF
+
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Bytebloom $GITHUB_REF_NAME" \
+            --notes-file notes.md \
+            --generate-notes $pre
+
+ 
