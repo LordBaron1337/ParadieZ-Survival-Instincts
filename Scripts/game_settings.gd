@@ -63,6 +63,24 @@ const SKIN_TONE_LABELS: Array[String] = ["Pale", "Light", "Medium", "Tan", "Deep
 func _ready() -> void:
 	load_settings()
 	apply_all()
+	# SSAO lives on the WorldEnvironment of the game scene, so re-apply whenever a scene loads.
+	get_tree().scene_changed.connect(_apply_environment)
+
+
+# Settings-screen values only; character customization is left alone.
+const SETTING_KEYS: Array[String] = [
+	"mouse_sensitivity", "invert_y",
+	"fullscreen", "borderless", "vsync", "resolution_index", "fps_limit_index",
+	"render_scale", "overall_quality", "msaa_index", "fxaa_enabled", "ssao_enabled", "shadow_quality",
+	"master_volume", "music_volume", "sfx_volume", "ambient_volume",
+]
+
+
+func reset_to_defaults() -> void:
+	var defaults: Node = get_script().new()
+	for key in SETTING_KEYS:
+		set(key, defaults.get(key))
+	defaults.free()
 
 
 func load_settings() -> void:
@@ -146,17 +164,18 @@ func apply_all() -> void:
 
 func apply_video() -> void:
 	# Window mode
+	# Godot's WINDOW_MODE_FULLSCREEN is already borderless; exclusive is the "real" fullscreen.
 	if fullscreen:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
 	elif borderless:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
 		var idx: int = clampi(resolution_index, 0, RESOLUTIONS.size() - 1)
 		DisplayServer.window_set_size(RESOLUTIONS[idx])
+		var screen := DisplayServer.window_get_current_screen()
+		DisplayServer.window_set_position(DisplayServer.screen_get_position(screen) + (DisplayServer.screen_get_size(screen) - RESOLUTIONS[idx]) / 2)
 
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 
@@ -179,7 +198,8 @@ func _apply_viewport_quality() -> void:
 
 	viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if fxaa_enabled else Viewport.SCREEN_SPACE_AA_DISABLED
 
-	# SSAO/SSIL/SDFGI toggles are WorldEnvironment-level in Forward+; we apply what we can on the viewport.
+	_apply_environment()
+
 	# Use positional shadow atlas size as a practical "shadow quality" lever.
 	match shadow_quality:
 		0:
@@ -193,6 +213,12 @@ func _apply_viewport_quality() -> void:
 
 	# Overall quality presets adjust a bundle (only when explicitly chosen via UI; values are persisted).
 	# The individual fields remain the source of truth; preset application is handled by the menu when user picks a preset.
+
+
+func _apply_environment() -> void:
+	var world := get_viewport().find_world_3d()
+	if world and world.environment:
+		world.environment.ssao_enabled = ssao_enabled
 
 
 func apply_quality_preset(preset: int) -> void:

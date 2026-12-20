@@ -512,28 +512,7 @@ func _on_save_pressed() -> void:
 
 
 func _on_reset_pressed() -> void:
-	GameSettings.mouse_sensitivity = 0.003
-	GameSettings.invert_y = false
-	GameSettings.fullscreen = false
-	GameSettings.borderless = false
-	GameSettings.vsync = true
-	GameSettings.resolution_index = 1
-	GameSettings.fps_limit_index = 0
-	GameSettings.render_scale = 1.0
-	GameSettings.overall_quality = 2
-	GameSettings.msaa_index = 1
-	GameSettings.fxaa_enabled = false
-	GameSettings.ssao_enabled = true
-	GameSettings.shadow_quality = 2
-	GameSettings.master_volume = 1.0
-	GameSettings.music_volume = 0.8
-	GameSettings.sfx_volume = 0.8
-	GameSettings.ambient_volume = 0.8
-	GameSettings.player_name = "Survivor"
-	GameSettings.body_color = Color(0.2, 0.36, 0.52, 1.0)
-	GameSettings.accent_color = Color(0.18, 0.2, 0.24, 1.0)
-	GameSettings.visor_color = Color(0.08, 0.1, 0.14, 1.0)
-	GameSettings.skin_tone_index = 1
+	GameSettings.reset_to_defaults()
 	_load_from_settings()
 	_refresh_preview()
 	GameSettings.apply_all()

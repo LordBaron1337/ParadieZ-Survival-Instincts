@@ -15,6 +15,11 @@ extends CharacterBody3D
 @export_group("Kamera")
 @export var mouse_sensitivity: float = 0.003
 
+# --- Animation ---
+@export_group("Animation")
+@export var limb_swing_deg: float = 35.0
+@export var step_rate: float = 1.6  # Schritte pro Meter
+
 
 # =============================================================
 # INTERNE VARIABLEN - HIER NICHTS ÄNDERN
@@ -26,6 +31,18 @@ extends CharacterBody3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var is_sprinting: bool = false
 
+# Prozedurale Animation: Gliedmaßen drehen um Schulter/Hüfte (y-Höhe des Gelenks).
+const LIMB_PIVOTS := {
+	"LeftArm": 1.23, "RightArm": 1.23,
+	"LeftLeg": 0.70, "RightLeg": 0.70,
+	"LeftFoot": 0.70, "RightFoot": 0.70,
+}
+var _base_xforms := {}
+var _anim_phase: float = 0.0
+var _swing: float = 0.0
+var _air: float = 0.0
+var _idle_time: float = 0.0
+
 
 # =============================================================
 # START
@@ -33,6 +50,8 @@ var is_sprinting: bool = false
 
 func _ready() -> void:
 	_apply_customization()
+	for n in LIMB_PIVOTS.keys() + ["Body", "Head", "Visor", "Backpack"]:
+		_base_xforms[n] = get_node("Model/" + n).transform
 	var gs := _get_game_settings()
 	if gs:
 		mouse_sensitivity = float(gs.mouse_sensitivity)
@@ -173,3 +192,46 @@ func _physics_process(delta: float) -> void:
 	velocity.z = direction.z * current_speed
 
 	move_and_slide()
+	_animate(delta)
+
+
+# =============================================================
+# ANIMATION (prozedural, ohne Skelett)
+# =============================================================
+
+func _animate(delta: float) -> void:
+	var ground_speed := Vector2(velocity.x, velocity.z).length()
+	var on_floor := is_on_floor()
+
+	# Schrittphase läuft mit zurückgelegter Strecke -> Füße rutschen nicht.
+	if on_floor:
+		_anim_phase = fmod(_anim_phase + ground_speed * step_rate * PI * delta, TAU)
+	var target_swing := clampf(ground_speed / speed, 0.0, 1.0) * deg_to_rad(limb_swing_deg)
+	if is_sprinting:
+		target_swing *= 1.3
+	_swing = lerpf(_swing, target_swing if on_floor else 0.0, 1.0 - exp(-10.0 * delta))
+	_air = lerpf(_air, 0.0 if on_floor else 1.0, 1.0 - exp(-8.0 * delta))
+	_idle_time += delta
+
+	var s := sin(_anim_phase) * _swing
+	# Luft-Pose: Arme leicht hoch/zur Seite, Beine angewinkelt.
+	var arm_air := deg_to_rad(-25.0) * _air
+	var angles := {
+		"LeftArm": -s + arm_air, "RightArm": s + arm_air,
+		"LeftLeg": s + deg_to_rad(20.0) * _air, "RightLeg": -s - deg_to_rad(10.0) * _air,
+	}
+	angles["LeftFoot"] = angles["LeftLeg"]
+	angles["RightFoot"] = angles["RightLeg"]
+
+	for n in angles:
+		var base: Transform3D = _base_xforms[n]
+		var pivot_pos := Vector3(base.origin.x, LIMB_PIVOTS[n], base.origin.z)
+		var rot := Basis(Vector3.RIGHT, angles[n])
+		get_node("Model/" + n).transform = Transform3D(rot * base.basis, pivot_pos + rot * (base.origin - pivot_pos))
+
+	# Oberkörper: Wippen beim Gehen, Atmen im Stand.
+	var bob := absf(cos(_anim_phase)) * 0.04 * (_swing / maxf(deg_to_rad(limb_swing_deg), 0.001))
+	var breathe := sin(_idle_time * 2.0) * 0.008 * (1.0 - clampf(ground_speed, 0.0, 1.0))
+	for n in ["Body", "Head", "Visor", "Backpack"]:
+		var base: Transform3D = _base_xforms[n]
+		get_node("Model/" + n).transform = base.translated(Vector3(0, bob + breathe, 0))
