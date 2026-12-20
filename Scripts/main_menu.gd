@@ -1,4 +1,4 @@
-﻿extends Control
+extends Control
 
 # -------------------------------------------------------------------
 # PARADIEZ: SURVIVAL INSTINCT - Main Menu
@@ -100,9 +100,9 @@ var _transitioning: bool = false
 var _bg_time: float = 0.0
 var _parallax_origin: Vector2 = Vector2.ZERO
 
-const ACCENT := Color(0.651, 0.365, 0.227, 1.0) # rust #A65D3A
-const TEXT_PRIMARY := Color(0.761, 0.722, 0.639, 1.0) # bone #C2B8A3
-const TEXT_MUTED := Color(0.541, 0.604, 0.557, 1.0) # #8A9A8E
+const ACCENT := Color(1.0, 0.369, 0.478, 1.0) # flamingo #FF5E7A
+const TEXT_PRIMARY := Color(0.949, 0.902, 0.816, 1.0) # bone #F2E6D0
+const TEXT_MUTED := Color(0.659, 0.576, 0.706, 1.0) # lavender #A893B4
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -136,7 +136,7 @@ func _process(delta: float) -> void:
 
 
 func _setup_particles() -> void:
-	_configure_dust_particles(particles_back, 28, 18.0, 42.0, Color(0.75, 0.72, 0.64, 0.18), 0.6)
+	_configure_dust_particles(particles_back, 28, 18.0, 42.0, Color(1.0, 0.75, 0.8, 0.16), 0.6)
 	_configure_dust_particles(particles_front, 16, 10.0, 26.0, Color(0.82, 0.76, 0.66, 0.12), 0.9)
 
 
@@ -227,7 +227,7 @@ func _populate_controls_list() -> void:
 
 	var note := Label.new()
 	note.text = "Full key rebinding is not configured in this project yet."
-	note.add_theme_color_override("font_color", Color(0.65, 0.52, 0.42, 1.0))
+	note.add_theme_color_override("font_color", TEXT_MUTED)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 13)
 	controls_list.add_child(note)

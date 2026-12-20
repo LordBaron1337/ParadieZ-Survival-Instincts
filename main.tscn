@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://b4tkplvh7fq40" path="res://addons/sky_3d/src/SkyDome.gd" id="12_getpj"]
 [ext_resource type="Script" uid="uid://cjmkcj8hwm7ts" path="res://addons/sky_3d/src/TimeOfDay.gd" id="13_ryguw"]
 [ext_resource type="PackedScene" uid="uid://dwme8bchs1ar3" path="res://Scenes/hud.tscn" id="14_w48qg"]
+[ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="15_pause"]
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_h2yge"]
 _shader_parameters = {
@@ -203,3 +204,5 @@ current_time = 10.06716000000004
 day = 10
 
 [node name="HUD" parent="." unique_id=830705404 instance=ExtResource("14_w48qg")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("15_pause")]
