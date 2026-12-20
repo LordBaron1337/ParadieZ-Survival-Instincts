@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://dwme8bchs1ar3"]
+
+[ext_resource type="Script" uid="uid://bd700e1iobeux" path="res://Scripts/ring_anzeige.gd" id="1_e0onf"]
+[ext_resource type="Texture2D" uid="uid://chqaj85d6c81b" path="res://UI/icon_health.png" id="2_t1xeu"]
+[ext_resource type="Texture2D" uid="uid://mjj5qy2qwvf0" path="res://UI/icon_stamina.png" id="3_36asn"]
+[ext_resource type="Texture2D" uid="uid://dbc6v60d60xn6" path="res://UI/icon_hunger.png" id="4_8jye8"]
+[ext_resource type="Texture2D" uid="uid://cpo5vshllpwee" path="res://UI/icon_water.png" id="5_43w4t"]
+
+[node name="HUD" type="CanvasLayer" unique_id=830705404]
+
+[node name="Anzeigen" type="HBoxContainer" parent="." unique_id=1795117383]
+offset_left = 4.0
+offset_top = 562.0
+offset_right = 256.0
+offset_bottom = 642.0
+
+[node name="Leben" type="Control" parent="Anzeigen" unique_id=808557176]
+layout_mode = 2
+script = ExtResource("1_e0onf")
+icon = ExtResource("2_t1xeu")
+glow_strength = 0.14
+heartbeat_only_on_damage = false
+heartbeat_duration = 0.0
+
+[node name="Ausdauer" type="Control" parent="Anzeigen" unique_id=1861093308]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+script = ExtResource("1_e0onf")
+stat_name = "stamina"
+icon = ExtResource("3_36asn")
+symbol_text = "S"
+ring_color = Color(0.101960786, 0, 0.89411765, 1)
+glow_strength = 0.14
+heartbeat_only_on_damage = false
+heartbeat_duration = 0.0
+
+[node name="Hunger" type="Control" parent="Anzeigen" unique_id=1517867090]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+script = ExtResource("1_e0onf")
+stat_name = "hunger"
+icon = ExtResource("4_8jye8")
+ring_color = Color(0.99999994, 0.5846222, 0.25771588, 1)
+glow_strength = 0.14
+heartbeat_only_on_damage = false
+heartbeat_duration = 0.0
+
+[node name="Durst" type="Control" parent="Anzeigen" unique_id=1721913556]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+script = ExtResource("1_e0onf")
+stat_name = "thirst"
+icon = ExtResource("5_43w4t")
+symbol_text = "W"
+ring_color = Color(0.003921569, 1, 1, 1)
+glow_strength = 0.14
+heartbeat_only_on_damage = false
+heartbeat_duration = 0.0

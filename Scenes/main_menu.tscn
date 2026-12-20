@@ -1,0 +1,1629 @@
+﻿[gd_scene format=3 uid="uid://c4m8n2q1r7xys"]
+
+[ext_resource type="Script" path="res://Scripts/main_menu.gd" id="1_menu"]
+
+[sub_resource type="Gradient" id="Gradient_sky"]
+colors = PackedColorArray(0.0431373, 0.054902, 0.0470588, 1, 0.117647, 0.137255, 0.117647, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_sky"]
+gradient = SubResource("Gradient_sky")
+width = 1920
+height = 1080
+fill = 1
+fill_from = Vector2(0.5, 1)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_horizon"]
+colors = PackedColorArray(0.34902, 0.247059, 0.164706, 0.55, 0.34902, 0.247059, 0.164706, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_horizon"]
+gradient = SubResource("Gradient_horizon")
+width = 1920
+height = 500
+fill = 1
+fill_from = Vector2(0.5, 1)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_vignette"]
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0.72)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_vignette"]
+gradient = SubResource("Gradient_vignette")
+width = 512
+height = 512
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 1)
+
+[sub_resource type="Gradient" id="Gradient_fog"]
+colors = PackedColorArray(0.65, 0.66, 0.62, 0.0, 0.65, 0.66, 0.62, 0.18)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_fog"]
+gradient = SubResource("Gradient_fog")
+width = 1920
+height = 400
+fill = 1
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nav_normal"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_color = Color(0.65, 0.36, 0.23, 0)
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nav_hover"]
+bg_color = Color(0.65, 0.36, 0.23, 0.08)
+border_width_left = 2
+border_color = Color(0.65, 0.36, 0.23, 1)
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nav_pressed"]
+bg_color = Color(0.65, 0.36, 0.23, 0.16)
+border_width_left = 2
+border_color = Color(0.78, 0.46, 0.30, 1)
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nav_focus"]
+bg_color = Color(0.65, 0.36, 0.23, 0.06)
+border_width_left = 2
+border_color = Color(0.65, 0.36, 0.23, 0.9)
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.067, 0.086, 0.075, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.227, 0.29, 0.243, 0.9)
+content_margin_left = 24.0
+content_margin_top = 24.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel_soft"]
+bg_color = Color(0.051, 0.067, 0.059, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.227, 0.29, 0.243, 0.6)
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary"]
+bg_color = Color(0.65, 0.36, 0.23, 0.18)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 0.36, 0.23, 0.95)
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary_hover"]
+bg_color = Color(0.65, 0.36, 0.23, 0.32)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.46, 0.30, 1)
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary_pressed"]
+bg_color = Color(0.65, 0.36, 0.23, 0.45)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.86, 0.54, 0.36, 1)
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary"]
+bg_color = Color(0.086, 0.106, 0.094, 0.7)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.40, 0.36, 0.8)
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary_hover"]
+bg_color = Color(0.12, 0.145, 0.125, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.6, 0.56, 0.9)
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary_pressed"]
+bg_color = Color(0.16, 0.19, 0.165, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.72, 0.64, 0.9)
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab"]
+bg_color = Color(0, 0, 0, 0)
+border_width_bottom = 2
+border_color = Color(0.65, 0.36, 0.23, 0)
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_hover"]
+bg_color = Color(0.65, 0.36, 0.23, 0.06)
+border_width_bottom = 2
+border_color = Color(0.65, 0.36, 0.23, 0.7)
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lineedit"]
+bg_color = Color(0.043, 0.055, 0.047, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.37, 0.33, 0.9)
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lineedit_focus"]
+bg_color = Color(0.055, 0.07, 0.06, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 0.36, 0.23, 1)
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_separator"]
+bg_color = Color(0.65, 0.36, 0.23, 0.55)
+content_margin_top = 1.0
+content_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_h"]
+color = Color(0.32, 0.37, 0.33, 0.6)
+thickness = 1
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="BackgroundRoot" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -30.0
+offset_top = -20.0
+offset_right = 30.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Sky" type="TextureRect" parent="BackgroundRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_sky")
+expand_mode = 1
+
+[node name="HorizonGlow" type="TextureRect" parent="BackgroundRoot"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.35
+anchor_right = 1.0
+anchor_bottom = 0.75
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_horizon")
+expand_mode = 1
+
+[node name="BgFXA" type="ColorRect" parent="BackgroundRoot"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.55
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.08, 0.06, 0.55)
+
+[node name="TreelineFar" type="Control" parent="BackgroundRoot"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -0.02
+anchor_top = 0.28
+anchor_right = 1.02
+anchor_bottom = 0.72
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Tree1" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 90.0
+offset_right = 130.0
+offset_bottom = 420.0
+rotation = -0.015
+color = Color(0.035, 0.05, 0.04, 0.95)
+
+[node name="Tree1Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = -10.0
+offset_top = 30.0
+offset_right = 190.0
+offset_bottom = 170.0
+color = Color(0.028, 0.045, 0.032, 0.92)
+
+[node name="Tree2" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = 220.0
+offset_top = 60.0
+offset_right = 340.0
+offset_bottom = 430.0
+rotation = 0.01
+color = Color(0.03, 0.045, 0.035, 0.96)
+
+[node name="Tree2Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = 170.0
+offset_top = -10.0
+offset_right = 400.0
+offset_bottom = 150.0
+color = Color(0.025, 0.042, 0.03, 0.9)
+
+[node name="Tree3" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = 520.0
+offset_top = 100.0
+offset_right = 600.0
+offset_bottom = 430.0
+rotation = -0.02
+color = Color(0.032, 0.046, 0.036, 0.94)
+
+[node name="Tree3Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = 470.0
+offset_top = 40.0
+offset_right = 660.0
+offset_bottom = 170.0
+color = Color(0.026, 0.042, 0.03, 0.9)
+
+[node name="Tree4" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = 820.0
+offset_top = 50.0
+offset_right = 960.0
+offset_bottom = 440.0
+color = Color(0.028, 0.044, 0.033, 0.96)
+
+[node name="Tree4Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = 760.0
+offset_top = -20.0
+offset_right = 1040.0
+offset_bottom = 140.0
+color = Color(0.024, 0.04, 0.03, 0.92)
+
+[node name="Tree5" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = 1150.0
+offset_top = 80.0
+offset_right = 1240.0
+offset_bottom = 430.0
+rotation = 0.012
+color = Color(0.03, 0.045, 0.035, 0.95)
+
+[node name="Tree5Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = 1090.0
+offset_top = 20.0
+offset_right = 1320.0
+offset_bottom = 160.0
+color = Color(0.026, 0.042, 0.03, 0.9)
+
+[node name="Tree6" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = 1500.0
+offset_top = 40.0
+offset_right = 1640.0
+offset_bottom = 440.0
+rotation = -0.008
+color = Color(0.028, 0.043, 0.033, 0.96)
+
+[node name="Tree6Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = 1430.0
+offset_top = -30.0
+offset_right = 1740.0
+offset_bottom = 140.0
+color = Color(0.024, 0.04, 0.03, 0.92)
+
+[node name="Tree7" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = 1780.0
+offset_top = 90.0
+offset_right = 1900.0
+offset_bottom = 440.0
+color = Color(0.032, 0.046, 0.036, 0.94)
+
+[node name="Tree7Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+layout_mode = 0
+offset_left = 1720.0
+offset_top = 30.0
+offset_right = 1980.0
+offset_bottom = 170.0
+color = Color(0.026, 0.042, 0.03, 0.9)
+
+[node name="BgFXB" type="ColorRect" parent="BackgroundRoot"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.62
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.04, 0.035, 0.35)
+
+[node name="RuinsMid" type="Control" parent="BackgroundRoot"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.45
+anchor_top = 0.42
+anchor_right = 0.95
+anchor_bottom = 0.78
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RuinWall1" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 80.0
+offset_right = 260.0
+offset_bottom = 320.0
+color = Color(0.06, 0.07, 0.065, 0.88)
+
+[node name="RuinWall1Top" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 60.0
+offset_right = 120.0
+offset_bottom = 90.0
+color = Color(0.06, 0.07, 0.065, 0.88)
+
+[node name="RuinWindow1" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+layout_mode = 0
+offset_left = 80.0
+offset_top = 130.0
+offset_right = 120.0
+offset_bottom = 180.0
+color = Color(0.22, 0.16, 0.10, 0.25)
+
+[node name="RuinWindow2" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+layout_mode = 0
+offset_left = 160.0
+offset_top = 130.0
+offset_right = 200.0
+offset_bottom = 180.0
+color = Color(0.22, 0.16, 0.10, 0.18)
+
+[node name="RuinWall2" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+layout_mode = 0
+offset_left = 300.0
+offset_top = 120.0
+offset_right = 520.0
+offset_bottom = 330.0
+color = Color(0.05, 0.06, 0.055, 0.9)
+
+[node name="RuinWall2Top" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+layout_mode = 0
+offset_left = 420.0
+offset_top = 90.0
+offset_right = 520.0
+offset_bottom = 130.0
+color = Color(0.05, 0.06, 0.055, 0.9)
+
+[node name="RuinWindow3" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+layout_mode = 0
+offset_left = 350.0
+offset_top = 170.0
+offset_right = 390.0
+offset_bottom = 220.0
+color = Color(0.22, 0.16, 0.10, 0.2)
+
+[node name="RuinBeam" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 150.0
+offset_right = 340.0
+offset_bottom = 162.0
+rotation = 0.18
+color = Color(0.08, 0.07, 0.06, 0.8)
+
+[node name="GroundFogBand" type="TextureRect" parent="BackgroundRoot"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.68
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_fog")
+expand_mode = 1
+
+[node name="ForegroundSilhouette" type="ColorRect" parent="BackgroundRoot"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -0.02
+anchor_top = 0.82
+anchor_right = 1.02
+anchor_bottom = 1.05
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.025, 0.02, 0.98)
+
+[node name="ForegroundBranch1" type="ColorRect" parent="BackgroundRoot"]
+layout_mode = 0
+offset_left = -20.0
+offset_top = 620.0
+offset_right = 260.0
+offset_bottom = 640.0
+rotation = 0.08
+color = Color(0.02, 0.025, 0.02, 0.95)
+
+[node name="ForegroundBranch2" type="ColorRect" parent="BackgroundRoot"]
+layout_mode = 0
+offset_left = 1500.0
+offset_top = 700.0
+offset_right = 1980.0
+offset_bottom = 718.0
+rotation = -0.06
+color = Color(0.02, 0.025, 0.02, 0.95)
+
+[node name="Vignette" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_vignette")
+expand_mode = 1
+
+[node name="FogLayer" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.55
+anchor_right = 0.75
+anchor_bottom = 0.95
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.55, 0.58, 0.54, 0.06)
+
+[node name="ParticlesBack" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(960, 540)
+amount = 24
+lifetime = 14.0
+preprocess = 8.0
+emission_shape = 3
+emission_rect_extents = Vector2(960, 600)
+direction = Vector2(1, -0.15)
+spread = 18.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 18.0
+initial_velocity_max = 42.0
+scale_amount_min = 0.3
+scale_amount_max = 0.6
+color = Color(0.75, 0.72, 0.64, 0.18)
+
+[node name="ParticlesFront" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(960, 600)
+amount = 14
+lifetime = 14.0
+preprocess = 8.0
+emission_shape = 3
+emission_rect_extents = Vector2(960, 600)
+direction = Vector2(1, -0.1)
+spread = 20.0
+gravity = Vector2(0, -1)
+initial_velocity_min = 10.0
+initial_velocity_max = 26.0
+scale_amount_min = 0.3
+scale_amount_max = 0.9
+color = Color(0.82, 0.76, 0.66, 0.12)
+
+[node name="LeftShade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.48
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.025, 0.02, 0.45)
+
+[node name="LeftShadeSoft" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.36
+anchor_right = 0.62
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.025, 0.02, 0.18)
+
+[node name="MainScreen" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="MainScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 88
+theme_override_constants/margin_top = 72
+theme_override_constants/margin_right = 88
+theme_override_constants/margin_bottom = 56
+
+[node name="VBox" type="VBoxContainer" parent="MainScreen/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TopBlock" type="VBoxContainer" parent="MainScreen/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Eyebrow" type="Label" parent="MainScreen/Margin/VBox/TopBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.36, 0.23, 1)
+theme_override_font_sizes/font_size = 13
+text = "OPEN-WORLD SURVIVAL"
+
+[node name="Title" type="Label" parent="MainScreen/Margin/VBox/TopBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.84, 0.78, 1)
+theme_override_font_sizes/font_size = 64
+text = "PARADIEZ"
+
+[node name="Title2" type="Label" parent="MainScreen/Margin/VBox/TopBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+theme_override_font_sizes/font_size = 28
+text = "SURVIVAL INSTINCT"
+
+[node name="AccentLine" type="Panel" parent="MainScreen/Margin/VBox/TopBlock"]
+custom_minimum_size = Vector2(120, 2)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_separator")
+
+[node name="Tagline" type="Label" parent="MainScreen/Margin/VBox/TopBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.60, 0.56, 1)
+theme_override_font_sizes/font_size = 15
+text = "The world ended quietly. What remains is yours to endure."
+
+[node name="Spacer" type="Control" parent="MainScreen/Margin/VBox"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+
+[node name="NavBlock" type="VBoxContainer" parent="MainScreen/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="BtnPlay" type="Button" parent="MainScreen/Margin/VBox/NavBlock"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 48)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.86, 0.83, 0.77, 1)
+theme_override_colors/font_hover_color = Color(0.96, 0.93, 0.87, 1)
+theme_override_colors/font_pressed_color = Color(0.78, 0.46, 0.30, 1)
+theme_override_colors/font_focus_color = Color(0.96, 0.93, 0.87, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_nav_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_nav_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_nav_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_nav_focus")
+text = "PLAY"
+alignment = 0
+
+[node name="BtnSettings" type="Button" parent="MainScreen/Margin/VBox/NavBlock"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 48)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+theme_override_colors/font_hover_color = Color(0.96, 0.93, 0.87, 1)
+theme_override_colors/font_pressed_color = Color(0.78, 0.46, 0.30, 1)
+theme_override_colors/font_focus_color = Color(0.96, 0.93, 0.87, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_nav_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_nav_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_nav_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_nav_focus")
+text = "SETTINGS"
+alignment = 0
+
+[node name="BtnQuit" type="Button" parent="MainScreen/Margin/VBox/NavBlock"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 48)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.62, 0.58, 0.52, 1)
+theme_override_colors/font_hover_color = Color(0.92, 0.72, 0.62, 1)
+theme_override_colors/font_pressed_color = Color(0.78, 0.46, 0.30, 1)
+theme_override_colors/font_focus_color = Color(0.92, 0.72, 0.62, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_nav_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_nav_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_nav_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_nav_focus")
+text = "QUIT"
+alignment = 0
+
+[node name="BottomBar" type="HBoxContainer" parent="MainScreen/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="VersionLabel" type="Label" parent="MainScreen/Margin/VBox/BottomBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.45, 0.50, 0.46, 0.85)
+theme_override_font_sizes/font_size = 12
+text = "Prototype build"
+
+[node name="HintLabel" type="Label" parent="MainScreen/Margin/VBox/BottomBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.50, 0.46, 0.85)
+theme_override_font_sizes/font_size = 12
+text = "Esc to go back"
+horizontal_alignment = 2
+
+[node name="PlayScreen" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="PlayScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 88
+theme_override_constants/margin_top = 56
+theme_override_constants/margin_right = 88
+theme_override_constants/margin_bottom = 48
+
+[node name="VBox" type="VBoxContainer" parent="PlayScreen/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Header" type="VBoxContainer" parent="PlayScreen/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Eyebrow" type="Label" parent="PlayScreen/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.36, 0.23, 1)
+theme_override_font_sizes/font_size = 12
+text = "NEW SURVIVOR"
+
+[node name="Title" type="Label" parent="PlayScreen/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.84, 0.78, 1)
+theme_override_font_sizes/font_size = 36
+text = "Create your survivor"
+
+[node name="Sub" type="Label" parent="PlayScreen/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.60, 0.56, 1)
+theme_override_font_sizes/font_size = 14
+text = "Set your identity and appearance before heading into the zone."
+
+[node name="Content" type="HBoxContainer" parent="PlayScreen/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 28
+
+[node name="FormPanel" type="PanelContainer" parent="PlayScreen/Margin/VBox/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="FormVBox" type="VBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SectionIdentity" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+theme_override_font_sizes/font_size = 16
+text = "Identity"
+
+[node name="NameRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="NameLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/NameRow"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.62, 1)
+text = "Survivor name"
+
+[node name="PlayerNameEdit" type="LineEdit" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.83, 0.77, 1)
+theme_override_colors/font_placeholder_color = Color(0.45, 0.50, 0.46, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_lineedit")
+theme_override_styles/focus = SubResource("StyleBoxFlat_lineedit_focus")
+placeholder_text = "Survivor"
+max_length = 24
+
+[node name="Divider1" type="HSeparator" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_h")
+
+[node name="SectionAppearance" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+theme_override_font_sizes/font_size = 16
+text = "Appearance"
+
+[node name="SkinRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SkinLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/SkinRow"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.62, 1)
+text = "Skin tone"
+
+[node name="SkinToneOption" type="OptionButton" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/SkinRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BodyColorRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BodyColorLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/BodyColorRow"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.62, 1)
+text = "Outfit color"
+
+[node name="BodyColorPicker" type="ColorPickerButton" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/BodyColorRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 36)
+layout_mode = 2
+color = Color(0.2, 0.36, 0.52, 1)
+
+[node name="AccentColorRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AccentColorLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/AccentColorRow"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.62, 1)
+text = "Gear / pack color"
+
+[node name="AccentColorPicker" type="ColorPickerButton" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/AccentColorRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 36)
+layout_mode = 2
+color = Color(0.18, 0.2, 0.24, 1)
+
+[node name="VisorColorRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="VisorColorLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/VisorColorRow"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.66, 0.62, 1)
+text = "Visor / eyewear"
+
+[node name="VisorColorPicker" type="ColorPickerButton" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/VisorColorRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 36)
+layout_mode = 2
+color = Color(0.08, 0.1, 0.14, 1)
+
+[node name="Spacer" type="Control" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PlayStatus" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.36, 0.23, 1)
+theme_override_font_sizes/font_size = 13
+text = ""
+
+[node name="Actions" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BtnPlayBack" type="Button" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+theme_override_colors/font_hover_color = Color(0.92, 0.88, 0.82, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_secondary_hover")
+text = "Back"
+
+[node name="BtnCreate" type="Button" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.86, 0.78, 1)
+theme_override_colors/font_hover_color = Color(1, 0.96, 0.9, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_primary_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_primary_hover")
+text = "Enter the Zone"
+
+[node name="PreviewPanel" type="PanelContainer" parent="PlayScreen/Margin/VBox/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.8
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel_soft")
+
+[node name="PreviewVBox" type="VBoxContainer" parent="PlayScreen/Margin/VBox/Content/PreviewPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PreviewTitle" type="Label" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+theme_override_font_sizes/font_size = 16
+text = "Survivor preview"
+
+[node name="PreviewSub" type="Label" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.50, 0.55, 0.52, 1)
+theme_override_font_sizes/font_size = 12
+text = "Appearance updates as you customize."
+
+[node name="PreviewCenter" type="CenterContainer" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PreviewFrame" type="PanelContainer" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter"]
+custom_minimum_size = Vector2(280, 360)
+layout_mode = 2
+
+[node name="PreviewBG" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame"]
+layout_mode = 2
+color = Color(0.07, 0.085, 0.075, 1)
+
+[node name="PreviewArea" type="Control" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame"]
+custom_minimum_size = Vector2(280, 360)
+layout_mode = 2
+
+[node name="PreviewGlow" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 260.0
+offset_right = 220.0
+offset_bottom = 300.0
+color = Color(0.65, 0.36, 0.23, 0.08)
+
+[node name="PreviewName" type="Label" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 16.0
+offset_bottom = 40.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+theme_override_font_sizes/font_size = 14
+text = "Survivor"
+horizontal_alignment = 1
+
+[node name="PreviewHead" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 118.0
+offset_top = 72.0
+offset_right = 162.0
+offset_bottom = 118.0
+color = Color(0.86, 0.72, 0.62, 1)
+
+[node name="PreviewVisor" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 124.0
+offset_top = 88.0
+offset_right = 156.0
+offset_bottom = 100.0
+color = Color(0.08, 0.1, 0.14, 1)
+
+[node name="PreviewBody" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 106.0
+offset_top = 122.0
+offset_right = 174.0
+offset_bottom = 210.0
+color = Color(0.2, 0.36, 0.52, 1)
+
+[node name="PreviewPack" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 126.0
+offset_top = 136.0
+offset_right = 154.0
+offset_bottom = 178.0
+color = Color(0.18, 0.2, 0.24, 1)
+
+[node name="PreviewLeftArm" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 82.0
+offset_top = 130.0
+offset_right = 102.0
+offset_bottom = 202.0
+color = Color(0.2, 0.36, 0.52, 1)
+
+[node name="PreviewRightArm" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 178.0
+offset_top = 130.0
+offset_right = 198.0
+offset_bottom = 202.0
+color = Color(0.2, 0.36, 0.52, 1)
+
+[node name="PreviewLeftLeg" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 114.0
+offset_top = 212.0
+offset_right = 136.0
+offset_bottom = 286.0
+color = Color(0.18, 0.32, 0.47, 1)
+
+[node name="PreviewRightLeg" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 144.0
+offset_top = 212.0
+offset_right = 166.0
+offset_bottom = 286.0
+color = Color(0.18, 0.32, 0.47, 1)
+
+[node name="PreviewLeftFoot" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 106.0
+offset_top = 286.0
+offset_right = 138.0
+offset_bottom = 300.0
+color = Color(0.12, 0.12, 0.13, 1)
+
+[node name="PreviewRightFoot" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 142.0
+offset_top = 286.0
+offset_right = 174.0
+offset_bottom = 300.0
+color = Color(0.12, 0.12, 0.13, 1)
+
+[node name="SettingsScreen" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="SettingsScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 88
+theme_override_constants/margin_top = 56
+theme_override_constants/margin_right = 88
+theme_override_constants/margin_bottom = 48
+
+[node name="VBox" type="VBoxContainer" parent="SettingsScreen/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Header" type="VBoxContainer" parent="SettingsScreen/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Eyebrow" type="Label" parent="SettingsScreen/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.36, 0.23, 1)
+theme_override_font_sizes/font_size = 12
+text = "SYSTEM"
+
+[node name="Title" type="Label" parent="SettingsScreen/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.84, 0.78, 1)
+theme_override_font_sizes/font_size = 36
+text = "Settings"
+
+[node name="Sub" type="Label" parent="SettingsScreen/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.60, 0.56, 1)
+theme_override_font_sizes/font_size = 14
+text = "Tune the experience. Changes can be applied immediately or saved for later."
+
+[node name="Panel" type="PanelContainer" parent="SettingsScreen/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="PanelVBox" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Tabs" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TabGameplay" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.60, 0.56, 1)
+theme_override_colors/font_hover_color = Color(0.87, 0.84, 0.78, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_tab_hover")
+text = "GAMEPLAY"
+
+[node name="TabVideo" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.60, 0.56, 1)
+theme_override_colors/font_hover_color = Color(0.87, 0.84, 0.78, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_tab_hover")
+text = "VIDEO"
+
+[node name="TabAudio" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.60, 0.56, 1)
+theme_override_colors/font_hover_color = Color(0.87, 0.84, 0.78, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_tab_hover")
+text = "AUDIO"
+
+[node name="TabControls" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Tabs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.60, 0.56, 1)
+theme_override_colors/font_hover_color = Color(0.87, 0.84, 0.78, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_tab_hover")
+text = "CONTROLS"
+
+[node name="TabSep" type="HSeparator" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_h")
+
+[node name="Panels" type="MarginContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_top = 6
+
+[node name="PanelGameplay" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="SensitivityRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay/SensitivityRow"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Mouse sensitivity"
+
+[node name="SensitivitySlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay/SensitivityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0005
+max_value = 0.01
+step = 0.0001
+value = 0.003
+
+[node name="SensitivityValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay/SensitivityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.60, 0.56, 1)
+text = "0.003"
+horizontal_alignment = 2
+
+[node name="InvertYCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Invert Y axis"
+
+[node name="GameplayHint" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.52, 0.49, 1)
+theme_override_font_sizes/font_size = 12
+text = "More gameplay options (field of view, HUD scale) can be added here as the project grows."
+
+[node name="PanelVideo" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="DisplayModeRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="FullscreenCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/DisplayModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Fullscreen"
+
+[node name="BorderlessCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/DisplayModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Borderless"
+
+[node name="VsyncCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/DisplayModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "VSync"
+
+[node name="ResolutionRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/ResolutionRow"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Resolution (windowed)"
+
+[node name="ResolutionOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/ResolutionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+
+[node name="FpsRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/FpsRow"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Frame rate limit"
+
+[node name="FpsLimitOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/FpsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+
+[node name="QualityRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/QualityRow"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Overall quality preset"
+
+[node name="QualityOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/QualityRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+
+[node name="MsaaRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/MsaaRow"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Anti-aliasing (MSAA)"
+
+[node name="MsaaOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/MsaaRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+
+[node name="FxaaSsaoRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="FxaaCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/FxaaSsaoRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "FXAA"
+
+[node name="SsaoCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/FxaaSsaoRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Ambient occlusion (SSAO hint)"
+
+[node name="ShadowRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/ShadowRow"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Shadow quality"
+
+[node name="ShadowOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/ShadowRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+
+[node name="RenderScaleRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/RenderScaleRow"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Render scale"
+
+[node name="RenderScaleSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/RenderScaleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.5
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="RenderScaleValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/RenderScaleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.60, 0.56, 1)
+text = "100%"
+horizontal_alignment = 2
+
+[node name="PanelAudio" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="MasterRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MasterRow"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Master volume"
+
+[node name="MasterSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MasterRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 1.0
+
+[node name="MasterValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MasterRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.60, 0.56, 1)
+text = "100%"
+horizontal_alignment = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MusicRow"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Music volume"
+
+[node name="MusicSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 0.8
+
+[node name="MusicValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.60, 0.56, 1)
+text = "80%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/SfxRow"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "SFX volume"
+
+[node name="SfxSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 0.8
+
+[node name="SfxValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.60, 0.56, 1)
+text = "80%"
+horizontal_alignment = 2
+
+[node name="AmbientRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/AmbientRow"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Ambient volume"
+
+[node name="AmbientSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/AmbientRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+value = 0.8
+
+[node name="AmbientValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/AmbientRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.60, 0.56, 1)
+text = "80%"
+horizontal_alignment = 2
+
+[node name="PanelControls" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="ControlsHeader" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelControls"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+text = "Keyboard and mouse"
+
+[node name="ControlsList" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelControls"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Footer" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BtnSettingsBack" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+theme_override_colors/font_hover_color = Color(0.92, 0.88, 0.82, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_secondary_hover")
+text = "Back"
+
+[node name="Spacer" type="Control" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SettingsStatus" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.36, 0.23, 1)
+theme_override_font_sizes/font_size = 13
+text = ""
+horizontal_alignment = 2
+
+[node name="BtnReset" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+theme_override_colors/font_hover_color = Color(0.92, 0.88, 0.82, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_secondary_hover")
+text = "Reset defaults"
+
+[node name="BtnApply" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.72, 0.64, 1)
+theme_override_colors/font_hover_color = Color(0.92, 0.88, 0.82, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_secondary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_secondary_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_secondary_hover")
+text = "Apply"
+
+[node name="BtnSave" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.86, 0.78, 1)
+theme_override_colors/font_hover_color = Color(1, 0.96, 0.9, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_primary")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_primary_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_primary_hover")
+text = "Save"
+
+[node name="ScreenFade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.025, 0.02, 1)
