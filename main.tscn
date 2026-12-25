@@ -26,6 +26,7 @@
 [ext_resource type="Resource" path="res://Resources/Recipes/StonePickaxe.tres" id="24_recipe_pickaxe"]
 [ext_resource type="Resource" path="res://Resources/Recipes/Torch.tres" id="25_recipe_torch"]
 [ext_resource type="PackedScene" path="res://Entities/ResourceNodes/resource_node.tscn" id="26_resource_node"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/DeathScreen.tscn" id="27_death_screen"]
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_h2yge"]
 _shader_parameters = {
@@ -290,3 +291,5 @@ max_quantity = 2
 max_uses = 2
 respawn_time = 45.0
 visual_kind = 2
+
+[node name="DeathScreen" parent="." instance=ExtResource("27_death_screen")]
