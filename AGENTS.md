@@ -2,36 +2,42 @@
 
 This file applies to every AI coding session in this repository.
 
-## Commit and push to master
+## Work style
 
-1. Work in small steps.
-2. Commit and push only when it makes sense (for example, when a step is complete and useful to save).
+1. Read the request carefully. Do only what the request asks for.
+2. Work in small steps. Keep changes simple.
+3. Before you change code, read the related code first.
+4. After you change code, check that the change makes sense.
+5. Run the smallest useful check when possible (for example a parse, build, or focused test).
+6. Do not break unrelated code.
+7. If you are not sure, say what is uncertain.
+
+## Commit and push
+
+1. Commit and push only when it makes sense (for example, when a step is complete and useful to save).
+2. Do not make many small commits for tiny or unfinished changes.
 3. When you commit, push to `master`:
 
    ```
    git push origin master
    ```
 
-4. Do not make many small commits for tiny or unfinished changes.
-5. Do not ask the user for permission to commit or push in this repository.
+4. Do not ask the user for permission to commit or push in this repository.
 
 ## Commit message
 
-Use the same style as the history:
-
-- One line, imperative mood, starts with a capital letter.
+- Use one line, imperative mood, and start with a capital letter.
 - Example: `Add death screen with cause and respawn actions`.
-- One or two short sentences in the body only when the reason is not clear from the title.
+- Add one or two short body lines only when the reason is not clear from the title.
 - Never add a co-author line, a `Co-Authored-By:` trailer, or any AI attribution.
 
 ## Before you commit
 
-- Check `git status` and `git diff` to see what you are about to commit.
-- Stage only the files of your change.
+- Check `git status` and `git diff`.
+- Stage only the files for your change.
 - Do not commit temporary files: `_tmp_*`, `*.log`, `*.TMP`, `desktop.ini`.
-- Do not commit `.godot/` or `.worktrees/` (already in `.gitignore`).
-- Do not commit secrets, keys or tokens.
-- If the project has a check (build, parse, test), run the smallest one that covers the change first.
+- Do not commit `.godot/` or `.worktrees/`.
+- Do not commit secrets, keys, or tokens.
 
 ## When a push fails
 
@@ -39,6 +45,6 @@ Use the same style as the history:
 - If the push still fails, stop and tell the user what the error says.
 - Never use `git push --force` or `git reset --hard` on `master`.
 
-## Branches
+## Branch
 
 - The target branch is `master`.
