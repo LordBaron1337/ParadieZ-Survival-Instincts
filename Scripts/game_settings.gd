@@ -5,19 +5,21 @@ const CONFIG_PATH := "user://settings.cfg"
 # Gameplay
 var mouse_sensitivity: float = 0.003
 var invert_y: bool = false
+var mouse_smoothing_enabled: bool = false
+var mouse_smoothness: float = 0.5
 
 # Video
 var fullscreen: bool = false
 var borderless: bool = false
 var vsync: bool = true
 var resolution_index: int = 1
-var fps_limit_index: int = 0 # 0=Unlimited,1=30,2=60,3=120,4=144
+var fps_limit_index: int = 0
 var render_scale: float = 1.0
-var overall_quality: int = 2 # 0=Low,1=Medium,2=High,3=Ultra
-var msaa_index: int = 1 # 0=Off,1=2x,2=4x,3=8x
+var overall_quality: int = 2
+var msaa_index: int = 1
 var fxaa_enabled: bool = false
 var ssao_enabled: bool = true
-var shadow_quality: int = 2 # 0=Low,1=Medium,2=High
+var shadow_quality: int = 2
 
 # Audio
 var master_volume: float = 1.0
@@ -59,21 +61,18 @@ const SKIN_TONES: Array[Color] = [
 ]
 const SKIN_TONE_LABELS: Array[String] = ["Pale", "Light", "Medium", "Tan", "Deep"]
 
-
-func _ready() -> void:
-	load_settings()
-	apply_all()
-	# SSAO lives on the WorldEnvironment of the game scene, so re-apply whenever a scene loads.
-	get_tree().scene_changed.connect(_apply_environment)
-
-
-# Settings-screen values only; character customization is left alone.
 const SETTING_KEYS: Array[String] = [
-	"mouse_sensitivity", "invert_y",
+	"mouse_sensitivity", "invert_y", "mouse_smoothing_enabled", "mouse_smoothness",
 	"fullscreen", "borderless", "vsync", "resolution_index", "fps_limit_index",
 	"render_scale", "overall_quality", "msaa_index", "fxaa_enabled", "ssao_enabled", "shadow_quality",
 	"master_volume", "music_volume", "sfx_volume", "ambient_volume",
 ]
+
+
+func _ready() -> void:
+	load_settings()
+	apply_all()
+	get_tree().scene_changed.connect(_apply_environment)
 
 
 func reset_to_defaults() -> void:
@@ -83,16 +82,31 @@ func reset_to_defaults() -> void:
 	defaults.free()
 
 
+func _to_color(value: Variant, fallback: Color) -> Color:
+	if value is Color:
+		return value
+	return fallback
+
+
+func get_resolution_label(index: int) -> String:
+	var idx := clampi(index, 0, RESOLUTIONS.size() - 1)
+	var res := RESOLUTIONS[idx]
+	return "%d x %d" % [res.x, res.y]
+
+
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	var err := cfg.load(CONFIG_PATH)
 	if err != OK:
-		# First run: detect current window mode.
-		fullscreen = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		var mode := DisplayServer.window_get_mode()
+		fullscreen = mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+		borderless = mode == DisplayServer.WINDOW_MODE_FULLSCREEN
 		return
 
 	mouse_sensitivity = float(cfg.get_value("gameplay", "mouse_sensitivity", mouse_sensitivity))
 	invert_y = bool(cfg.get_value("gameplay", "invert_y", invert_y))
+	mouse_smoothing_enabled = bool(cfg.get_value("gameplay", "mouse_smoothing_enabled", mouse_smoothing_enabled))
+	mouse_smoothness = float(cfg.get_value("gameplay", "mouse_smoothness", mouse_smoothness))
 
 	fullscreen = bool(cfg.get_value("video", "fullscreen", fullscreen))
 	borderless = bool(cfg.get_value("video", "borderless", borderless))
@@ -117,7 +131,6 @@ func load_settings() -> void:
 	visor_color = _to_color(cfg.get_value("player", "visor_color", visor_color), visor_color)
 	skin_tone_index = int(cfg.get_value("player", "skin_tone_index", skin_tone_index))
 
-	# Clamp indices to valid ranges.
 	resolution_index = clampi(resolution_index, 0, RESOLUTIONS.size() - 1)
 	fps_limit_index = clampi(fps_limit_index, 0, FPS_LIMITS.size() - 1)
 	overall_quality = clampi(overall_quality, 0, QUALITY_LABELS.size() - 1)
@@ -125,12 +138,20 @@ func load_settings() -> void:
 	shadow_quality = clampi(shadow_quality, 0, SHADOW_LABELS.size() - 1)
 	skin_tone_index = clampi(skin_tone_index, 0, SKIN_TONES.size() - 1)
 	render_scale = clampf(render_scale, 0.5, 1.0)
+	mouse_sensitivity = clampf(mouse_sensitivity, 0.0001, 0.05)
+	mouse_smoothness = clampf(mouse_smoothness, 0.0, 1.0)
+	master_volume = clampf(master_volume, 0.0, 1.0)
+	music_volume = clampf(music_volume, 0.0, 1.0)
+	sfx_volume = clampf(sfx_volume, 0.0, 1.0)
+	ambient_volume = clampf(ambient_volume, 0.0, 1.0)
 
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("gameplay", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("gameplay", "invert_y", invert_y)
+	cfg.set_value("gameplay", "mouse_smoothing_enabled", mouse_smoothing_enabled)
+	cfg.set_value("gameplay", "mouse_smoothness", mouse_smoothness)
 
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("video", "borderless", borderless)
@@ -163,27 +184,32 @@ func apply_all() -> void:
 
 
 func apply_video() -> void:
-	# Window mode
-	# Godot's WINDOW_MODE_FULLSCREEN is already borderless; exclusive is the "real" fullscreen.
 	if fullscreen:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
 	elif borderless:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
-		var idx: int = clampi(resolution_index, 0, RESOLUTIONS.size() - 1)
-		DisplayServer.window_set_size(RESOLUTIONS[idx])
-		var screen := DisplayServer.window_get_current_screen()
-		DisplayServer.window_set_position(DisplayServer.screen_get_position(screen) + (DisplayServer.screen_get_size(screen) - RESOLUTIONS[idx]) / 2)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+	var idx: int = clampi(resolution_index, 0, RESOLUTIONS.size() - 1)
+	var screen := DisplayServer.window_get_current_screen()
+	var screen_size := DisplayServer.screen_get_size(screen)
+	var target_res := Vector2i(
+		mini(RESOLUTIONS[idx].x, screen_size.x),
+		mini(RESOLUTIONS[idx].y, screen_size.y)
+	)
+	DisplayServer.window_set_size(target_res)
+	var centered_pos := DisplayServer.screen_get_position(screen) + Vector2i(
+		int((screen_size.x - target_res.x) / 2.0),
+		int((screen_size.y - target_res.y) / 2.0)
+	)
+	DisplayServer.window_set_position(centered_pos)
 
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 
-	# FPS limit
 	var fps_idx: int = clampi(fps_limit_index, 0, FPS_LIMITS.size() - 1)
 	Engine.max_fps = FPS_LIMITS[fps_idx]
 
-	# Render scale / quality (applied to main viewport when available)
 	_apply_viewport_quality()
 
 
@@ -200,7 +226,6 @@ func _apply_viewport_quality() -> void:
 
 	_apply_environment()
 
-	# Use positional shadow atlas size as a practical "shadow quality" lever.
 	match shadow_quality:
 		0:
 			viewport.positional_shadow_atlas_size = 1024
@@ -211,12 +236,12 @@ func _apply_viewport_quality() -> void:
 		_:
 			viewport.positional_shadow_atlas_size = 2048
 
-	# Overall quality presets adjust a bundle (only when explicitly chosen via UI; values are persisted).
-	# The individual fields remain the source of truth; preset application is handled by the menu when user picks a preset.
-
 
 func _apply_environment() -> void:
-	var world := get_viewport().find_world_3d()
+	var viewport := get_viewport()
+	if viewport == null:
+		return
+	var world := viewport.find_world_3d()
 	if world and world.environment:
 		world.environment.ssao_enabled = ssao_enabled
 
@@ -224,25 +249,25 @@ func _apply_environment() -> void:
 func apply_quality_preset(preset: int) -> void:
 	overall_quality = clampi(preset, 0, QUALITY_LABELS.size() - 1)
 	match overall_quality:
-		0: # Low
+		0:
 			render_scale = 0.75
 			msaa_index = 0
 			fxaa_enabled = true
 			ssao_enabled = false
 			shadow_quality = 0
-		1: # Medium
+		1:
 			render_scale = 0.9
 			msaa_index = 1
 			fxaa_enabled = true
 			ssao_enabled = true
 			shadow_quality = 1
-		2: # High
+		2:
 			render_scale = 1.0
 			msaa_index = 1
 			fxaa_enabled = false
 			ssao_enabled = true
 			shadow_quality = 2
-		3: # Ultra
+		3:
 			render_scale = 1.0
 			msaa_index = 2
 			fxaa_enabled = false
@@ -264,30 +289,3 @@ func _set_bus_volume(bus_name: String, linear: float) -> void:
 		return
 	AudioServer.set_bus_volume_db(bus, linear_to_db(clampf(linear, 0.0, 1.0)))
 	AudioServer.set_bus_mute(bus, linear <= 0.001)
-
-
-func get_skin_color() -> Color:
-	var idx: int = clampi(skin_tone_index, 0, SKIN_TONES.size() - 1)
-	return SKIN_TONES[idx]
-
-
-func get_resolution_label(index: int) -> String:
-	var idx: int = clampi(index, 0, RESOLUTIONS.size() - 1)
-	var s: Vector2i = RESOLUTIONS[idx]
-	return "%d x %d" % [s.x, s.y]
-
-
-func get_window_mode_label() -> String:
-	if fullscreen:
-		return "Fullscreen"
-	if borderless:
-		return "Borderless"
-	return "Windowed"
-
-
-func _to_color(value: Variant, fallback: Color) -> Color:
-	if value is Color:
-		return value
-	if value is String:
-		return Color.from_string(value, fallback)
-	return fallback

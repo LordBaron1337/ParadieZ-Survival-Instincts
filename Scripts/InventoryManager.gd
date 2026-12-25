@@ -1,0 +1,344 @@
+
+extends Node
+
+signal inventory_changed
+signal inventory_updated
+
+const INVENTORY_SLOT_COUNT: int = 40
+
+@export var max_capacity: float = 100.0
+@export var recipes: Array[RecipeResource] = []
+
+var inventory_slots: Array = []
+var recipe_registry: Dictionary = {}
+var total_weight: float = 0.0
+
+
+func _ready() -> void:
+	initialize_inventory()
+	_initialize_recipes()
+
+
+func initialize_inventory() -> void:
+	inventory_slots.clear()
+
+	for i in range(INVENTORY_SLOT_COUNT):
+		inventory_slots.append({
+			"item": null,
+			"quantity": 0,
+			"slot_index": i
+		})
+
+	update_total_weight()
+
+
+func _initialize_recipes() -> void:
+	recipe_registry.clear()
+
+	for recipe in recipes:
+		if recipe != null and not recipe.recipe_id.is_empty():
+			recipe_registry[recipe.recipe_id] = recipe
+
+
+func register_recipe(recipe: RecipeResource) -> void:
+	if recipe == null:
+		return
+
+	if recipe.recipe_id.is_empty():
+		push_warning("Cannot register recipe without recipe_id.")
+		return
+
+	recipe_registry[recipe.recipe_id] = recipe
+
+
+func _resolve_item(item_reference) -> ItemResource:
+	if item_reference is ItemResource:
+		return item_reference
+
+	if item_reference is String:
+		if ResourceLoader.exists(item_reference):
+			return load(item_reference) as ItemResource
+
+	return null
+
+
+func add_item(item_data: ItemResource, quantity: int = 1) -> int:
+	if item_data == null or quantity <= 0:
+		return 0
+
+	var remaining: int = quantity
+	var added: int = 0
+
+	var item_weight: float = maxf(item_data.weight, 0.0)
+
+	if item_weight > 0.0:
+		var available_weight: float = maxf(
+			max_capacity - total_weight,
+			0.0
+		)
+
+		var weight_limit: int = int(
+			floor(available_weight / item_weight)
+		)
+
+		remaining = mini(remaining, weight_limit)
+
+	if remaining <= 0:
+		return 0
+
+	# Fill existing stacks first.
+	for slot in inventory_slots:
+		if slot["item"] == item_data:
+			var available: int = maxi(
+				item_data.max_stack - slot["quantity"],
+				0
+			)
+
+			var amount: int = mini(remaining, available)
+
+			slot["quantity"] += amount
+			added += amount
+			remaining -= amount
+
+			if remaining <= 0:
+				break
+
+	# Distribute remaining items into empty slots.
+	for slot in inventory_slots:
+		if remaining <= 0:
+			break
+
+		if slot["item"] == null:
+			var amount: int = mini(
+				remaining,
+				item_data.max_stack
+			)
+
+			slot["item"] = item_data
+			slot["quantity"] = amount
+
+			added += amount
+			remaining -= amount
+
+	if added > 0:
+		update_total_weight()
+		inventory_changed.emit()
+		inventory_updated.emit()
+
+	return added
+
+
+func remove_item(item_data: ItemResource, quantity: int = 1) -> int:
+	if item_data == null or quantity <= 0:
+		return 0
+
+	var remaining: int = quantity
+	var removed: int = 0
+
+	for slot in inventory_slots:
+		if remaining <= 0:
+			break
+
+		if slot["item"] == item_data:
+			var amount: int = mini(
+				remaining,
+				slot["quantity"]
+			)
+
+			slot["quantity"] -= amount
+			remaining -= amount
+			removed += amount
+
+			if slot["quantity"] <= 0:
+				slot["item"] = null
+				slot["quantity"] = 0
+
+	if removed > 0:
+		update_total_weight()
+		inventory_changed.emit()
+		inventory_updated.emit()
+
+	return removed
+
+
+func get_item_slot(item: ItemResource) -> Dictionary:
+	for slot in inventory_slots:
+		if slot["item"] == item:
+			return slot
+
+	return {}
+
+
+func get_item_quantity(item: ItemResource) -> int:
+	var quantity: int = 0
+
+	for slot in inventory_slots:
+		if slot["item"] == item:
+			quantity += slot["quantity"]
+
+	return quantity
+
+
+func _remove_from_slots(
+	slots: Array,
+	item: ItemResource,
+	quantity: int
+) -> bool:
+	var remaining: int = quantity
+
+	for slot in slots:
+		if remaining <= 0:
+			break
+
+		if slot["item"] == item:
+			var amount: int = mini(
+				remaining,
+				slot["quantity"]
+			)
+
+			slot["quantity"] -= amount
+			remaining -= amount
+
+			if slot["quantity"] <= 0:
+				slot["item"] = null
+				slot["quantity"] = 0
+
+	return remaining == 0
+
+
+func _insert_into_slots(
+	slots: Array,
+	item: ItemResource,
+	quantity: int
+) -> bool:
+	if item == null or quantity <= 0:
+		return false
+
+	var remaining: int = quantity
+
+	# Existing stacks.
+	for slot in slots:
+		if slot["item"] == item:
+			var available: int = maxi(
+				item.max_stack - slot["quantity"],
+				0
+			)
+
+			var amount: int = mini(remaining, available)
+
+			slot["quantity"] += amount
+			remaining -= amount
+
+			if remaining <= 0:
+				return true
+
+	# Empty slots.
+	for slot in slots:
+		if remaining <= 0:
+			return true
+
+		if slot["item"] == null:
+			var amount: int = mini(
+				remaining,
+				item.max_stack
+			)
+
+			slot["item"] = item
+			slot["quantity"] = amount
+			remaining -= amount
+
+	return remaining <= 0
+
+
+func _calculate_weight(slots: Array) -> float:
+	var calculated_weight: float = 0.0
+
+	for slot in slots:
+		var item = slot["item"]
+
+		if item != null:
+			calculated_weight += (
+				item.weight * slot["quantity"]
+			)
+
+	return calculated_weight
+
+
+func craft(recipe: RecipeResource) -> bool:
+	if recipe == null:
+		push_warning("Crafting failed: Invalid recipe.")
+		return false
+
+	if recipe.ingredients.is_empty():
+		push_warning("Crafting failed: Recipe has no ingredients.")
+		return false
+
+	if recipe.result_item == null or recipe.result_quantity <= 0:
+		push_warning("Crafting failed: Invalid result item.")
+		return false
+
+	# Create temporary inventory.
+	var temp_slots: Array = inventory_slots.duplicate(true)
+
+	# Validate and consume all ingredients in temporary inventory.
+	for item_reference in recipe.ingredients:
+		var required: int = int(
+			recipe.ingredients[item_reference]
+		)
+
+		var ingredient: ItemResource = _resolve_item(
+			item_reference
+		)
+
+		if ingredient == null:
+			push_warning(
+				"Crafting failed: Ingredient could not be loaded: "
+				+ str(item_reference)
+			)
+			return false
+
+		if required <= 0:
+			push_warning("Crafting failed: Invalid ingredient quantity.")
+			return false
+
+		if not _remove_from_slots(
+			temp_slots,
+			ingredient,
+			required
+		):
+			push_warning(
+				"Crafting failed: Insufficient ingredient: "
+				+ ingredient.name
+			)
+			return false
+
+	# Insert result into temporary inventory.
+	if not _insert_into_slots(
+		temp_slots,
+		recipe.result_item,
+		recipe.result_quantity
+	):
+		push_warning("Crafting failed: Not enough inventory space.")
+		return false
+
+	# Check resulting weight.
+	var resulting_weight: float = _calculate_weight(temp_slots)
+
+	if resulting_weight > max_capacity:
+		push_warning("Crafting failed: Weight capacity exceeded.")
+		return false
+
+	# Commit only after every check succeeds.
+	inventory_slots = temp_slots
+	total_weight = resulting_weight
+
+	inventory_changed.emit()
+	inventory_updated.emit()
+
+	print("Crafting successful: ", recipe.display_name)
+
+	return true
+
+
+func update_total_weight() -> void:
+	total_weight = _calculate_weight(inventory_slots)

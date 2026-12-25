@@ -1,0 +1,9 @@
+# Resources/Items/WoodStick.gd
+extends ItemData
+
+@export var item_id: String = "wood_stick"
+@export var name: String = "Wood Stick"
+@export var description: String = "A basic tool for crafting."
+@export var icon: Texture2D = preload("res://Assets/Icons/wood_stick.png")
+@export var weight: float = 0.5
+@export var category: String = "Resource"

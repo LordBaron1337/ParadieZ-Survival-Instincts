@@ -1,44 +1,54 @@
+
 extends CharacterBody3D
 
 
 # =============================================================
-# EINSTELLUNGEN - HIER WERTE ÄNDERN
+# EINSTELLUNGEN
 # =============================================================
 
-# --- Bewegung ---
 @export_group("Bewegung")
 @export var speed: float = 5.0
 @export var sprint_speed: float = 8.0
 @export var jump_velocity: float = 4.5
 
-# --- Kamera ---
 @export_group("Kamera")
 @export var mouse_sensitivity: float = 0.003
 
-# --- Animation ---
+@export_group("Kameraeffekt")
+@export var walk_bob_amplitude: float = 0.018
+@export var sprint_bob_amplitude: float = 0.035
+@export var walk_bob_frequency: float = 1.7
+@export var sprint_bob_frequency: float = 2.4
+
 @export_group("Animation")
-@export var limb_swing_deg: float = 25.0
-@export var step_rate: float = 1.6  # Schritte pro Meter
+@export var anim_blend_time: float = 0.2
 
 
 # =============================================================
-# INTERNE VARIABLEN - HIER NICHTS ÄNDERN
+# NODES
 # =============================================================
 
 @onready var pivot: Node3D = $CameraPivot
 @onready var stats: Node = $PlayerStats
+@onready var model: Node3D = get_node_or_null("male_base_mesh")
+@onready var anim_player: AnimationPlayer = get_node_or_null("male_base_mesh/AnimationPlayer")
+@onready var skeleton: Skeleton3D = get_node_or_null("male_base_mesh/Armature/Skeleton3D")
+@onready var inventory_system: Node = get_node_or_null("InventorySystem")
+@onready var quaternius_handler: Node = $QuaterniusAnimationHandler
+
+
+# =============================================================
+# INTERNE VARIABLEN
+# =============================================================
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var is_sprinting: bool = false
 
-# Prozedurale Animation: Gelenke (Hüfte, Knie, Schulter, Ellbogen) sind Node3D-Pivots im Modell.
-@onready var upper: Node3D = $Model/Upper
-@onready var head: Node3D = $Model/Upper/Head
-@onready var _upper_y: float = upper.position.y
-var _anim_phase: float = 0.0
-var _swing: float = 0.0
-var _air: float = 0.0
-var _idle_time: float = 0.0
+var _pending_look: Vector2 = Vector2.ZERO
+var _jump_requested: bool = false
+var _camera_pivot_base_position: Vector3 = Vector3.ZERO
+var _camera_bob_phase: float = 0.0
+var _current_animation: String = ""
 
 
 # =============================================================
@@ -47,157 +57,416 @@ var _idle_time: float = 0.0
 
 func _ready() -> void:
 	_apply_customization()
+	_camera_pivot_base_position = pivot.position
+
 	var gs := _get_game_settings()
+
 	if gs:
 		mouse_sensitivity = float(gs.mouse_sensitivity)
+
+	if inventory_system == null:
+		push_warning("InventorySystem wurde nicht als direktes Kind von Player gefunden.")
+
+	# Initialize the Quaternius handler if it exists
+	if quaternius_handler != null and quaternius_handler.has_method("initialize"):
+		var init_success = false
+		quaternius_handler.initialize(skeleton, anim_player)
+		
+		# Check if initialization was successful by testing if we can get available animations
+		if quaternius_handler.has_method("get_available_animations"):
+			var animations = quaternius_handler.get_available_animations()
+			init_success = animations.size() > 0
+		
+		if not init_success:
+			print("Quaternius handler initialization failed, falling back to original animation system")
+			# We'll let the fallback system handle it
+	
+	# Debug: Print available animations
+	if quaternius_handler != null and quaternius_handler.has_method("get_available_animations"):
+		var animations = quaternius_handler.get_available_animations()
+		print("Available Quaternius animations:")
+		for anim in animations:
+			print("  - ", anim)
+
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-func _apply_customization() -> void:
-	# Farben aus dem Hauptmenü. Teile teilen sich Materialien; resource_name ist der Schlüssel.
-	var gs := _get_game_settings()
-	if gs == null:
-		return
-	var skin: Color = gs.get_skin_color() if gs.has_method("get_skin_color") else Color(0.86, 0.72, 0.62, 1.0)
-	var colors := {
-		"jacket": gs.body_color, "pants": (gs.body_color as Color).darkened(0.12),
-		"skin": skin, "visor": gs.visor_color, "accent": gs.accent_color,
-	}
-	var copies := {}  # Original -> Kopie, damit geteilte Ressourcen nicht verändert werden.
-	for mi in $Model.find_children("*", "MeshInstance3D", true, false):
-		var mat := (mi as MeshInstance3D).material_override as StandardMaterial3D
-		if mat == null or not colors.has(mat.resource_name):
-			continue
-		if not copies.has(mat):
-			copies[mat] = mat.duplicate()
-			copies[mat].albedo_color = colors[mat.resource_name]
-		mi.material_override = copies[mat]
-
+# =============================================================
+# GAME SETTINGS
+# =============================================================
 
 func _get_game_settings() -> Node:
 	return get_node_or_null("/root/GameSettings")
 
 
 # =============================================================
-# EINGABE (Maus, ESC)
+# CHARAKTERANPASSUNG
+# =============================================================
+
+func _apply_customization() -> void:
+	if model == null:
+		return
+
+	var gs := _get_game_settings()
+
+	if gs == null:
+		return
+
+	var skin: Color = (
+		gs.get_skin_color()
+		if gs.has_method("get_skin_color")
+		else Color(0.86, 0.72, 0.62, 1.0)
+	)
+
+	var colors := {
+		"jacket": gs.body_color,
+		"pants": (gs.body_color as Color).darkened(0.12),
+		"skin": skin,
+		"visor": gs.visor_color,
+		"accent": gs.accent_color,
+	}
+
+	var copies := {}
+
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var mat := (mi as MeshInstance3D).material_override as StandardMaterial3D
+
+		if mat == null or not colors.has(mat.resource_name):
+			continue
+
+		if not copies.has(mat):
+			copies[mat] = mat.duplicate()
+			copies[mat].albedo_color = colors[mat.resource_name]
+
+		mi.material_override = copies[mat]
+
+
+# =============================================================
+# INVENTARSTATUS
+# =============================================================
+
+func _inventory_is_open() -> bool:
+	if inventory_system == null:
+		return false
+
+	return inventory_system.get("inventory_open") == true
+
+
+# =============================================================
+# PAUSIEREN
+# =============================================================
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		_pending_look = Vector2.ZERO
+		_jump_requested = false
+
+
+# =============================================================
+# EINGABE
 # =============================================================
 
 func _input(event: InputEvent) -> void:
 
-	# Mouse Look
+	# Das Inventar verwaltet seine eigene Eingabe.
+	if _inventory_is_open():
+		return
+
+	# SPRINGEN: ausschließlich Leertaste.
+	if event is InputEventKey:
+		if event.physical_keycode == KEY_SPACE:
+			if event.pressed and not event.echo:
+				_jump_requested = true
+
+	# MAUSSTEUERUNG
 	if event is InputEventMouseMotion:
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 
-			# Player horizontal drehen
-			rotate_y(-event.relative.x * mouse_sensitivity)
+			var sens := mouse_sensitivity
+			var smoothing := false
 
-			# CameraPivot vertikal drehen (optional invertiert)
-			var invert_y := false
 			var gs := _get_game_settings()
+
 			if gs:
-				invert_y = bool(gs.invert_y)
-			var y_dir := -1.0 if invert_y else 1.0
-			pivot.rotation_degrees.x -= event.relative.y * mouse_sensitivity * 57.2958 * y_dir
+				sens = float(gs.mouse_sensitivity)
+				smoothing = gs.mouse_smoothing_enabled == true
 
-			# Kamera begrenzen
-			pivot.rotation_degrees.x = clamp(
-				pivot.rotation_degrees.x,
-				-60.0,
-				30.0
-			)
+			var look: Vector2 = event.relative * sens
 
-	# ESC - Maus freigeben
+			if smoothing:
+				_pending_look += look
+			else:
+				_apply_look(look)
+
+	# ESC: Maus freigeben.
 	if event.is_action_pressed("ui_cancel"):
+		_pending_look = Vector2.ZERO
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
-	# Linksklick - Maus wieder einfangen
+	# LINKSKLICK: Maus wieder einfangen.
 	if event is InputEventMouseButton and event.pressed:
 		if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 # =============================================================
-# BEWEGUNG (jeder Physik-Frame)
+# KAMERA DREHEN
+# =============================================================
+
+func _apply_look(look: Vector2) -> void:
+
+	rotate_y(-look.x)
+
+	var invert_y := false
+	var gs := _get_game_settings()
+
+	if gs:
+		invert_y = gs.invert_y == true
+
+	var y_dir := -1.0 if invert_y else 1.0
+
+	pivot.rotation_degrees.x -= look.y * 57.2958 * y_dir
+
+	pivot.rotation_degrees.x = clamp(
+		pivot.rotation_degrees.x,
+		-60.0,
+		30.0
+	)
+
+
+# =============================================================
+# MAUS-GLÄTTUNG
+# =============================================================
+
+func _process(delta: float) -> void:
+	_update_camera_bob(delta)
+
+	if _inventory_is_open():
+		_pending_look = Vector2.ZERO
+		return
+
+	if _pending_look == Vector2.ZERO:
+		return
+
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		_pending_look = Vector2.ZERO
+		return
+
+	var gs := _get_game_settings()
+
+	var smoothing: bool = (
+		gs != null
+		and gs.mouse_smoothing_enabled == true
+	)
+
+	if not smoothing:
+		_apply_look(_pending_look)
+		_pending_look = Vector2.ZERO
+		return
+
+	var smoothness := clampf(
+		float(gs.mouse_smoothness),
+		0.0,
+		1.0
+	)
+
+	var follow_speed := lerpf(40.0, 5.0, smoothness)
+
+	var step := _pending_look * (
+		1.0 - exp(-follow_speed * delta)
+	)
+
+	_pending_look -= step
+
+	if _pending_look.length() < 0.00001:
+		step += _pending_look
+		_pending_look = Vector2.ZERO
+
+	_apply_look(step)
+
+
+# =============================================================
+# BEWEGUNG
 # =============================================================
 
 func _physics_process(delta: float) -> void:
 
-	# --- Schwerkraft ---
+	# Während das Inventar geöffnet ist:
+	if _inventory_is_open():
+		velocity = Vector3.ZERO
+		is_sprinting = false
+		_jump_requested = false
+		move_and_slide()
+		return
+
+	# SCHWERKRAFT
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
-	# --- Springen ---
-	elif Input.is_action_just_pressed("ui_accept"):
+	# SPRINGEN
+	if _jump_requested and is_on_floor():
 		velocity.y = jump_velocity
 
-	# --- Eingabe lesen ---
+	_jump_requested = false
+
+	# BEWEGUNGSEINGABE
 	var input_dir := Input.get_vector(
 		"move_left",
 		"move_right",
 		"move_up",
-		"move_down"
+        "move_down"
 	)
 
-	# --- Richtung relativ zur Spieler-Drehung ---
+	# RICHTUNG RELATIV ZUM SPIELER
 	var direction := (
-		transform.basis * Vector3(input_dir.x, 0, input_dir.y)
+		transform.basis * Vector3(
+			input_dir.x,
+			0.0,
+			input_dir.y
+		)
 	).normalized()
 
-	# --- Sprint und Ausdauer ---
-	var wants_sprint := Input.is_action_pressed("sprint") and direction.length() > 0.1 and is_on_floor()
+	# SPRINT UND AUSDAUER
+	var wants_sprint := (
+		Input.is_action_pressed("sprint")
+		and direction.length() > 0.1
+		and is_on_floor()
+	)
+
 	is_sprinting = wants_sprint and stats.can_sprint()
+
 	stats.update_stamina(is_sprinting, delta)
-	# Wenn wir mitten im Sprint keine Ausdauer mehr haben, sofort abbrechen.
+
 	if is_sprinting and not stats.can_sprint():
 		is_sprinting = false
 
-	# --- Geschwindigkeit setzen ---
-	var current_speed := sprint_speed if is_sprinting else speed
-	velocity.x = direction.x * current_speed
-	velocity.z = direction.z * current_speed
+	# GESCHWINDIGKEIT
+	var current_speed := (
+		sprint_speed if is_sprinting else speed
+	)
+
+	if direction.length() > 0.0:
+		velocity.x = direction.x * current_speed
+		velocity.z = direction.z * current_speed
+	else:
+		velocity.x = move_toward(
+			velocity.x,
+			0.0,
+			current_speed
+		)
+
+		velocity.z = move_toward(
+			velocity.z,
+			0.0,
+			current_speed
+		)
 
 	move_and_slide()
-	_animate(delta)
+
+	_animate()
 
 
 # =============================================================
-# ANIMATION (prozedural, ohne Skelett)
+# ANIMATION
 # =============================================================
 
-func _animate(delta: float) -> void:
-	var ground_speed := Vector2(velocity.x, velocity.z).length()
-	var on_floor := is_on_floor()
+func _animate() -> void:
+	if anim_player == null:
+		return
 
-	# Schrittphase läuft mit zurückgelegter Strecke -> Füße rutschen nicht.
-	if on_floor:
-		_anim_phase = fmod(_anim_phase + ground_speed * step_rate * PI * delta, TAU)
-	var target_swing := clampf(ground_speed / speed, 0.0, 1.0) * deg_to_rad(limb_swing_deg)
-	if is_sprinting:
-		target_swing *= 1.3
-	_swing = lerpf(_swing, target_swing if on_floor else 0.0, 1.0 - exp(-10.0 * delta))
-	_air = lerpf(_air, 0.0 if on_floor else 1.0, 1.0 - exp(-8.0 * delta))
-	_idle_time += delta
+	var ground_speed := Vector2(
+		velocity.x,
+		velocity.z
+	).length()
 
-	var s := sin(_anim_phase) * _swing
-	var gait := _swing / maxf(deg_to_rad(limb_swing_deg), 0.001)  # 0 = Stand, 1 = Gehen, 1.3 = Sprint
+	# Check if we should use the Quaternius system or fallback to original
+	# If Quaternius handler exists but is not properly initialized, fall back to original
+	var use_quaternius = false
+	
+	if quaternius_handler != null and quaternius_handler.has_method("play_animation"):
+		# Try to check if we can get available animations (this will tell us if it's working)
+		if quaternius_handler.has_method("get_available_animations"):
+			var animations = quaternius_handler.get_available_animations()
+			use_quaternius = animations.size() > 0
+		else:
+			# If we can't check, assume it might work
+			use_quaternius = true
 
-	# Beine: Hüfte schwingt, Knie beugt sich, während das Bein nach vorne schwingt.
-	for side in [["Left", 1.0], ["Right", -1.0]]:
-		var dir: float = side[1]
-		var leg: Node3D = get_node("Model/%sLeg" % side[0])
-		leg.rotation.x = s * dir + deg_to_rad(35.0 if dir > 0 else 10.0) * _air
-		var lift := maxf(0.0, cos(_anim_phase) * dir) * gait
-		leg.get_node("Knee").rotation.x = -(0.05 + lift + 0.9 * _air)
+	# Handle animations through Quaternius system if available and properly initialized
+	if use_quaternius:
+		# Play appropriate animation based on movement state
+		var target_anim := ""
+		
+		if not is_on_floor() or ground_speed <= 0.1:
+			# Falling or idle - use idle animation
+			target_anim = "Idle"
+		elif is_sprinting:
+			# Sprinting
+			target_anim = "Sprint"
+		else:
+			# Walking
+			target_anim = "Walk"
 
-		# Arme: gegengleich zu den Beinen, leicht abgespreizt, Ellbogen beim Laufen stärker gebeugt.
-		var arm: Node3D = get_node("Model/Upper/%sArm" % side[0])
-		arm.rotation = Vector3(-s * dir - deg_to_rad(25.0) * _air, 0.0, -0.08 * dir)
-		arm.get_node("Elbow").rotation.x = 0.2 + 0.6 * clampf(gait - 0.5, 0.0, 1.0) + 0.5 * _air
+		if target_anim != _current_animation:
+			if target_anim == "Idle":
+				quaternius_handler.play_idle_animation("PlayerIdle", anim_blend_time)
+			elif target_anim == "Sprint":
+				quaternius_handler.play_movement_animation("PlayerSprint", anim_blend_time)
+			else:  # Walk
+				quaternius_handler.play_movement_animation("PlayerWalk", anim_blend_time)
+			_current_animation = target_anim
+		return
 
-	# Oberkörper: Wippen, Gegenrotation zu den Hüften, Vorlage beim Sprint, Atmen im Stand.
-	var bob := absf(cos(_anim_phase)) * 0.035 * gait
-	var breathe := sin(_idle_time * 2.0) * 0.006 * (1.0 - clampf(ground_speed, 0.0, 1.0))
-	upper.position.y = _upper_y + bob + breathe - 0.02 * gait
-	upper.rotation = Vector3(-0.06 * gait, 0.12 * s, 0.0)
-	# Kopf folgt dem Kamerablick nach oben/unten.
-	head.rotation.x = lerpf(head.rotation.x, pivot.rotation.x * 0.5 - upper.rotation.x, 1.0 - exp(-10.0 * delta))
+	# Fallback to original animation system (this is the working system)
+	# Keine passende Sprunganimation vorhanden.
+	# Bei Stillstand oder in der Luft zur Skelett-Restpose wechseln.
+	if not is_on_floor() or ground_speed <= 0.1:
+
+		if anim_player.is_playing():
+			anim_player.stop()
+
+			if skeleton != null:
+				skeleton.reset_bone_poses()
+
+		return
+
+	# Die tatsächlichen Animationsnamen des Hiker-Modells.
+	var target_anim := "run" if is_sprinting else "walk"
+
+	if anim_player.has_animation(target_anim):
+
+		if anim_player.current_animation != target_anim:
+			anim_player.play(
+				target_anim,
+				anim_blend_time
+			)
+
+# =============================================================
+# THIRD-PERSON CAMERA BOB
+# =============================================================
+
+func _update_camera_bob(delta: float) -> void:
+
+	if pivot == null:
+		return
+
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	var target_offset: float = 0.0
+
+	var should_bob := (
+		is_on_floor()
+		and horizontal_speed > 0.2
+		and not _inventory_is_open()
+	)
+
+	if should_bob:
+		var frequency := sprint_bob_frequency if is_sprinting else walk_bob_frequency
+		var amplitude := sprint_bob_amplitude if is_sprinting else walk_bob_amplitude
+		_camera_bob_phase += delta * TAU * frequency
+		target_offset = sin(_camera_bob_phase) * amplitude
+	else:
+		_camera_bob_phase = 0.0
+
+	var current_offset := pivot.position.y - _camera_pivot_base_position.y
+	var blend := 1.0 - exp(-12.0 * delta)
+	pivot.position.y = _camera_pivot_base_position.y + lerpf(current_offset, target_offset, blend)

@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://test_inventory_12345"]
+
+[node name="TestScene" type="Node"]
+script = ExtResource("1")
+
+[node name="InventoryManager" type="Node"]
+name = "InventoryManager"
+position = Vector2(0, 0)
+
+[node name="InventorySystem" type="Node"]
+name = "InventorySystem"
+position = Vector2(0, 0)

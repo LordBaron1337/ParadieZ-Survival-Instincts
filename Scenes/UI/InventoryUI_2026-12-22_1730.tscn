@@ -1,0 +1,7 @@
+[node name="CharacterModel" parent="PreviewContainer/SubViewportContainer/SubViewport" instance=ExtResource("2")]
+  translation = Vector3(0, 0.2, 0)
+  rotation = Vector3(0, 180, 0)
+
+[node name="Camera3D" parent="PreviewContainer/SubViewportContainer/SubViewport" instance=ExtResource("3")]
+  orthogonal_size = 1.45
+  target = Vector3(0, 0.4, 0)

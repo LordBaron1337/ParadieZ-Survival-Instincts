@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "game-systems-design": {
+      "commit": "0ad8f3c58d54580a57a1a6de3cd345a1d9376e3d",
+      "computedHash": "d2b27ef63782cf50d6a0e233b5f9ab7f23b81e9d430ac52ca20d89c2778f4869",
+      "skillPath": "skills/game-systems-design/SKILL.md",
+      "source": "pbzona/godot-skills",
+      "sourceType": "github"
+    },
+    "godot-3d-gameplay": {
+      "commit": "0ad8f3c58d54580a57a1a6de3cd345a1d9376e3d",
+      "computedHash": "6d344d96bcc3b0fba9ac6f7f915147d63f6b9c41cf134ebe57b7e9b6cc948f79",
+      "skillPath": "skills/godot-3d-gameplay/SKILL.md",
+      "source": "pbzona/godot-skills",
+      "sourceType": "github"
+    },
+    "godot-fundamentals": {
+      "commit": "0ad8f3c58d54580a57a1a6de3cd345a1d9376e3d",
+      "computedHash": "62d7d580928419d643576e08bcf0fc1cefb85063503658e7e2ce8b4169fdce83",
+      "skillPath": "skills/godot-fundamentals/SKILL.md",
+      "source": "pbzona/godot-skills",
+      "sourceType": "github"
+    },
+    "godot-programming-patterns": {
+      "commit": "0ad8f3c58d54580a57a1a6de3cd345a1d9376e3d",
+      "computedHash": "b3563f2431ee8af19efe17f021e43e22b8b71b76ad81253df661860247bc5689",
+      "skillPath": "skills/godot-programming-patterns/SKILL.md",
+      "source": "pbzona/godot-skills",
+      "sourceType": "github"
+    },
+    "godot-ui": {
+      "commit": "0ad8f3c58d54580a57a1a6de3cd345a1d9376e3d",
+      "computedHash": "9a6e3f89960989dfe70df297b053d58e606657ff0ae7ef795a18c2fa0fd93421",
+      "skillPath": "skills/godot-ui/SKILL.md",
+      "source": "pbzona/godot-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

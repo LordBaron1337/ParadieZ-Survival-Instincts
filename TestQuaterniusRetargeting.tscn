@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://test_scene"]
+
+[ext_resource type="Script" uid="uid://quaternius_script" path="res://Scripts/QuaterniusAnimationHandler_v3.gd" id="6_quaternius"]
+[ext_resource type="PackedScene" uid="uid://hiker_scene" path="res://Assets/Characters/hiker-rigged.glb" id="3_lu8i8"]
+
+[node name="TestRoot" type="Node" parent="." unique_id=1752420873]
+script = ExtResource("6_quaternius")
+
+[node name="HikerModel" type="MeshInstance3D" parent="TestRoot" unique_id=1752420874]
+mesh = ExtResource("3_lu8i8")
+position = Vector3(0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="HikerModel" unique_id=1752420875]
+animation_process_mode = 2

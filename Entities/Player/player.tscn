@@ -2,407 +2,96 @@
 
 [ext_resource type="Script" uid="uid://cttmklmbk0m2d" path="res://Entities/Player/player.gd" id="1_3uyv8"]
 [ext_resource type="Script" uid="uid://tyoqft2g7auu" path="res://Scripts/player_stats.gd" id="2_3uyv8"]
+[ext_resource type="PackedScene" uid="uid://bh78pl0t776jq" path="res://Assets/Characters/Quaternius/Male/male_base_mesh.glb" id="3_lu8i8"]
+[ext_resource type="Animation" uid="uid://7ygttmdoy3cm" path="res://Godot/Idle.res" id="4_01a4e"]
+[ext_resource type="Script" uid="uid://cqj33v8d6qahb" path="res://Scripts/InventorySystem.gd" id="5_5c2io"]
+[ext_resource type="Animation" uid="uid://0lrpnrl5ptse" path="res://Godot/Jump.res" id="5_7a1se"]
+[ext_resource type="Script" uid="uid://nxg0whvv4mqq" path="res://Scripts/QuaterniusAnimationHandler_final.gd" id="6_quaternius"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ig7tw"]
-radius = 0.4
-height = 1.8
+radius = 0.35
+height = 2.0102782
 
-[sub_resource type="StandardMaterial3D" id="mat_jacket"]
-resource_name = "jacket"
-albedo_color = Color(0.2, 0.36, 0.52, 1)
-roughness = 0.92
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_lub02"]
+_data = {
+&"Idle": ExtResource("4_01a4e"),
+&"Jump": ExtResource("5_7a1se")
+}
 
-[sub_resource type="StandardMaterial3D" id="mat_pants"]
-resource_name = "pants"
-albedo_color = Color(0.18, 0.3, 0.42, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="mat_skin"]
-resource_name = "skin"
-albedo_color = Color(0.86, 0.72, 0.62, 1)
-roughness = 0.55
-rim_enabled = true
-rim = 0.25
-subsurf_scatter_enabled = true
-subsurf_scatter_strength = 0.35
-
-[sub_resource type="StandardMaterial3D" id="mat_visor"]
-resource_name = "visor"
-albedo_color = Color(0.08, 0.1, 0.14, 1)
-metallic = 0.6
-roughness = 0.15
-
-[sub_resource type="StandardMaterial3D" id="mat_accent"]
-resource_name = "accent"
-albedo_color = Color(0.18, 0.2, 0.24, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="mat_boot"]
-resource_name = "boot"
-albedo_color = Color(0.2, 0.14, 0.09, 1)
-roughness = 0.6
-
-[sub_resource type="StandardMaterial3D" id="mat_hair"]
-resource_name = "hair"
-albedo_color = Color(0.17, 0.12, 0.08, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="mat_eye"]
-resource_name = "eye"
-albedo_color = Color(0.05, 0.05, 0.06, 1)
-roughness = 0.1
-
-[sub_resource type="StandardMaterial3D" id="mat_lips"]
-resource_name = "lips"
-albedo_color = Color(0.45, 0.25, 0.22, 1)
-roughness = 0.5
-
-[sub_resource type="StandardMaterial3D" id="mat_bedroll"]
-resource_name = "bedroll"
-albedo_color = Color(0.42, 0.36, 0.26, 1)
-roughness = 0.95
-
-[sub_resource type="CapsuleMesh" id="mesh_0"]
-radius = 0.11
-height = 0.34
-
-[sub_resource type="CylinderMesh" id="mesh_1"]
-top_radius = 0.155
-bottom_radius = 0.155
-height = 0.05
-
-[sub_resource type="CapsuleMesh" id="mesh_2"]
-radius = 0.078
-height = 0.46
-
-[sub_resource type="CapsuleMesh" id="mesh_3"]
-radius = 0.062
-height = 0.42
-
-[sub_resource type="CylinderMesh" id="mesh_4"]
-top_radius = 0.07
-bottom_radius = 0.068
-height = 0.18
-
-[sub_resource type="BoxMesh" id="mesh_5"]
-size = Vector3(0.115, 0.075, 0.26)
-
-[sub_resource type="CapsuleMesh" id="mesh_6"]
-radius = 0.14
-height = 0.36
-
-[sub_resource type="CapsuleMesh" id="mesh_7"]
-radius = 0.15
-height = 0.5
-
-[sub_resource type="TorusMesh" id="mesh_8"]
-inner_radius = 0.045
-outer_radius = 0.085
-
-[sub_resource type="CylinderMesh" id="mesh_9"]
-top_radius = 0.048
-bottom_radius = 0.055
-height = 0.12
-
-[sub_resource type="SphereMesh" id="mesh_10"]
-radius = 0.095
-height = 0.23
-
-[sub_resource type="SphereMesh" id="mesh_11"]
-radius = 0.07
-height = 0.1
-
-[sub_resource type="SphereMesh" id="mesh_12"]
-radius = 0.014
-height = 0.05
-
-[sub_resource type="BoxMesh" id="mesh_13"]
-size = Vector3(0.035, 0.006, 0.01)
-
-[sub_resource type="SphereMesh" id="mesh_14"]
-radius = 0.1
-height = 0.22
-
-[sub_resource type="BoxMesh" id="mesh_15"]
-size = Vector3(0.13, 0.04, 0.025)
-
-[sub_resource type="TorusMesh" id="mesh_16"]
-inner_radius = 0.094
-outer_radius = 0.104
-
-[sub_resource type="SphereMesh" id="mesh_17"]
-radius = 0.008
-height = 0.016
-
-[sub_resource type="BoxMesh" id="mesh_18"]
-size = Vector3(0.03, 0.007, 0.01)
-
-[sub_resource type="SphereMesh" id="mesh_19"]
-radius = 0.022
-height = 0.05
-
-[sub_resource type="CapsuleMesh" id="mesh_20"]
-radius = 0.056
-height = 0.34
-
-[sub_resource type="CapsuleMesh" id="mesh_21"]
-radius = 0.048
-height = 0.3
-
-[sub_resource type="CapsuleMesh" id="mesh_22"]
-radius = 0.036
-height = 0.13
-
-[sub_resource type="BoxMesh" id="mesh_23"]
-size = Vector3(0.3, 0.42, 0.15)
-
-[sub_resource type="BoxMesh" id="mesh_24"]
-size = Vector3(0.24, 0.14, 0.05)
-
-[sub_resource type="CylinderMesh" id="mesh_25"]
-top_radius = 0.065
-bottom_radius = 0.065
-height = 0.36
-
-[sub_resource type="BoxMesh" id="mesh_26"]
-size = Vector3(0.05, 0.3, 0.02)
-
-[node name="Player" type="CharacterBody3D"]
+[node name="Player" type="CharacterBody3D" unique_id=1698964926]
 script = ExtResource("1_3uyv8")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=164428287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.001, 1, 0.001)
 shape = SubResource("CapsuleShape3D_ig7tw")
 
-[node name="Model" type="Node3D" parent="."]
-
-[node name="Hips" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.88, 0)
-mesh = SubResource("mesh_0")
-material_override = SubResource("mat_pants")
-
-[node name="Belt" type="MeshInstance3D" parent="Model"]
-transform = Transform3D(1.1, 0, 0, 0, 1, 0, 0, 0, 0.78, 0, 0.95, 0)
-mesh = SubResource("mesh_1")
-material_override = SubResource("mat_accent")
-
-[node name="LeftLeg" type="Node3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.095, 0.88, 0)
-
-[node name="Thigh" type="MeshInstance3D" parent="Model/LeftLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
-mesh = SubResource("mesh_2")
-material_override = SubResource("mat_pants")
-
-[node name="Knee" type="Node3D" parent="Model/LeftLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
-
-[node name="Shin" type="MeshInstance3D" parent="Model/LeftLeg/Knee"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
-mesh = SubResource("mesh_3")
-material_override = SubResource("mat_pants")
-
-[node name="BootShaft" type="MeshInstance3D" parent="Model/LeftLeg/Knee"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
-mesh = SubResource("mesh_4")
-material_override = SubResource("mat_boot")
-
-[node name="BootSole" type="MeshInstance3D" parent="Model/LeftLeg/Knee"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, -0.045)
-mesh = SubResource("mesh_5")
-material_override = SubResource("mat_boot")
-
-[node name="RightLeg" type="Node3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.095, 0.88, 0)
-
-[node name="Thigh" type="MeshInstance3D" parent="Model/RightLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
-mesh = SubResource("mesh_2")
-material_override = SubResource("mat_pants")
-
-[node name="Knee" type="Node3D" parent="Model/RightLeg"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
-
-[node name="Shin" type="MeshInstance3D" parent="Model/RightLeg/Knee"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
-mesh = SubResource("mesh_3")
-material_override = SubResource("mat_pants")
-
-[node name="BootShaft" type="MeshInstance3D" parent="Model/RightLeg/Knee"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
-mesh = SubResource("mesh_4")
-material_override = SubResource("mat_boot")
-
-[node name="BootSole" type="MeshInstance3D" parent="Model/RightLeg/Knee"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, -0.045)
-mesh = SubResource("mesh_5")
-material_override = SubResource("mat_boot")
-
-[node name="Upper" type="Node3D" parent="Model"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
-
-[node name="Abdomen" type="MeshInstance3D" parent="Model/Upper"]
-transform = Transform3D(1.12, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, 0.11, 0)
-mesh = SubResource("mesh_6")
-material_override = SubResource("mat_jacket")
-
-[node name="Chest" type="MeshInstance3D" parent="Model/Upper"]
-transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, 0.36, 0)
-mesh = SubResource("mesh_7")
-material_override = SubResource("mat_jacket")
-
-[node name="Collar" type="MeshInstance3D" parent="Model/Upper"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
-mesh = SubResource("mesh_8")
-material_override = SubResource("mat_jacket")
-
-[node name="Neck" type="MeshInstance3D" parent="Model/Upper"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
-mesh = SubResource("mesh_9")
-material_override = SubResource("mat_skin")
-
-[node name="Head" type="Node3D" parent="Model/Upper"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0)
-
-[node name="Skull" type="MeshInstance3D" parent="Model/Upper/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
-mesh = SubResource("mesh_10")
-material_override = SubResource("mat_skin")
-
-[node name="Jaw" type="MeshInstance3D" parent="Model/Upper/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.025)
-mesh = SubResource("mesh_11")
-material_override = SubResource("mat_skin")
-
-[node name="Nose" type="MeshInstance3D" parent="Model/Upper/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.3, 0, 0.08, -0.093)
-mesh = SubResource("mesh_12")
-material_override = SubResource("mat_skin")
-
-[node name="Mouth" type="MeshInstance3D" parent="Model/Upper/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.045, -0.09)
-mesh = SubResource("mesh_13")
-material_override = SubResource("mat_lips")
-
-[node name="Hair" type="MeshInstance3D" parent="Model/Upper/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.012)
-mesh = SubResource("mesh_14")
-material_override = SubResource("mat_hair")
-
-[node name="Visor" type="MeshInstance3D" parent="Model/Upper/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165, -0.094)
-mesh = SubResource("mesh_15")
-material_override = SubResource("mat_visor")
-
-[node name="GoggleBand" type="MeshInstance3D" parent="Model/Upper/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.165, 0.008)
-mesh = SubResource("mesh_16")
-material_override = SubResource("mat_accent")
-
-[node name="LeftEye" type="MeshInstance3D" parent="Model/Upper/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.033, 0.11, -0.084)
-mesh = SubResource("mesh_17")
-material_override = SubResource("mat_eye")
-
-[node name="LeftBrow" type="MeshInstance3D" parent="Model/Upper/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.034, 0.128, -0.086)
-mesh = SubResource("mesh_18")
-material_override = SubResource("mat_hair")
-
-[node name="LeftEar" type="MeshInstance3D" parent="Model/Upper/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, -0.095, 0.095, 0)
-mesh = SubResource("mesh_19")
-material_override = SubResource("mat_skin")
-
-[node name="RightEye" type="MeshInstance3D" parent="Model/Upper/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.033, 0.11, -0.084)
-mesh = SubResource("mesh_17")
-material_override = SubResource("mat_eye")
-
-[node name="RightBrow" type="MeshInstance3D" parent="Model/Upper/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.034, 0.128, -0.086)
-mesh = SubResource("mesh_18")
-material_override = SubResource("mat_hair")
-
-[node name="RightEar" type="MeshInstance3D" parent="Model/Upper/Head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.5, 0.095, 0.095, 0)
-mesh = SubResource("mesh_19")
-material_override = SubResource("mat_skin")
-
-[node name="LeftArm" type="Node3D" parent="Model/Upper"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.215, 0.51, 0)
-
-[node name="UpperArm" type="MeshInstance3D" parent="Model/Upper/LeftArm"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
-mesh = SubResource("mesh_20")
-material_override = SubResource("mat_jacket")
-
-[node name="Elbow" type="Node3D" parent="Model/Upper/LeftArm"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28, 0)
-
-[node name="Forearm" type="MeshInstance3D" parent="Model/Upper/LeftArm/Elbow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
-mesh = SubResource("mesh_21")
-material_override = SubResource("mat_jacket")
-
-[node name="Hand" type="MeshInstance3D" parent="Model/Upper/LeftArm/Elbow"]
-transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0)
-mesh = SubResource("mesh_22")
-material_override = SubResource("mat_skin")
-
-[node name="RightArm" type="Node3D" parent="Model/Upper"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.215, 0.51, 0)
-
-[node name="UpperArm" type="MeshInstance3D" parent="Model/Upper/RightArm"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
-mesh = SubResource("mesh_20")
-material_override = SubResource("mat_jacket")
-
-[node name="Elbow" type="Node3D" parent="Model/Upper/RightArm"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28, 0)
-
-[node name="Forearm" type="MeshInstance3D" parent="Model/Upper/RightArm/Elbow"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13, 0)
-mesh = SubResource("mesh_21")
-material_override = SubResource("mat_jacket")
-
-[node name="Hand" type="MeshInstance3D" parent="Model/Upper/RightArm/Elbow"]
-transform = Transform3D(0.7, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0)
-mesh = SubResource("mesh_22")
-material_override = SubResource("mat_skin")
-
-[node name="Backpack" type="MeshInstance3D" parent="Model/Upper"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.21)
-mesh = SubResource("mesh_23")
-material_override = SubResource("mat_accent")
-
-[node name="Pocket" type="MeshInstance3D" parent="Model/Upper/Backpack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0.095)
-mesh = SubResource("mesh_24")
-material_override = SubResource("mat_accent")
-
-[node name="Bedroll" type="MeshInstance3D" parent="Model/Upper/Backpack"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.275, 0)
-mesh = SubResource("mesh_25")
-material_override = SubResource("mat_bedroll")
-
-[node name="LeftStrap" type="MeshInstance3D" parent="Model/Upper/Backpack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.07, -0.34)
-mesh = SubResource("mesh_26")
-material_override = SubResource("mat_accent")
-
-[node name="RightStrap" type="MeshInstance3D" parent="Model/Upper/Backpack"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.07, -0.34)
-mesh = SubResource("mesh_26")
-material_override = SubResource("mat_accent")
-
-[node name="PlayerStats" type="Node" parent="." groups=["player_stats"]]
+[node name="PlayerStats" type="Node" parent="." unique_id=1654273489 groups=["player_stats"]]
 script = ExtResource("2_3uyv8")
 
-[node name="CameraPivot" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+[node name="CameraPivot" type="Node3D" parent="." unique_id=604633117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
 
-[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
-spring_length = 4.0
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=2012020612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+spring_length = 3.2
 
-[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=136345024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.186, 0.15)
+
+[node name="male_base_mesh" parent="." unique_id=1730996161 instance=ExtResource("3_lu8i8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.000633955, 0, 0.008713078)
+
+[node name="Skeleton3D" parent="male_base_mesh/Armature" parent_id_path=PackedInt32Array(1730996161, 1239093123) index="0" unique_id=1620579863]
+bones/0/position = Vector3(-0.53528965, 103.18347, 9.615448)
+bones/0/rotation = Quaternion(-0.014532659, 0.017009763, -0.0019445615, 0.9997479)
+bones/1/position = Vector3(10.133471, -9.295617, -1.1497024)
+bones/1/rotation = Quaternion(0.97603774, 0.03945361, -0.021806298, 0.21288101)
+bones/2/position = Vector3(-0.00024824217, 38.384052, -0.00016863483)
+bones/2/rotation = Quaternion(0.50531894, 0.0005710822, 0.06986987, 0.86009926)
+bones/3/position = Vector3(0.00015599038, 38.00538, 0.0003045446)
+bones/3/rotation = Quaternion(-0.265197, 0.17483418, -0.14989261, 0.9362883)
+bones/4/position = Vector3(9.652751e-05, 13.947626, -0.00024282222)
+bones/4/rotation = Quaternion(0.17996563, 0.7746914, -0.5142157, 0.32101077)
+bones/5/position = Vector3(-10.366966, -9.218478, -1.1401547)
+bones/5/rotation = Quaternion(0.9957373, 0.015808158, -0.0057906434, 0.09068503)
+bones/6/position = Vector3(7.03279e-05, 38.09888, 8.833981e-06)
+bones/6/rotation = Quaternion(0.20892909, 0.0043681627, 0.00615857, 0.9779017)
+bones/7/rotation = Quaternion(-0.34488264, -0.11650439, 0.14092626, 0.92066425)
+bones/8/rotation = Quaternion(-0.14599408, 0.81046826, -0.50994134, -0.24856956)
+bones/9/rotation = Quaternion(0.044138607, -0.011120644, 0.00034945796, 0.99896353)
+bones/10/position = Vector3(1.4900995e-07, 12.7955065, 1.675915e-05)
+bones/10/rotation = Quaternion(0.01068604, -0.011059003, 0.0042533507, 0.99987274)
+bones/11/rotation = Quaternion(-0.011763903, -0.0111200325, 0.004248051, 0.99986)
+bones/12/position = Vector3(4.2715864, 1.8021784, -0.01003637)
+bones/12/rotation = Quaternion(-0.4979614, -0.38956738, -0.62886834, 0.4525443)
+bones/13/position = Vector3(-1.8077768e-05, 17.116236, 2.0909138e-06)
+bones/13/rotation = Quaternion(-0.34352377, 0.5486254, -0.35758603, 0.6731522)
+bones/14/position = Vector3(-0.0001877658, 24.894321, 0.0001266662)
+bones/14/rotation = Quaternion(0.08306422, 0.11653375, -0.049067475, 0.98849005)
+bones/15/position = Vector3(0.00049432414, 27.207232, -0.00024660843)
+bones/15/rotation = Quaternion(-0.0798299, -0.1935276, -0.05448655, 0.9763224)
+bones/16/rotation = Quaternion(0.00025561592, 0.018644445, 0.00094136957, 0.9998257)
+bones/17/position = Vector3(1.6831439e-06, 9.535066, 1.2369385e-05)
+bones/17/rotation = Quaternion(0.0574228, -0.0045603854, -0.058504634, 0.9966239)
+bones/19/position = Vector3(1.4254258, 2.3889713, 17.054144)
+bones/19/rotation = Quaternion(1.06164855e-07, 0.75179285, 0.6563987, -0.06283713)
+bones/20/position = Vector3(-4.4269066, 2.1899776, 0.010410434)
+bones/20/rotation = Quaternion(-0.52711916, 0.36319047, 0.60676557, 0.471247)
+bones/21/position = Vector3(-1.0064516e-05, 17.746813, -2.8266008e-05)
+bones/21/rotation = Quaternion(-0.24166295, -0.5293992, 0.3934959, 0.7116857)
+bones/22/position = Vector3(-0.00013950231, 26.48025, 7.021986e-05)
+bones/22/rotation = Quaternion(0.17338675, -0.089552544, 0.10184993, 0.97547114)
+bones/23/position = Vector3(-0.00028405822, 27.253408, 0.00017605402)
+bones/23/rotation = Quaternion(-0.023985067, 0.23485002, 0.046527702, 0.97062117)
+
+[node name="AnimationPlayer" parent="male_base_mesh" index="1" unique_id=1042983969]
+libraries/Animation = SubResource("AnimationLibrary_lub02")
+autoplay = &"Animation/Idle"
+
+[node name="QuaterniusAnimationHandler" type="Node" parent="." unique_id=1752420872]
+script = ExtResource("6_quaternius")
+
+[node name="InventorySystem" type="Node" parent="." unique_id=1752420871]
+script = ExtResource("5_5c2io")
+
+[editable path="male_base_mesh"]

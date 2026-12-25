@@ -33,9 +33,9 @@ project/assembly_name="ParadieZ- Survival instinct"
 enabled=PackedStringArray("res://addons/kit_browser/plugin.cfg", "res://addons/sky_3d/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")
 
 [gui]
-theme/custom="res://UI/paradiez_theme.tres"
 
 common/auto_focus_strategy=1
+theme/custom="res://UI/paradiez_theme.tres"
 
 [input]
 

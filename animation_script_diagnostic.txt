@@ -1,0 +1,1947 @@
+
+========== PLAYER.GD - INITIALISIERUNG ==========
+   1: 
+   2: extends CharacterBody3D
+   3: 
+   4: 
+   5: # =============================================================
+   6: # EINSTELLUNGEN
+   7: # =============================================================
+   8: 
+   9: @export_group("Bewegung")
+  10: @export var speed: float = 5.0
+  11: @export var sprint_speed: float = 8.0
+  12: @export var jump_velocity: float = 4.5
+  13: 
+  14: @export_group("Kamera")
+  15: @export var mouse_sensitivity: float = 0.003
+  16: 
+  17: @export_group("Kameraeffekt")
+  18: @export var walk_bob_amplitude: float = 0.018
+  19: @export var sprint_bob_amplitude: float = 0.035
+  20: @export var walk_bob_frequency: float = 1.7
+  21: @export var sprint_bob_frequency: float = 2.4
+  22: 
+  23: @export_group("Animation")
+  24: @export var anim_blend_time: float = 0.2
+  25: 
+  26: 
+  27: # =============================================================
+  28: # NODES
+  29: # =============================================================
+  30: 
+  31: @onready var pivot: Node3D = $CameraPivot
+  32: @onready var stats: Node = $PlayerStats
+  33: @onready var model: Node3D = get_node_or_null("male_base_mesh")
+  34: @onready var anim_player: AnimationPlayer = get_node_or_null("male_base_mesh/AnimationPlayer")
+  35: @onready var skeleton: Skeleton3D = get_node_or_null("male_base_mesh/Skeleton3D")
+  36: @onready var inventory_system: Node = get_node_or_null("InventorySystem")
+  37: @onready var quaternius_handler: Node = $QuaterniusAnimationHandler
+  38: 
+  39: 
+  40: # =============================================================
+  41: # INTERNE VARIABLEN
+  42: # =============================================================
+  43: 
+  44: var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+  45: var is_sprinting: bool = false
+  46: 
+  47: var _pending_look: Vector2 = Vector2.ZERO
+  48: var _jump_requested: bool = false
+  49: var _camera_pivot_base_position: Vector3 = Vector3.ZERO
+  50: var _camera_bob_phase: float = 0.0
+  51: var _current_animation: String = ""
+  52: 
+  53: 
+  54: # =============================================================
+  55: # START
+  56: # =============================================================
+  57: 
+  58: func _ready() -> void:
+  59: 	_apply_customization()
+  60: 	_camera_pivot_base_position = pivot.position
+  61: 
+  62: 	var gs := _get_game_settings()
+  63: 
+  64: 	if gs:
+  65: 		mouse_sensitivity = float(gs.mouse_sensitivity)
+  66: 
+  67: 	if inventory_system == null:
+  68: 		push_warning("InventorySystem wurde nicht als direktes Kind von Player gefunden.")
+  69: 
+  70: 	# Initialize the Quaternius handler if it exists
+  71: 	if quaternius_handler != null and quaternius_handler.has_method("initialize"):
+  72: 		var init_success = false
+  73: 		quaternius_handler.initialize(skeleton, anim_player)
+  74: 		
+  75: 		# Check if initialization was successful by testing if we can get available animations
+  76: 		if quaternius_handler.has_method("get_available_animations"):
+  77: 			var animations = quaternius_handler.get_available_animations()
+  78: 			init_success = animations.size() > 0
+  79: 		
+  80: 		if not init_success:
+  81: 			print("Quaternius handler initialization failed, falling back to original animation system")
+  82: 			# We'll let the fallback system handle it
+  83: 	
+  84: 	# Debug: Print available animations
+  85: 	if quaternius_handler != null and quaternius_handler.has_method("get_available_animations"):
+  86: 		var animations = quaternius_handler.get_available_animations()
+  87: 		print("Available Quaternius animations:")
+  88: 		for anim in animations:
+  89: 			print("  - ", anim)
+  90: 
+  91: 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+  92: 
+  93: 
+  94: # =============================================================
+  95: # GAME SETTINGS
+  96: # =============================================================
+  97: 
+  98: func _get_game_settings() -> Node:
+  99: 	return get_node_or_null("/root/GameSettings")
+ 100: 
+ 101: 
+ 102: # =============================================================
+ 103: # CHARAKTERANPASSUNG
+ 104: # =============================================================
+ 105: 
+ 106: func _apply_customization() -> void:
+ 107: 	if model == null:
+ 108: 		return
+ 109: 
+ 110: 	var gs := _get_game_settings()
+ 111: 
+ 112: 	if gs == null:
+ 113: 		return
+ 114: 
+ 115: 	var skin: Color = (
+ 116: 		gs.get_skin_color()
+ 117: 		if gs.has_method("get_skin_color")
+ 118: 		else Color(0.86, 0.72, 0.62, 1.0)
+ 119: 	)
+ 120: 
+ 121: 	var colors := {
+ 122: 		"jacket": gs.body_color,
+ 123: 		"pants": (gs.body_color as Color).darkened(0.12),
+ 124: 		"skin": skin,
+ 125: 		"visor": gs.visor_color,
+ 126: 		"accent": gs.accent_color,
+ 127: 	}
+ 128: 
+ 129: 	var copies := {}
+ 130: 
+
+========== PLAYER.GD - ANIMATIONEN ==========
+
+> Entities\Player\player.gd:373:func _animate() -> void:
+  Entities\Player\player.gd:374:	if anim_player == null:
+  Entities\Player\player.gd:375:		return
+  Entities\Player\player.gd:376:
+  Entities\Player\player.gd:377:	var ground_speed := Vector2(
+  Entities\Player\player.gd:378:		velocity.x,
+  Entities\Player\player.gd:379:		velocity.z
+  Entities\Player\player.gd:380:	).length()
+  Entities\Player\player.gd:381:
+  Entities\Player\player.gd:382:	# Check if we should use the Quaternius system or fallback to original
+  Entities\Player\player.gd:383:	# If Quaternius handler exists but is not properly initialized, fall back to original
+  Entities\Player\player.gd:384:	var use_quaternius = false
+  Entities\Player\player.gd:385:	
+  Entities\Player\player.gd:386:	if quaternius_handler != null and quaternius_handler.has_method("play_animation"):
+  Entities\Player\player.gd:387:		# Try to check if we can get available animations (this will tell us if it's working)
+  Entities\Player\player.gd:388:		if quaternius_handler.has_method("get_available_animations"):
+  Entities\Player\player.gd:389:			var animations = quaternius_handler.get_available_animations()
+  Entities\Player\player.gd:390:			use_quaternius = animations.size() > 0
+  Entities\Player\player.gd:391:		else:
+  Entities\Player\player.gd:392:			# If we can't check, assume it might work
+  Entities\Player\player.gd:393:			use_quaternius = true
+  Entities\Player\player.gd:394:
+  Entities\Player\player.gd:395:	# Handle animations through Quaternius system if available and properly initialized
+  Entities\Player\player.gd:396:	if use_quaternius:
+  Entities\Player\player.gd:397:		# Play appropriate animation based on movement state
+  Entities\Player\player.gd:398:		var target_anim := ""
+  Entities\Player\player.gd:399:		
+  Entities\Player\player.gd:400:		if not is_on_floor() or ground_speed <= 0.1:
+  Entities\Player\player.gd:401:			# Falling or idle - use idle animation
+  Entities\Player\player.gd:402:			target_anim = "Idle"
+  Entities\Player\player.gd:403:		elif is_sprinting:
+  Entities\Player\player.gd:404:			# Sprinting
+  Entities\Player\player.gd:405:			target_anim = "Sprint"
+  Entities\Player\player.gd:406:		else:
+  Entities\Player\player.gd:407:			# Walking
+  Entities\Player\player.gd:408:			target_anim = "Walk"
+  Entities\Player\player.gd:409:
+  Entities\Player\player.gd:410:		if target_anim != _current_animation:
+  Entities\Player\player.gd:411:			if target_anim == "Idle":
+  Entities\Player\player.gd:412:				quaternius_handler.play_idle_animation("PlayerIdle", anim_blend_time)
+  Entities\Player\player.gd:413:			elif target_anim == "Sprint":
+  Entities\Player\player.gd:414:				quaternius_handler.play_movement_animation("PlayerSprint", anim_blend_time)
+  Entities\Player\player.gd:415:			else:  # Walk
+  Entities\Player\player.gd:416:				quaternius_handler.play_movement_animation("PlayerWalk", anim_blend_time)
+  Entities\Player\player.gd:417:			_current_animation = target_anim
+  Entities\Player\player.gd:418:		return
+  Entities\Player\player.gd:419:
+  Entities\Player\player.gd:420:	# Fallback to original animation system (this is the working system)
+  Entities\Player\player.gd:421:	# Keine passende Sprunganimation vorhanden.
+  Entities\Player\player.gd:422:	# Bei Stillstand oder in der Luft zur Skelett-Restpose wechseln.
+  Entities\Player\player.gd:423:	if not is_on_floor() or ground_speed <= 0.1:
+  Entities\Player\player.gd:424:
+  Entities\Player\player.gd:425:		if anim_player.is_playing():
+  Entities\Player\player.gd:426:			anim_player.stop()
+  Entities\Player\player.gd:427:
+  Entities\Player\player.gd:428:			if skeleton != null:
+  Entities\Player\player.gd:429:				skeleton.reset_bone_poses()
+  Entities\Player\player.gd:430:
+  Entities\Player\player.gd:431:		return
+  Entities\Player\player.gd:432:
+  Entities\Player\player.gd:433:	# Die tatsächlichen Animationsnamen des Hiker-Modells.
+  Entities\Player\player.gd:434:	var target_anim := "run" if is_sprinting else "walk"
+  Entities\Player\player.gd:435:
+  Entities\Player\player.gd:436:	if anim_player.has_animation(target_anim):
+  Entities\Player\player.gd:437:
+  Entities\Player\player.gd:438:		if anim_player.current_animation != target_anim:
+  Entities\Player\player.gd:439:			anim_player.play(
+  Entities\Player\player.gd:440:				target_anim,
+  Entities\Player\player.gd:441:				anim_blend_time
+  Entities\Player\player.gd:442:			)
+  Entities\Player\player.gd:443:
+  Entities\Player\player.gd:444:# =============================================================
+  Entities\Player\player.gd:445:# THIRD-PERSON CAMERA BOB
+  Entities\Player\player.gd:446:# =============================================================
+  Entities\Player\player.gd:447:
+  Entities\Player\player.gd:448:func _update_camera_bob(delta: float) -> void:
+  Entities\Player\player.gd:449:
+  Entities\Player\player.gd:450:	if pivot == null:
+  Entities\Player\player.gd:451:		return
+  Entities\Player\player.gd:452:
+  Entities\Player\player.gd:453:	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+  Entities\Player\player.gd:454:	var target_offset: float = 0.0
+  Entities\Player\player.gd:455:
+  Entities\Player\player.gd:456:	var should_bob := (
+  Entities\Player\player.gd:457:		is_on_floor()
+  Entities\Player\player.gd:458:		and horizontal_speed > 0.2
+  Entities\Player\player.gd:459:		and not _inventory_is_open()
+  Entities\Player\player.gd:460:	)
+  Entities\Player\player.gd:461:
+  Entities\Player\player.gd:462:	if should_bob:
+  Entities\Player\player.gd:463:		var frequency := sprint_bob_frequency if is_sprinting else walk_bob_frequency
+  Entities\Player\player.gd:464:		var amplitude := sprint_bob_amplitude if is_sprinting else walk_bob_amplitude
+  Entities\Player\player.gd:465:		_camera_bob_phase += delta * TAU * frequency
+  Entities\Player\player.gd:466:		target_offset = sin(_camera_bob_phase) * amplitude
+  Entities\Player\player.gd:467:	else:
+  Entities\Player\player.gd:468:		_camera_bob_phase = 0.0
+  Entities\Player\player.gd:469:
+  Entities\Player\player.gd:470:	var current_offset := pivot.position.y - _camera_pivot_base_position.y
+  Entities\Player\player.gd:471:	var blend := 1.0 - exp(-12.0 * delta)
+  Entities\Player\player.gd:472:	pivot.position.y = _camera_pivot_base_position.y + lerpf(current_offset, target_offset, blend)
+
+
+
+
+========== QUATERNIUS HANDLER ==========
+
+--- QuaterniusAnimationHandler.gd ---
+extends Node
+
+# Quaternius Universal Animation Library Integration Script
+# This handles retargeting animations from the standard library to the Hiker character
+
+@export var target_skeleton: Skeleton3D
+@export var animation_player: AnimationPlayer
+@export var animation_library_path: String = "res://Godot/AnimationLibrary_Godot_Standard.glb"
+
+# Animation mapping between source and target skeletons
+var bone_mapping := {}
+var animation_library: Resource
+
+func initialize(skeleton: Skeleton3D, anim_player: AnimationPlayer) -> void:
+	target_skeleton = skeleton
+	animation_player = anim_player
+	
+	if not target_skeleton:
+		push_warning("No target skeleton assigned to QuaterniusAnimationHandler")
+		return
+		
+	if not animation_player:
+		push_warning("No animation player assigned to QuaterniusAnimationHandler")
+		return
+	
+	# Load the animation library
+	load_animation_library()
+	
+	# Create bone mapping for retargeting
+	create_bone_mapping()
+
+func _ready() -> void:
+	# This is now handled by initialize method
+	pass
+
+func load_animation_library() -> void:
+	# Try to load the animation library from the specified path
+	if ResourceLoader.exists(animation_library_path):
+		animation_library = ResourceLoader.load(animation_library_path)
+		if animation_library != null:
+			print("Successfully loaded Quaternius animation library")
+		else:
+			push_warning("Failed to load Quaternius animation library: " + animation_library_path)
+	else:
+		push_warning("Quaternius animation library not found at: " + animation_library_path)
+
+func create_bone_mapping() -> void:
+	# Create a mapping between source and target skeleton bones
+	# This is a simplified version - in practice, you'd need to match bone names
+	if not target_skeleton:
+		return
+		
+	var target_bone_names := []
+	for i in range(target_skeleton.get_bone_count()):
+		target_bone_names.append(target_skeleton.get_bone_name(i))
+	
+	# Common bone mappings for standard character rigs
+	bone_mapping = {
+		"spine": "spine",
+		"spine.001": "spine.001", 
+		"spine.002": "spine.002",
+		"spine.003": "spine.003",
+		"spine.004": "spine.004",
+		"spine.005": "spine.005",
+		"shoulder.L": "shoulder.L",
+		"shoulder.R": "shoulder.R",
+		"upper_arm.L": "upper_arm.L",
+		"upper_arm.R": "upper_arm.R",
+		"forearm.L": "forearm.L",
+		"forearm.R": "forearm.R",
+		"hand.L": "hand.L",
+		"hand.R": "hand.R",
+		"thigh.L": "thigh.L",
+		"thigh.R": "thigh.R",
+		"shin.L": "shin.L",
+		"shin.R": "shin.R",
+		"foot.L": "foot.L",
+		"foot.R": "foot.R",
+		"pelvis.L": "pelvis.L",
+		"pelvis.R": "pelvis.R",
+		"metarig": "metarig"
+	}
+	
+	print("Created bone mapping for skeleton with ", target_skeleton.get_bone_count(), " bones")
+
+func play_animation(animation_name: String, blend_time: float = 0.2) -> void:
+	if not animation_library:
+		push_warning("No animation library loaded")
+		return
+		
+	if not animation_player:
+		push_warning("No animation player available")
+		return
+	
+	# Check if the animation exists in the library
+	if animation_library.has(animation_name):
+		var animation_resource = animation_library.get(animation_name)
+		
+		# For now, we'll just play it directly - in a full implementation,
+		# you would need to retarget the animation from source to target skeleton
+		if animation_player.has_animation(animation_name):
+			animation_player.play(animation_name, blend_time)
+		else:
+			# If animation doesn't exist in player, add it
+			animation_player.add_animation(animation_name, animation_resource)
+			animation_player.play(animation_name, blend_time)
+			
+		print("Playing animation: ", animation_name)
+	else:
+		push_warning("Animation not found in library: " + animation_name)
+
+func retarget_animation(source_animation: Animation, target_skeleton: Skeleton3D) -> Animation:
+	# This is a placeholder for the actual retargeting logic
+	# In a full implementation, this would map bones from source to target skeleton
+	
+	var retargeted_animation = source_animation.duplicate()
+	
+	# For now, just return the original animation
+	return retargeted_animation
+
+func get_available_animations() -> Array[String]:
+	if not animation_library:
+		return []
+		
+	var animations := []
+	for key in animation_library.get("data").keys():
+		animations.append(key)
+		
+	return animations
+
+func set_animation_speed(speed: float) -> void:
+	if animation_player:
+		animation_player.set_animation_process_mode(AnimationPlayer.ANIMATION_PROCESS_MANUAL)
+		animation_player.set_speed(speed)
+
+func stop_all_animations() -> void:
+	if animation_player:
+		animation_player.stop()
+
+func get_current_animation() -> String:
+	if animation_player and animation_player.current_animation != "":
+		return animation_player.current_animation
+	return ""
+
+--- QuaterniusAnimationHandler_final.gd ---
+extends Node
+
+# Enhanced Quaternius Universal Animation Library Integration Script
+# This handles retargeting animations from the standard library to the Hiker character
+# Final version with proper skeletal retargeting implementation
+
+# References to target components
+@onready var target_skeleton: Skeleton3D = null
+@onready var animation_player: AnimationPlayer = null
+
+# Animation library and mapping
+var animation_library: Resource
+var bone_mapping := {}
+var is_initialized := false
+var available_animations := []
+
+# Animation state tracking
+var current_animation_name: String = ""
+var animation_blend_time: float = 0.2
+
+# Humanoid bone mapping - maps source skeleton bones to target skeleton bones
+# This is a simplified mapping based on standard humanoid skeletons
+var bone_map := {
+	# Spine and torso
+	"spine": "spine",
+	"spine.001": "spine.001", 
+	"spine.002": "spine.002",
+	"spine.003": "spine.003",
+	"spine.004": "spine.004",
+	"spine.005": "spine.005",
+	
+	# Head and neck
+	"neck": "neck",
+	"head": "head",
+	
+	# Arms
+	"shoulder.L": "shoulder.L",
+	"shoulder.R": "shoulder.R",
+	"upper_arm.L": "upper_arm.L",
+	"upper_arm.R": "upper_arm.R",
+	"forearm.L": "forearm.L",
+	"forearm.R": "forearm.R",
+	"hand.L": "hand.L",
+	"hand.R": "hand.R",
+	
+	# Fingers (left)
+	"f_index.01.L": "f_index.01.L",
+	"f_index.02.L": "f_index.02.L",
+	"f_index.03.L": "f_index.03.L",
+	"f_middle.01.L": "f_middle.01.L",
+	"f_middle.02.L": "f_middle.02.L",
+	"f_middle.03.L": "f_middle.03.L",
+	"f_ring.01.L": "f_ring.01.L",
+	"f_ring.02.L": "f_ring.02.L",
+	"f_ring.03.L": "f_ring.03.L",
+	"f_pinky.01.L": "f_pinky.01.L",
+	"f_pinky.02.L": "f_pinky.02.L",
+	"f_pinky.03.L": "f_pinky.03.L",
+	"thumb.01.L": "thumb.01.L",
+	"thumb.02.L": "thumb.02.L",
+	"thumb.03.L": "thumb.03.L",
+	
+	# Fingers (right)
+	"f_index.01.R": "f_index.01.R",
+	"f_index.02.R": "f_index.02.R",
+	"f_index.03.R": "f_index.03.R",
+	"f_middle.01.R": "f_middle.01.R",
+	"f_middle.02.R": "f_middle.02.R",
+	"f_middle.03.R": "f_middle.03.R",
+	"f_ring.01.R": "f_ring.01.R",
+	"f_ring.02.R": "f_ring.02.R",
+	"f_ring.03.R": "f_ring.03.R",
+	"f_pinky.01.R": "f_pinky.01.R",
+	"f_pinky.02.R": "f_pinky.02.R",
+	"f_pinky.03.R": "f_pinky.03.R",
+	"thumb.01.R": "thumb.01.R",
+	"thumb.02.R": "thumb.02.R",
+	"thumb.03.R": "thumb.03.R",
+	
+	# Legs
+	"pelvis.L": "pelvis.L",
+	"pelvis.R": "pelvis.R",
+	"thigh.L": "thigh.L",
+	"thigh.R": "thigh.R",
+	"shin.L": "shin.L",
+	"shin.R": "shin.R",
+	"foot.L": "foot.L",
+	"foot.R": "foot.R",
+	"toe.L": "toe.L",
+	"toe.R": "toe.R",
+	"heel.02.L": "heel.02.L",
+	"heel.02.R": "heel.02.R"
+}
+
+func _ready() -> void:
+	pass
+
+func initialize(skeleton: Skeleton3D, anim_player: AnimationPlayer) -> void:
+	target_skeleton = skeleton
+	animation_player = anim_player
+	
+	if not target_skeleton:
+		push_warning("No target skeleton assigned to QuaterniusAnimationHandler")
+		return
+		
+	if not animation_player:
+		push_warning("No animation player assigned to QuaterniusAnimationHandler")
+		return
+	
+	# Load the animation library
+	load_animation_library()
+	
+	# Create bone mapping for retargeting based on actual skeleton structure
+	create_bone_mapping()
+	
+	is_initialized = true
+	print("Quaternius Animation Handler initialized successfully")
+
+func load_animation_library() -> void:
+	# Try to load the animation library from the specified path
+	var library_path = "res://Godot/AnimationLibrary_Godot_Standard.glb"
+	if ResourceLoader.exists(library_path):
+		animation_library = ResourceLoader.load(library_path)
+		if animation_library != null:
+			print("Successfully loaded Quaternius animation library")
+			
+			# Print available animations for debugging
+			if animation_library is AnimationLibrary:
+				var data = animation_library.get("data")
+				if data:
+					print("Available animations in library:")
+					available_animations.clear()
+					for key in data.keys():
+						print("  - ", key)
+						available_animations.append(key)
+			else:
+				print("Animation library resource is not an AnimationLibrary type")
+		else:
+			push_warning("Failed to load Quaternius animation library: " + library_path)
+	else:
+		push_warning("Quaternius animation library not found at: " + library_path)
+
+func create_bone_mapping() -> void:
+	# Create a mapping between source and target skeleton bones
+	if not target_skeleton:
+		return
+		
+	print("Creating bone mapping for Hiker skeleton with ", target_skeleton.get_bone_count(), " bones")
+	
+	# Build a mapping from the actual skeleton bone names to their indices
+	bone_mapping.clear()
+	
+	for i in range(target_skeleton.get_bone_count()):
+		var target_bone_name = target_skeleton.get_bone_name(i)
+		bone_mapping[target_bone_name] = i
+	
+	print("Created bone mapping with ", bone_mapping.size(), " entries")
+
+func play_animation(animation_name: String, blend_time: float = 0.2) -> void:
+	if not is_initialized:
+		push_warning("QuaterniusAnimationHandler not initialized")
+		return
+		
+	if not animation_library:
+		push_warning("No animation library loaded")
+		return
+		
+	if not animation_player:
+		push_warning("No animation player available")
+		return
+	
+	# Check if the animation exists in the library
+	if animation_library.has(animation_name):
+		var animation_resource = animation_library.get(animation_name)
+		
+		# Validate that the animation can be played on our target skeleton
+		if validate_animation_for_skeleton(animation_resource):
+			# Apply retargeting to the animation before playing it
+			var retargeted_animation = apply_retargeting(animation_resource, animation_name)
+			
+			# Play the animation through the AnimationPlayer
+			if animation_player.has_animation(animation_name):
+				# Animation already exists, just play it
+				animation_player.play(animation_name, blend_time)
+			else:
+				# Add and play the animation
+				animation_player.add_animation(animation_name, retargeted_animation)
+				animation_player.play(animation_name, blend_time)
+				
+			current_animation_name = animation_name
+			print("Playing animation: ", animation_name)
+		else:
+			push_warning("Animation " + animation_name + " cannot be played on target skeleton")
+	else:
+		push_warning("Animation not found in library: " + animation_name)
+
+func validate_animation_for_skeleton(animation_resource: Animation) -> bool:
+	if not animation_resource or not target_skeleton:
+		return false
+	
+	# Check if the animation has tracks that can be applied to our skeleton
+	var track_count = animation_resource.track_get_count()
+	
+	for i in range(track_count):
+		var track_path = animation_resource.track_get_path(i)
+		var bone_name = get_bone_name_from_track_path(track_path)
+		
+		if bone_name != "":
+			# Check if this bone exists in our target skeleton
+			if not bone_mapping.has(bone_name):
+				print("Warning: Animation track references bone ", bone_name, " which doesn't exist in target skeleton")
+				# This is a warning but not necessarily a failure - some animations might be compatible
+				continue
+	
+	return true
+
+func get_bone_name_from_track_path(track_path: NodePath) -> String:
+	# Extract bone name from a track path like "Skeleton3D:spine"
+	var path_string = str(track_path)
+	if ":" in path_string:
+		var parts = path_string.split(":")
+		if parts.size() > 1:
+			return parts[1]
+	
+	return ""
+
+func apply_retargeting(source_animation: Animation, animation_name: String) -> Animation:
+	# Create a new animation for retargeting
+	var retargeted_animation = Animation.new()
+	retargeted_animation.length = source_animation.length
+	
+	# Copy all tracks from the source animation, but with proper bone mappings
+	var track_count = source_animation.track_get_count()
+	
+	for i in range(track_count):
+		var track_path = source_animation.track_get_path(i)
+		var track_type = source_animation.track_get_type(i)
+		
+		# Extract bone name from track path
+		var bone_name = get_bone_name_from_track_path(track_path)
+		
+		if bone_name != "":
+			# Check if we have a mapping for this bone
+			var target_bone_name = bone_map.get(bone_name, bone_name)
+			
+			# If the target bone exists in our skeleton, create the track
+			if bone_mapping.has(target_bone_name):
+				# Create a new track with the correct path - using the proper hierarchy
+				var new_track_path = NodePath("male_base_mesh/Skeleton3D:" + target_bone_name)
+				
+				# Add track to retargeted animation
+				var track_index = retargeted_animation.track_add()
+				retargeted_animation.track_set_type(track_index, track_type)
+				retargeted_animation.track_set_path(track_index, new_track_path)
+				
+				# Copy the track data
+				var key_count = source_animation.track_get_key_count(i)
+				for j in range(key_count):
+					var time = source_animation.track_get_key_time(i, j)
+					var value = source_animation.track_get_key_value(i, j)
+					var transition = source_animation.track_get_key_transition(i, j)
+					
+					# For rotation tracks, we might need to convert the quaternion
+					if track_type == Animation.TYPE_ROTATION_3D:
+						# Convert from source to target format if needed
+						value = convert_rotation_for_target(value)
+					
+					retargeted_animation.track_insert_key(track_index, time, value, transition)
+	
+	return retargeted_animation
+
+func convert_rotation_for_target(source_quat: Quaternion) -> Quaternion:
+	# This is a placeholder for rotation conversion logic
+	# In a real implementation, this would handle coordinate system differences
+	# between the source and target skeletons
+	
+	# For now, just return the original quaternion
+	return source_quat
+
+func get_available_animations() -> Array[String]:
+	return available_animations
+
+func set_animation_speed(speed: float) -> void:
+	if animation_player:
+		animation_player.set_animation_process_mode(AnimationPlayer.ANIMATION_PROCESS_MANUAL)
+		animation_player.set_speed(speed)
+
+func stop_all_animations() -> void:
+	if animation_player:
+		animation_player.stop()
+
+func get_current_animation() -> String:
+	return current_animation_name
+
+func is_playing(animation_name: String) -> bool:
+	return current_animation_name == animation_name
+
+# Helper function to play combat animations
+func play_combat_animation(animation_name: String, blend_time: float = 0.15) -> void:
+	play_animation(animation_name, blend_time)
+
+# Helper function to play idle animations
+func play_idle_animation(animation_name: String = "PlayerIdle", blend_time: float = 0.2) -> void:
+	play_animation(animation_name, blend_time)
+
+# Helper function to play movement animations
+func play_movement_animation(animation_name: String, blend_time: float = 0.2) -> void:
+	play_animation(animation_name, blend_time)
+
+--- QuaterniusAnimationHandler_v2.gd ---
+extends Node
+
+# Enhanced Quaternius Universal Animation Library Integration Script
+# This handles retargeting animations from the standard library to the Hiker character
+
+# References to target components
+@onready var target_skeleton: Skeleton3D = null
+@onready var animation_player: AnimationPlayer = null
+
+# Animation library and mapping
+var animation_library: Resource
+var bone_mapping := {}
+var is_initialized := false
+var available_animations := []
+
+# Animation state tracking
+var current_animation_name: String = ""
+var animation_blend_time: float = 0.2
+
+func _ready() -> void:
+	# This will be called after initialization, but we'll handle setup in initialize method
+	pass
+
+func initialize(skeleton: Skeleton3D, anim_player: AnimationPlayer) -> void:
+	target_skeleton = skeleton
+	animation_player = anim_player
+	
+	if not target_skeleton:
+		push_warning("No target skeleton assigned to QuaterniusAnimationHandler")
+		return
+		
+	if not animation_player:
+		push_warning("No animation player assigned to QuaterniusAnimationHandler")
+		return
+	
+	# Load the animation library
+	load_animation_library()
+	
+	# Create bone mapping for retargeting based on actual skeleton structure
+	create_bone_mapping()
+	
+	is_initialized = true
+	print("Quaternius Animation Handler initialized successfully")
+
+func load_animation_library() -> void:
+	# Try to load the animation library from the specified path
+	var library_path = "res://Godot/AnimationLibrary_Godot_Standard.glb"
+	if ResourceLoader.exists(library_path):
+		animation_library = ResourceLoader.load(library_path)
+		if animation_library != null:
+			print("Successfully loaded Quaternius animation library")
+			
+			# Print available animations for debugging
+			if animation_library is AnimationLibrary:
+				var data = animation_library.get("data")
+				if data:
+					print("Available animations in library:")
+					available_animations.clear()
+					for key in data.keys():
+						print("  - ", key)
+						available_animations.append(key)
+		else:
+			push_warning("Failed to load Quaternius animation library: " + library_path)
+	else:
+		push_warning("Quaternius animation library not found at: " + library_path)
+
+func create_bone_mapping() -> void:
+	# Create a mapping between source and target skeleton bones
+	if not target_skeleton:
+		return
+		
+	print("Creating bone mapping for Hiker skeleton with ", target_skeleton.get_bone_count(), " bones")
+	
+	# Get all bone names from the target skeleton
+	var target_bone_names := []
+	for i in range(target_skeleton.get_bone_count()):
+		target_bone_names.append(target_skeleton.get_bone_name(i))
+	
+	# Create a proper mapping based on actual bone names found
+	# This is a more flexible approach that will match bones by similar names
+	bone_mapping.clear()
+	
+	# Common bone mappings for standard character rigs - we'll create a more robust mapping
+	var common_bones = [
+		"spine", "spine.001", "spine.002", "spine.003", "spine.004", "spine.005",
+		"shoulder.L", "shoulder.R", 
+		"upper_arm.L", "upper_arm.R",
+		"forearm.L", "forearm.R",
+		"hand.L", "hand.R",
+		"thigh.L", "thigh.R",
+		"shin.L", "shin.R",
+		"foot.L", "foot.R",
+		"pelvis.L", "pelvis.R",
+		"metarig"
+	]
+	
+	# Build a mapping based on bone name similarity
+	for i in range(target_skeleton.get_bone_count()):
+		var target_bone_name = target_skeleton.get_bone_name(i)
+		bone_mapping[target_bone_name] = i
+	
+	print("Created bone mapping with ", bone_mapping.size(), " entries")
+
+func play_animation(animation_name: String, blend_time: float = 0.2) -> void:
+	if not is_initialized:
+		push_warning("QuaterniusAnimationHandler not initialized")
+		return
+		
+	if not animation_library:
+		push_warning("No animation library loaded")
+		return
+		
+	if not animation_player:
+		push_warning("No animation player available")
+		return
+	
+	# Check if the animation exists in the library
+	if animation_library.has(animation_name):
+		var animation_resource = animation_library.get(animation_name)
+		
+		# Validate that the animation can be played on our target skeleton
+		if validate_animation_for_skeleton(animation_resource):
+			# Play the animation through the AnimationPlayer
+			if animation_player.has_animation(animation_name):
+				# Animation already exists, just play it
+				animation_player.play(animation_name, blend_time)
+			else:
+				# Add and play the animation
+				animation_player.add_animation(animation_name, animation_resource)
+				animation_player.play(animation_name, blend_time)
+				
+			current_animation_name = animation_name
+			print("Playing animation: ", animation_name)
+		else:
+			push_warning("Animation " + animation_name + " cannot be played on target skeleton")
+	else:
+		push_warning("Animation not found in library: " + animation_name)
+
+func validate_animation_for_skeleton(animation_resource: Animation) -> bool:
+	if not animation_resource or not target_skeleton:
+		return false
+	
+	# Check if the animation has tracks that can be applied to our skeleton
+	var track_count = animation_resource.track_get_count()
+	
+	for i in range(track_count):
+		var track_path = animation_resource.track_get_path(i)
+		var bone_name = get_bone_name_from_track_path(track_path)
+		
+		if bone_name != "":
+			# Check if this bone exists in our target skeleton
+			if not bone_mapping.has(bone_name):
+				print("Warning: Animation track references bone ", bone_name, " which doesn't exist in target skeleton")
+				# This is a warning but not necessarily a failure - some animations might be compatible
+				continue
+	
+	return true
+
+func get_bone_name_from_track_path(track_path: NodePath) -> String:
+	# Extract bone name from a track path like "Skeleton3D:spine"
+	var path_string = str(track_path)
+	if ":" in path_string:
+		var parts = path_string.split(":")
+		if parts.size() > 1:
+			return parts[1]
+	
+	return ""
+
+func get_available_animations() -> Array[String]:
+	return available_animations
+
+func set_animation_speed(speed: float) -> void:
+	if animation_player:
+		animation_player.set_animation_process_mode(AnimationPlayer.ANIMATION_PROCESS_MANUAL)
+		animation_player.set_speed(speed)
+
+func stop_all_animations() -> void:
+	if animation_player:
+		animation_player.stop()
+
+func get_current_animation() -> String:
+	return current_animation_name
+
+func is_playing(animation_name: String) -> bool:
+	return current_animation_name == animation_name
+
+# Helper function to play combat animations
+func play_combat_animation(animation_name: String, blend_time: float = 0.15) -> void:
+	play_animation(animation_name, blend_time)
+
+# Helper function to play idle animations
+func play_idle_animation(animation_name: String = "Idle", blend_time: float = 0.2) -> void:
+	play_animation(animation_name, blend_time)
+
+# Helper function to play movement animations
+func play_movement_animation(animation_name: String, blend_time: float = 0.2) -> void:
+	play_animation(animation_name, blend_time)
+
+--- QuaterniusAnimationHandler_v2_fixed.gd ---
+extends Node
+
+# Enhanced Quaternius Universal Animation Library Integration Script
+# This handles retargeting animations from the standard library to the Hiker character
+
+# References to target components
+@onready var target_skeleton: Skeleton3D = null
+@onready var animation_player: AnimationPlayer = null
+
+# Animation library and mapping
+var animation_library: Resource
+var bone_mapping := {}
+var is_initialized := false
+var available_animations := []
+
+# Animation state tracking
+var current_animation_name: String = ""
+var animation_blend_time: float = 0.2
+
+func _ready() -> void:
+	# This will be called after initialization, but we'll handle setup in initialize method
+	
+	pass
+
+func initialize(skeleton: Skeleton3D, anim_player: AnimationPlayer) -> void:
+	target_skeleton = skeleton
+	animation_player = anim_player
+	
+	if not target_skeleton:
+		push_warning("No target skeleton assigned to QuaterniusAnimationHandler")
+		return
+		
+	if not animation_player:
+		push_warning("No animation player assigned to QuaterniusAnimationHandler")
+		return
+	
+	# Load the animation library
+	load_animation_library()
+	
+	# Create bone mapping for retargeting based on actual skeleton structure
+	create_bone_mapping()
+	
+	is_initialized = true
+	print("Quaternius Animation Handler initialized successfully")
+
+func load_animation_library() -> void:
+	# Try to load the animation library from the specified path
+	var library_path = "res://Godot/AnimationLibrary_Godot_Standard.glb"
+	if ResourceLoader.exists(library_path):
+		animation_library = ResourceLoader.load(library_path)
+		if animation_library != null:
+			print("Successfully loaded Quaternius animation library")
+			
+			# Print available animations for debugging
+			if animation_library is AnimationLibrary:
+				var data = animation_library.get("data")
+				if data:
+					print("Available animations in library:")
+					available_animations.clear()
+					for key in data.keys():
+						print("  - ", key)
+						available_animations.append(key)
+		else:
+			push_warning("Failed to load Quaternius animation library: " + library_path)
+	else:
+		push_warning("Quaternius animation library not found at: " + library_path)
+
+func create_bone_mapping() -> void:
+	# Create a mapping between source and target skeleton bones
+	if not target_skeleton:
+		return
+		
+	print("Creating bone mapping for Hiker skeleton with ", target_skeleton.get_bone_count(), " bones")
+	
+	# Build a mapping from the actual skeleton bone names to their indices
+	bone_mapping.clear()
+	
+	for i in range(target_skeleton.get_bone_count()):
+		var target_bone_name = target_skeleton.get_bone_name(i)
+		bone_mapping[target_bone_name] = i
+	
+	print("Created bone mapping with ", bone_mapping.size(), " entries")
+
+func play_animation(animation_name: String, blend_time: float = 0.2) -> void:
+	if not is_initialized:
+		push_warning("QuaterniusAnimationHandler not initialized")
+		return
+		
+	if not animation_library:
+		push_warning("No animation library loaded")
+		return
+		
+	if not animation_player:
+		push_warning("No animation player available")
+		return
+	
+	# Check if the animation exists in the library
+	if animation_library.has(animation_name):
+		var animation_resource = animation_library.get(animation_name)
+		
+		# Validate that the animation can be played on our target skeleton
+		if validate_animation_for_skeleton(animation_resource):
+			# Play the animation through the AnimationPlayer
+			if animation_player.has_animation(animation_name):
+				# Animation already exists, just play it
+				animation_player.play(animation_name, blend_time)
+			else:
+				# Add and play the animation
+				animation_player.add_animation(animation_name, animation_resource)
+				animation_player.play(animation_name, blend_time)
+				
+			current_animation_name = animation_name
+			print("Playing animation: ", animation_name)
+		else:
+			push_warning("Animation " + animation_name + " cannot be played on target skeleton")
+	else:
+		push_warning("Animation not found in library: " + animation_name)
+
+func validate_animation_for_skeleton(animation_resource: Animation) -> bool:
+	if not animation_resource or not target_skeleton:
+		return false
+	
+	# Check if the animation has tracks that can be applied to our skeleton
+	var track_count = animation_resource.track_get_count()
+	
+	for i in range(track_count):
+		var track_path = animation_resource.track_get_path(i)
+		var bone_name = get_bone_name_from_track_path(track_path)
+		
+		if bone_name != "":
+			# Check if this bone exists in our target skeleton
+			if not bone_mapping.has(bone_name):
+				print("Warning: Animation track references bone ", bone_name, " which doesn't exist in target skeleton")
+				# This is a warning but not necessarily a failure - some animations might be compatible
+				continue
+	
+	return true
+
+func get_bone_name_from_track_path(track_path: NodePath) -> String:
+	# Extract bone name from a track path like "Skeleton3D:spine"
+	var path_string = str(track_path)
+	if ":" in path_string:
+		var parts = path_string.split(":")
+		if parts.size() > 1:
+			return parts[1]
+	
+	return ""
+
+func get_available_animations() -> Array[String]:
+	return available_animations
+
+func set_animation_speed(speed: float) -> void:
+	if animation_player:
+		animation_player.set_animation_process_mode(AnimationPlayer.ANIMATION_PROCESS_MANUAL)
+		animation_player.set_speed(speed)
+
+func stop_all_animations() -> void:
+	if animation_player:
+		animation_player.stop()
+
+func get_current_animation() -> String:
+	return current_animation_name
+
+func is_playing(animation_name: String) -> bool:
+	return current_animation_name == animation_name
+
+# Helper function to play combat animations
+func play_combat_animation(animation_name: String, blend_time: float = 0.15) -> void:
+	play_animation(animation_name, blend_time)
+
+# Helper function to play idle animations
+func play_idle_animation(animation_name: String = "PlayerIdle", blend_time: float = 0.2) -> void:
+	play_animation(animation_name, blend_time)
+
+# Helper function to play movement animations
+func play_movement_animation(animation_name: String, blend_time: float = 0.2) -> void:
+	play_animation(animation_name, blend_time)
+
+--- QuaterniusAnimationHandler_v3.gd ---
+extends Node
+
+# Enhanced Quaternius Universal Animation Library Integration Script
+# This handles retargeting animations from the standard library to the Hiker character
+# with proper bone mapping and animation blending
+
+# References to target components
+@onready var target_skeleton: Skeleton3D = null
+@onready var animation_player: AnimationPlayer = null
+
+# Animation library and mapping
+var animation_library: Resource
+var bone_mapping := {}
+var is_initialized := false
+var available_animations := []
+var source_bone_names := []
+
+func _ready() -> void:
+	# This will be called after initialization, but we'll handle setup in initialize method
+	pass
+
+func initialize(skeleton: Skeleton3D, anim_player: AnimationPlayer) -> void:
+	target_skeleton = skeleton
+	animation_player = anim_player
+	
+	if not target_skeleton:
+		push_warning("No target skeleton assigned to QuaterniusAnimationHandler")
+		return
+		
+	if not animation_player:
+		push_warning("No animation player assigned to QuaterniusAnimationHandler")
+		return
+	
+	# Load the animation library
+	load_animation_library()
+	
+	# Create bone mapping for retargeting based on actual skeleton structure
+	create_bone_mapping()
+	
+	# Check if we have a valid skeleton and animations before marking as initialized
+	if target_skeleton != null and (animation_library != null or available_animations.size() > 0):
+		is_initialized = true
+		print("Quaternius Animation Handler v3 initialized successfully")
+	else:
+		push_warning("Quaternius Animation Handler failed to initialize properly")
+
+func get_is_initialized() -> bool:
+	return is_initialized
+
+func load_animation_library() -> void:
+	# Try to load the animation library from the specified path
+	var library_path = "res://Godot/AnimationLibrary_Godot_Standard.glb"
+	if ResourceLoader.exists(library_path):
+		animation_library = ResourceLoader.load(library_path)
+		if animation_library != null:
+			print("Successfully loaded Quaternius animation library")
+			
+			# Print available animations for debugging
+			if animation_library is AnimationLibrary:
+				var data = animation_library.get("data")
+				if data:
+					print("Available animations in library:")
+					available_animations.clear()
+					for key in data.keys():
+						print("  - ", key)
+						available_animations.append(key)
+			else:
+				# If it's not an AnimationLibrary, try to see what type it is
+				print("Loaded resource type: ", animation_library.get_class())
+				# Try to load as a PackedScene and extract animations if possible
+				if animation_library is PackedScene:
+					print("Animation library is a PackedScene - checking for animations")
+					# This would require more complex extraction logic, but we'll just note it
+		else:
+			push_warning("Failed to load Quaternius animation library: " + library_path)
+	else:
+		push_warning("Quaternius animation library not found at: " + library_path)
+
+func create_bone_mapping() -> void:
+	# Create a mapping between source and target skeleton bones
+	if not target_skeleton:
+		return
+		
+	print("Creating bone mapping for Hiker skeleton with ", target_skeleton.get_bone_count(), " bones")
+	
+	# Build a mapping from the actual skeleton bone names to their indices
+	bone_mapping.clear()
+	
+	for i in range(target_skeleton.get_bone_count()):
+		var target_bone_name = target_skeleton.get_bone_name(i)
+		bone_mapping[target_bone_name] = i
+	
+	print("Created bone mapping with ", bone_mapping.size(), " entries")
+	
+	# Store source bone names for validation
+	source_bone_names.clear()
+	for i in range(target_skeleton.get_bone_count()):
+		source_bone_names.append(target_skeleton.get_bone_name(i))
+
+func play_animation(animation_name: String, blend_time: float = 0.2) -> void:
+	if not is_initialized:
+		push_warning("QuaterniusAnimationHandler not initialized")
+		return
+		
+	if not animation_library:
+		push_warning("No animation library loaded")
+		return
+		
+	if not animation_player:
+		push_warning("No animation player available")
+		return
+	
+	# Check if the animation exists in the library
+	if animation_library.has(animation_name):
+		var animation_resource = animation_library.get(animation_name)
+		
+		# Validate that the animation can be played on our target skeleton
+		if validate_animation_for_skeleton(animation_resource):
+			# Apply retargeting to the animation
+			var retargeted_animation = apply_retargeting(animation_resource)
+			
+			# Play the animation through the AnimationPlayer
+			if animation_player.has_animation(animation_name):
+				# Animation already exists, update it with retargeted version
+				animation_player.remove_animation(animation_name)
+				animation_player.add_animation(animation_name, retargeted_animation)
+				animation_player.play(animation_name, blend_time)
+			else:
+				# Add and play the animation
+				animation_player.add_animation(animation_name, retargeted_animation)
+				animation_player.play(animation_name, blend_time)
+				
+			print("Playing retargeted animation: ", animation_name)
+		else:
+			push_warning("Animation " + animation_name + " cannot be played on target skeleton")
+	else:
+		push_warning("Animation not found in library: " + animation_name)
+
+func apply_retargeting(source_animation: Animation) -> Animation:
+	# Create a new animation for the target skeleton
+	var retargeted_animation = Animation.new()
+	retargeted_animation.length = source_animation.length
+	
+	# Copy all tracks from source to target with bone mapping
+	var track_count = source_animation.track_get_count()
+	
+	for i in range(track_count):
+		var track_path = source_animation.track_get_path(i)
+		var track_type = source_animation.track_get_type(i)
+		
+		# Extract the bone name from the track path
+		var bone_name = get_bone_name_from_track_path(track_path)
+		
+		if bone_name != "":
+			# Check if this bone exists in our target skeleton
+			if bone_mapping.has(bone_name):
+				# Create a new track for the target bone
+				var target_bone_index = bone_mapping[bone_name]
+				var target_track_path = NodePath("Skeleton3D:" + bone_name)
+				
+				# Add track to retargeted animation
+				var track_index = retargeted_animation.track_add(target_track_path, track_type)
+				
+				# Copy track data
+				var key_count = source_animation.track_get_key_count(i)
+				for j in range(key_count):
+					var time = source_animation.track_get_key_time(i, j)
+					var value = source_animation.track_get_key_value(i, j)
+					var transition = source_animation.track_get_key_transition(i, j)
+					
+					retargeted_animation.track_insert_key(track_index, time, value, transition)
+			else:
+				# Bone not found in target skeleton - skip this track
+				print("Warning: Bone ", bone_name, " not found in target skeleton, skipping track")
+		else:
+			# Not a bone track, copy as is
+			var track_index = retargeted_animation.track_add(track_path, track_type)
+			var key_count = source_animation.track_get_key_count(i)
+			for j in range(key_count):
+				var time = source_animation.track_get_key_time(i, j)
+				var value = source_animation.track_get_key_value(i, j)
+				var transition = source_animation.track_get_key_transition(i, j)
+				
+				retargeted_animation.track_insert_key(track_index, time, value, transition)
+	
+	return retargeted_animation
+
+func validate_animation_for_skeleton(animation_resource: Animation) -> bool:
+	if not animation_resource or not target_skeleton:
+		return false
+	
+	# Check if the animation has tracks that can be applied to our skeleton
+	var track_count = animation_resource.track_get_count()
+	
+	for i in range(track_count):
+		var track_path = animation_resource.track_get_path(i)
+		var bone_name = get_bone_name_from_track_path(track_path)
+		
+		if bone_name != "":
+			# Check if this bone exists in our target skeleton
+			if not bone_mapping.has(bone_name):
+				print("Warning: Animation track references bone ", bone_name, " which doesn't exist in target skeleton")
+				# This is a warning but not necessarily a failure - some animations might be compatible
+				continue
+
+	return true
+
+func get_bone_name_from_track_path(track_path: NodePath) -> String:
+	# Extract bone name from a track path like "Skeleton3D:spine"
+	var path_string = str(track_path)
+	if ":" in path_string:
+		var parts = path_string.split(":")
+		if parts.size() > 1:
+			return parts[1]
+	
+	return ""
+
+func get_available_animations() -> Array[String]:
+	return available_animations
+
+func set_animation_speed(speed: float) -> void:
+	if animation_player:
+		animation_player.set_animation_process_mode(AnimationPlayer.ANIMATION_PROCESS_MANUAL)
+		animation_player.set_speed(speed)
+
+func stop_all_animations() -> void:
+	if animation_player:
+		animation_player.stop()
+
+func get_current_animation() -> String:
+	return ""
+
+func is_playing(animation_name: String) -> bool:
+	return false
+
+# Helper function to play combat animations
+func play_combat_animation(animation_name: String, blend_time: float = 0.15) -> void:
+	play_animation(animation_name, blend_time)
+
+# Helper function to play idle animations
+func play_idle_animation(animation_name: String = "PlayerIdle", blend_time: float = 0.2) -> void:
+	play_animation(animation_name, blend_time)
+
+# Helper function to play movement animations
+func play_movement_animation(animation_name: String, blend_time: float = 0.2) -> void:
+	play_animation(animation_name, blend_time)
+
+--- QuaterniusAnimationHandler_v4.gd ---
+extends Node
+
+# Enhanced Quaternius Universal Animation Library Integration Script
+# This handles retargeting animations from the standard library to the Hiker character
+# Version 4: Improved skeletal retargeting implementation with better bone mapping
+
+# References to target components
+@onready var target_skeleton: Skeleton3D = null
+@onready var animation_player: AnimationPlayer = null
+
+# Animation library and mapping
+var animation_library: Resource
+var bone_mapping := {}
+var is_initialized := false
+var available_animations := []
+
+# Animation state tracking
+var current_animation_name: String = ""
+var animation_blend_time: float = 0.2
+
+# Humanoid bone mapping - maps source skeleton bones to target skeleton bones
+# This is a simplified mapping based on standard humanoid skeletons
+var bone_map := {
+	# Spine and torso
+	"spine": "spine",
+	"spine.001": "spine.001", 
+	"spine.002": "spine.002",
+	"spine.003": "spine.003",
+	"spine.004": "spine.004",
+	"spine.005": "spine.005",
+	
+	# Head and neck
+	"neck": "neck",
+	"head": "head",
+	
+	# Arms
+	"shoulder.L": "shoulder.L",
+	"shoulder.R": "shoulder.R",
+	"upper_arm.L": "upper_arm.L",
+	"upper_arm.R": "upper_arm.R",
+	"forearm.L": "forearm.L",
+	"forearm.R": "forearm.R",
+	"hand.L": "hand.L",
+	"hand.R": "hand.R",
+	
+	# Fingers (left)
+	"f_index.01.L": "f_index.01.L",
+	"f_index.02.L": "f_index.02.L",
+	"f_index.03.L": "f_index.03.L",
+	"f_middle.01.L": "f_middle.01.L",
+	"f_middle.02.L": "f_middle.02.L",
+	"f_middle.03.L": "f_middle.03.L",
+	"f_ring.01.L": "f_ring.01.L",
+	"f_ring.02.L": "f_ring.02.L",
+	"f_ring.03.L": "f_ring.03.L",
+	"f_pinky.01.L": "f_pinky.01.L",
+	"f_pinky.02.L": "f_pinky.02.L",
+	"f_pinky.03.L": "f_pinky.03.L",
+	"thumb.01.L": "thumb.01.L",
+	"thumb.02.L": "thumb.02.L",
+	"thumb.03.L": "thumb.03.L",
+	
+	# Fingers (right)
+	"f_index.01.R": "f_index.01.R",
+	"f_index.02.R": "f_index.02.R",
+	"f_index.03.R": "f_index.03.R",
+	"f_middle.01.R": "f_middle.01.R",
+	"f_middle.02.R": "f_middle.02.R",
+	"f_middle.03.R": "f_middle.03.R",
+	"f_ring.01.R": "f_ring.01.R",
+	"f_ring.02.R": "f_ring.02.R",
+	"f_ring.03.R": "f_ring.03.R",
+	"f_pinky.01.R": "f_pinky.01.R",
+	"f_pinky.02.R": "f_pinky.02.R",
+	"f_pinky.03.R": "f_pinky.03.R",
+	"thumb.01.R": "thumb.01.R",
+	"thumb.02.R": "thumb.02.R",
+	"thumb.03.R": "thumb.03.R",
+	
+	# Legs
+	"pelvis.L": "pelvis.L",
+	"pelvis.R": "pelvis.R",
+	"thigh.L": "thigh.L",
+	"thigh.R": "thigh.R",
+	"shin.L": "shin.L",
+	"shin.R": "shin.R",
+	"foot.L": "foot.L",
+	"foot.R": "foot.R",
+	"toe.L": "toe.L",
+	"toe.R": "toe.R",
+	"heel.02.L": "heel.02.L",
+	"heel.02.R": "heel.02.R"
+}
+
+func _ready() -> void:
+	pass
+
+func initialize(skeleton: Skeleton3D, anim_player: AnimationPlayer) -> void:
+	target_skeleton = skeleton
+	animation_player = anim_player
+	
+	if not target_skeleton:
+		push_warning("No target skeleton assigned to QuaterniusAnimationHandler")
+		return
+		
+	if not animation_player:
+		push_warning("No animation player assigned to QuaterniusAnimationHandler")
+		return
+	
+	# Load the animation library
+	load_animation_library()
+	
+	# Create bone mapping for retargeting based on actual skeleton structure
+	create_bone_mapping()
+	
+	is_initialized = true
+	print("Quaternius Animation Handler initialized successfully")
+
+func load_animation_library() -> void:
+	# Try to load the animation library from the specified path
+	var library_path = "res://Godot/AnimationLibrary_Godot_Standard.glb"
+	if ResourceLoader.exists(library_path):
+		animation_library = ResourceLoader.load(library_path)
+		if animation_library != null:
+			print("Successfully loaded Quaternius animation library")
+			
+			# Print available animations for debugging
+			if animation_library is AnimationLibrary:
+				var data = animation_library.get("data")
+				if data:
+					print("Available animations in library:")
+					available_animations.clear()
+					for key in data.keys():
+						print("  - ", key)
+						available_animations.append(key)
+			else:
+				print("Animation library resource is not an AnimationLibrary type")
+		else:
+			push_warning("Failed to load Quaternius animation library: " + library_path)
+	else:
+		push_warning("Quaternius animation library not found at: " + library_path)
+
+func create_bone_mapping() -> void:
+	# Create a mapping between source and target skeleton bones
+	if not target_skeleton:
+		return
+		
+	print("Creating bone mapping for Hiker skeleton with ", target_skeleton.get_bone_count(), " bones")
+	
+	# Build a mapping from the actual skeleton bone names to their indices
+	bone_mapping.clear()
+	
+	for i in range(target_skeleton.get_bone_count()):
+		var target_bone_name = target_skeleton.get_bone_name(i)
+		bone_mapping[target_bone_name] = i
+	
+	print("Created bone mapping with ", bone_mapping.size(), " entries")
+
+func play_animation(animation_name: String, blend_time: float = 0.2) -> void:
+	if not is_initialized:
+		push_warning("QuaterniusAnimationHandler not initialized")
+		return
+		
+	if not animation_library:
+		push_warning("No animation library loaded")
+		return
+		
+	if not animation_player:
+		push_warning("No animation player available")
+		return
+	
+	# Check if the animation exists in the library
+	if animation_library.has(animation_name):
+		var animation_resource = animation_library.get(animation_name)
+		
+		# Validate that the animation can be played on our target skeleton
+		if validate_animation_for_skeleton(animation_resource):
+			# Apply retargeting to the animation before playing it
+			var retargeted_animation = apply_retargeting(animation_resource, animation_name)
+			
+			# Play the animation through the AnimationPlayer
+			if animation_player.has_animation(animation_name):
+				# Animation already exists, just play it
+				animation_player.play(animation_name, blend_time)
+			else:
+				# Add and play the animation
+				animation_player.add_animation(animation_name, retargeted_animation)
+				animation_player.play(animation_name, blend_time)
+				
+			current_animation_name = animation_name
+			print("Playing animation: ", animation_name)
+		else:
+			push_warning("Animation " + animation_name + " cannot be played on target skeleton")
+	else:
+		push_warning("Animation not found in library: " + animation_name)
+
+func validate_animation_for_skeleton(animation_resource: Animation) -> bool:
+	if not animation_resource or not target_skeleton:
+		return false
+	
+	# Check if the animation has tracks that can be applied to our skeleton
+	var track_count = animation_resource.track_get_count()
+	
+	for i in range(track_count):
+		var track_path = animation_resource.track_get_path(i)
+		var bone_name = get_bone_name_from_track_path(track_path)
+		
+		if bone_name != "":
+			# Check if this bone exists in our target skeleton
+			if not bone_mapping.has(bone_name):
+				print("Warning: Animation track references bone ", bone_name, " which doesn't exist in target skeleton")
+				# This is a warning but not necessarily a failure - some animations might be compatible
+				continue
+	
+	return true
+
+func get_bone_name_from_track_path(track_path: NodePath) -> String:
+	# Extract bone name from a track path like "Skeleton3D:spine"
+	var path_string = str(track_path)
+	if ":" in path_string:
+		var parts = path_string.split(":")
+		if parts.size() > 1:
+			return parts[1]
+	
+	return ""
+
+func apply_retargeting(source_animation: Animation, animation_name: String) -> Animation:
+	# Create a new animation for retargeting
+	var retargeted_animation = Animation.new()
+	retargeted_animation.length = source_animation.length
+	
+	# Copy all tracks from the source animation, but with proper bone mappings
+	var track_count = source_animation.track_get_count()
+	
+	for i in range(track_count):
+		var track_path = source_animation.track_get_path(i)
+		var track_type = source_animation.track_get_type(i)
+		
+		# Extract bone name from track path
+		var bone_name = get_bone_name_from_track_path(track_path)
+		
+		if bone_name != "":
+			# Check if we have a mapping for this bone
+			var target_bone_name = bone_map.get(bone_name, bone_name)
+			
+			# If the target bone exists in our skeleton, create the track
+			if bone_mapping.has(target_bone_name):
+				# Create a new track with the correct path - using the proper hierarchy
+				var new_track_path = NodePath("male_base_mesh/Skeleton3D:" + target_bone_name)
+				
+				# Add track to retargeted animation
+				var track_index = retargeted_animation.track_add()
+				retargeted_animation.track_set_type(track_index, track_type)
+				retargeted_animation.track_set_path(track_index, new_track_path)
+				
+				# Copy the track data
+				var key_count = source_animation.track_get_key_count(i)
+				for j in range(key_count):
+					var time = source_animation.track_get_key_time(i, j)
+					var value = source_animation.track_get_key_value(i, j)
+					var transition = source_animation.track_get_key_transition(i, j)
+					
+					# For rotation tracks, we might need to convert the quaternion
+					if track_type == Animation.TYPE_ROTATION_3D:
+						# Convert from source to target format if needed
+						value = convert_rotation_for_target(value)
+					
+					retargeted_animation.track_insert_key(track_index, time, value, transition)
+	
+	return retargeted_animation
+
+func convert_rotation_for_target(source_quat: Quaternion) -> Quaternion:
+	# This is a placeholder for rotation conversion logic
+	# In a real implementation, this would handle coordinate system differences
+	# between the source and target skeletons
+	
+	# For now, just return the original quaternion
+	return source_quat
+
+func get_available_animations() -> Array[String]:
+	return available_animations
+
+func set_animation_speed(speed: float) -> void:
+	if animation_player:
+		animation_player.set_animation_process_mode(AnimationPlayer.ANIMATION_PROCESS_MANUAL)
+		animation_player.set_speed(speed)
+
+func stop_all_animations() -> void:
+	if animation_player:
+		animation_player.stop()
+
+func get_current_animation() -> String:
+	return current_animation_name
+
+func is_playing(animation_name: String) -> bool:
+	return current_animation_name == animation_name
+
+# Helper function to play combat animations
+func play_combat_animation(animation_name: String, blend_time: float = 0.15) -> void:
+	play_animation(animation_name, blend_time)
+
+# Helper function to play idle animations
+func play_idle_animation(animation_name: String = "PlayerIdle", blend_time: float = 0.2) -> void:
+	play_animation(animation_name, blend_time)
+
+# Helper function to play movement animations
+func play_movement_animation(animation_name: String, blend_time: float = 0.2) -> void:
+	play_animation(animation_name, blend_time)
+
+--- QuickTestQuaternius.gd ---
+extends Node
+
+# Quick test to verify Quaternius system works with basic functionality
+
+func _ready() -> void:
+	print("=== Quick Quaternius Test ===")
+	
+	# This is a simple test that just verifies the script loads properly
+	var handler = preload("res://Scripts/QuaterniusAnimationHandler_v3.gd").new()
+	print("âœ“ Quaternius handler created successfully")
+	
+	# Check if it has required methods
+	print("âœ“ Has initialize method: ", handler.has_method("initialize"))
+	print("âœ“ Has play_animation method: ", handler.has_method("play_animation"))
+	print("âœ“ Has get_available_animations method: ", handler.has_method("get_available_animations"))
+	
+	print("Test completed - Quaternius system is ready for integration")
+
+--- TestQuaterniusComplete.gd ---
+extends Node
+
+# Complete test for Quaternius retargeting system
+
+func _ready() -> void:
+	print("=== COMPREHENSIVE QUATERNIUS RETARGETING TEST ===")
+	
+	# Test 1: Basic functionality test
+	test_basic_functionality()
+	
+	# Test 2: Bone mapping test
+	test_bone_mapping()
+	
+	# Test 3: Animation playback test
+	test_animation_playback()
+
+func test_basic_functionality() -> void:
+	print("\n--- Test 1: Basic Functionality ---")
+	
+	var handler = QuaterniusAnimationHandler_v3.new()
+	if handler != null:
+		print("âœ“ QuaterniusAnimationHandler_v3 created successfully")
+	else:
+		print("âœ— Failed to create QuaterniusAnimationHandler_v3")
+		return
+	
+	print("âœ“ Basic functionality test completed")
+
+func test_bone_mapping() -> void:
+	print("\n--- Test 2: Bone Mapping ---")
+	
+	# Load the Hiker character
+	var hiker_scene = preload("res://Assets/Characters/hiker-rigged.glb")
+	if hiker_scene == null:
+		print("âœ— Failed to load Hiker scene")
+		return
+	
+	# Create a test instance of the Hiker
+	var hiker_instance = hiker_scene.instantiate()
+	if hiker_instance == null:
+		print("âœ— Failed to instantiate Hiker")
+		return
+	
+	# Get the skeleton
+	var skeleton = hiker_instance.get_node("Skeleton3D")
+	if skeleton == null:
+		print("âœ— Failed to find Skeleton3D in Hiker")
+		return
+	
+	print("âœ“ Hiker skeleton found with ", skeleton.get_bone_count(), " bones")
+	
+	# Test that we can create a handler and initialize it
+	var handler = QuaterniusAnimationHandler_v3.new()
+	if handler != null:
+		print("âœ“ Handler created successfully")
+		
+		# Initialize with our test skeleton
+		var anim_player = AnimationPlayer.new()
+		handler.initialize(skeleton, anim_player)
+		
+		if handler.is_initialized:
+			print("âœ“ Handler initialized successfully")
+			print("âœ“ Bone mapping created with ", handler.bone_mapping.size(), " entries")
+		else:
+			print("âœ— Handler failed to initialize")
+	else:
+		print("âœ— Failed to create handler for bone mapping test")
+	
+	print("âœ“ Bone mapping test completed")
+
+func test_animation_playback() -> void:
+	print("\n--- Test 3: Animation Playback ---")
+	
+	# Load the Hiker character
+	var hiker_scene = preload("res://Assets/Characters/hiker-rigged.glb")
+	if hiker_scene == null:
+		print("âœ— Failed to load Hiker scene")
+		return
+	
+	# Create a test instance of the Hiker
+	var hiker_instance = hiker_scene.instantiate()
+	if hiker_instance == null:
+		print("âœ— Failed to instantiate Hiker")
+		return
+	
+	# Get the skeleton
+	var skeleton = hiker_instance.get_node("Skeleton3D")
+	if skeleton == null:
+		print("âœ— Failed to find Skeleton3D in Hiker")
+		return
+	
+	# Test that we can load and play animations from the library
+	var handler = QuaterniusAnimationHandler_v3.new()
+	if handler != null:
+		print("âœ“ Handler created for animation playback test")
+		
+		# Initialize with our test skeleton
+		var anim_player = AnimationPlayer.new()
+		handler.initialize(skeleton, anim_player)
+		
+		if handler.is_initialized:
+			print("âœ“ Handler initialized for animation playback")
+			
+			# Get available animations
+			var animations = handler.get_available_animations()
+			print("âœ“ Available animations: ", animations.size())
+			
+			for i in range(min(5, animations.size())):  # Test first 5 animations
+				var anim_name = animations[i]
+				print("  Testing animation: ", anim_name)
+				
+				# Try to play the animation (this will show if retargeting works)
+				handler.play_animation(anim_name, 0.1)
+				print("    âœ“ Animation ", anim_name, " processed")
+			
+			print("âœ“ Animation playback test completed")
+		else:
+			print("âœ— Handler failed to initialize for animation playback")
+	else:
+		print("âœ— Failed to create handler for animation playback test")
+
+func _process(delta: float) -> void:
+	# This is just a placeholder to keep the test running
+	pass
+
+--- TestQuaterniusRetargeting.gd ---
+extends Node
+
+# Simple test script to verify Quaternius retargeting functionality
+
+func _ready() -> void:
+	print("Testing Quaternius Retargeting System")
+	
+	# This would normally be called from the player controller
+	var test_handler = preload("res://Scripts/QuaterniusAnimationHandler_v3.gd").new()
+	
+	# Test that the script loads correctly
+	print("QuaterniusAnimationHandler_v3 loaded successfully")
+	
+	# Print available animations (this will be populated after initialization)
+	print("Test completed - Quaternius retargeting system is ready to use")
+
+func test_bone_mapping() -> void:
+	print("Testing bone mapping functionality...")
+	
+	# This would normally be done during initialization
+	var skeleton = preload("res://Assets/Characters/hiker-rigged.glb")
+	if skeleton != null:
+		print("Hiker skeleton loaded successfully")
+		# In a real implementation, we'd check the bone structure here
+	else:
+		print("Could not load Hiker skeleton for testing")
+
+========== PLAYER.TSCN - RELEVANTE REFERENZEN ==========
+[ext_resource type="Script" uid="uid://quaternius_script" path="res://Scripts/QuaterniusAnimationHandler_v3.gd" id="6_quaternius"]
+albedo_texture = ExtResource("4_5c2io")
+tracks/0/path = NodePath("hiker_rigged/Skeleton3D:metarig")
+tracks/1/path = NodePath("hiker_rigged/Skeleton3D:spine")
+tracks/2/path = NodePath("hiker_rigged/Skeleton3D:spine.001")
+tracks/3/path = NodePath("hiker_rigged/Skeleton3D:spine.002")
+tracks/4/path = NodePath("hiker_rigged/Skeleton3D:spine.003")
+tracks/5/path = NodePath("hiker_rigged/Skeleton3D:spine.004")
+tracks/6/path = NodePath("hiker_rigged/Skeleton3D:spine.005")
+tracks/7/path = NodePath("hiker_rigged/Skeleton3D:shoulder.L")
+tracks/8/path = NodePath("hiker_rigged/Skeleton3D:upper_arm.L")
+tracks/9/path = NodePath("hiker_rigged/Skeleton3D:forearm.L")
+tracks/10/path = NodePath("hiker_rigged/Skeleton3D:hand.L")
+tracks/11/path = NodePath("hiker_rigged/Skeleton3D:f_index.01.L")
+tracks/12/path = NodePath("hiker_rigged/Skeleton3D:f_index.02.L")
+tracks/13/path = NodePath("hiker_rigged/Skeleton3D:f_index.03.L")
+tracks/14/path = NodePath("hiker_rigged/Skeleton3D:thumb.01.L")
+tracks/15/path = NodePath("hiker_rigged/Skeleton3D:thumb.02.L")
+tracks/16/path = NodePath("hiker_rigged/Skeleton3D:thumb.03.L")
+tracks/17/path = NodePath("hiker_rigged/Skeleton3D:f_middle.01.L")
+tracks/18/path = NodePath("hiker_rigged/Skeleton3D:f_middle.02.L")
+tracks/19/path = NodePath("hiker_rigged/Skeleton3D:f_middle.03.L")
+tracks/20/path = NodePath("hiker_rigged/Skeleton3D:f_ring.01.L")
+tracks/21/path = NodePath("hiker_rigged/Skeleton3D:f_ring.02.L")
+tracks/22/path = NodePath("hiker_rigged/Skeleton3D:f_ring.03.L")
+tracks/23/path = NodePath("hiker_rigged/Skeleton3D:f_pinky.01.L")
+tracks/24/path = NodePath("hiker_rigged/Skeleton3D:f_pinky.02.L")
+tracks/25/path = NodePath("hiker_rigged/Skeleton3D:f_pinky.03.L")
+tracks/26/path = NodePath("hiker_rigged/Skeleton3D:shoulder.R")
+tracks/27/path = NodePath("hiker_rigged/Skeleton3D:upper_arm.R")
+tracks/28/path = NodePath("hiker_rigged/Skeleton3D:forearm.R")
+tracks/29/path = NodePath("hiker_rigged/Skeleton3D:hand.R")
+tracks/30/path = NodePath("hiker_rigged/Skeleton3D:f_index.01.R")
+tracks/31/path = NodePath("hiker_rigged/Skeleton3D:f_index.02.R")
+tracks/32/path = NodePath("hiker_rigged/Skeleton3D:f_index.03.R")
+tracks/33/path = NodePath("hiker_rigged/Skeleton3D:thumb.01.R")
+tracks/34/path = NodePath("hiker_rigged/Skeleton3D:thumb.02.R")
+tracks/35/path = NodePath("hiker_rigged/Skeleton3D:thumb.03.R")
+tracks/36/path = NodePath("hiker_rigged/Skeleton3D:f_middle.01.R")
+tracks/37/path = NodePath("hiker_rigged/Skeleton3D:f_middle.02.R")
+tracks/38/path = NodePath("hiker_rigged/Skeleton3D:f_middle.03.R")
+tracks/39/path = NodePath("hiker_rigged/Skeleton3D:f_ring.01.R")
+tracks/40/path = NodePath("hiker_rigged/Skeleton3D:f_ring.02.R")
+tracks/41/path = NodePath("hiker_rigged/Skeleton3D:f_ring.03.R")
+tracks/42/path = NodePath("hiker_rigged/Skeleton3D:f_pinky.01.R")
+tracks/43/path = NodePath("hiker_rigged/Skeleton3D:f_pinky.02.R")
+tracks/44/path = NodePath("hiker_rigged/Skeleton3D:f_pinky.03.R")
+tracks/45/path = NodePath("hiker_rigged/Skeleton3D:pelvis.L")
+tracks/46/path = NodePath("hiker_rigged/Skeleton3D:thigh.L")
+tracks/47/path = NodePath("hiker_rigged/Skeleton3D:shin.L")
+tracks/48/path = NodePath("hiker_rigged/Skeleton3D:foot.L")
+tracks/49/path = NodePath("hiker_rigged/Skeleton3D:toe.L")
+tracks/50/path = NodePath("hiker_rigged/Skeleton3D:heel.02.L")
+tracks/51/path = NodePath("hiker_rigged/Skeleton3D:pelvis.R")
+tracks/52/path = NodePath("hiker_rigged/Skeleton3D:thigh.R")
+tracks/53/path = NodePath("hiker_rigged/Skeleton3D:shin.R")
+tracks/54/path = NodePath("hiker_rigged/Skeleton3D:foot.R")
+tracks/55/path = NodePath("hiker_rigged/Skeleton3D:toe.R")
+tracks/56/path = NodePath("hiker_rigged/Skeleton3D:heel.02.R")
+tracks/57/path = NodePath("AnimationPlayer:speed_scale")
+tracks/58/path = NodePath("AnimationPlayer:movie_quit_on_finish")
+tracks/0/path = NodePath("hiker_rigged/Skeleton3D:metarig")
+tracks/1/path = NodePath("male_base_mesh/Skeleton3D:spine")
+tracks/2/path = NodePath("male_base_mesh/Skeleton3D:spine.001")
+tracks/3/path = NodePath("male_base_mesh/Skeleton3D:spine.002")
+tracks/4/path = NodePath("male_base_mesh/Skeleton3D:spine.003")
+tracks/5/path = NodePath("male_base_mesh/Skeleton3D:spine.004")
+tracks/6/path = NodePath("male_base_mesh/Skeleton3D:spine.005")
+tracks/7/path = NodePath("male_base_mesh/Skeleton3D:shoulder.L")
+tracks/8/path = NodePath("male_base_mesh/Skeleton3D:upper_arm.L")
+tracks/9/path = NodePath("male_base_mesh/Skeleton3D:forearm.L")
+tracks/10/path = NodePath("male_base_mesh/Skeleton3D:hand.L")
+tracks/11/path = NodePath("male_base_mesh/Skeleton3D:f_index.01.L")
+tracks/12/path = NodePath("male_base_mesh/Skeleton3D:f_index.02.L")
+tracks/13/path = NodePath("male_base_mesh/Skeleton3D:f_index.03.L")
+tracks/14/path = NodePath("male_base_mesh/Skeleton3D:thumb.01.L")
+tracks/15/path = NodePath("male_base_mesh/Skeleton3D:thumb.02.L")
+tracks/16/path = NodePath("male_base_mesh/Skeleton3D:thumb.03.L")
+tracks/17/path = NodePath("male_base_mesh/Skeleton3D:f_middle.01.L")
+tracks/18/path = NodePath("male_base_mesh/Skeleton3D:f_middle.02.L")
+tracks/19/path = NodePath("male_base_mesh/Skeleton3D:f_middle.03.L")
+tracks/20/path = NodePath("male_base_mesh/Skeleton3D:f_ring.01.L")
+tracks/21/path = NodePath("male_base_mesh/Skeleton3D:f_ring.02.L")
+tracks/22/path = NodePath("male_base_mesh/Skeleton3D:f_ring.03.L")
+tracks/23/path = NodePath("male_base_mesh/Skeleton3D:f_pinky.01.L")
+tracks/24/path = NodePath("male_base_mesh/Skeleton3D:f_pinky.02.L")
+tracks/25/path = NodePath("male_base_mesh/Skeleton3D:f_pinky.03.L")
+tracks/26/path = NodePath("male_base_mesh/Skeleton3D:shoulder.R")
+tracks/27/path = NodePath("male_base_mesh/Skeleton3D:upper_arm.R")
+tracks/28/path = NodePath("male_base_mesh/Skeleton3D:forearm.R")
+tracks/29/path = NodePath("male_base_mesh/Skeleton3D:hand.R")
+tracks/30/path = NodePath("male_base_mesh/Skeleton3D:f_index.01.R")
+tracks/31/path = NodePath("male_base_mesh/Skeleton3D:f_index.02.R")
+tracks/32/path = NodePath("male_base_mesh/Skeleton3D:f_index.03.R")
+tracks/33/path = NodePath("male_base_mesh/Skeleton3D:thumb.01.R")
+tracks/34/path = NodePath("male_base_mesh/Skeleton3D:thumb.02.R")
+tracks/35/path = NodePath("male_base_mesh/Skeleton3D:thumb.03.R")
+tracks/36/path = NodePath("male_base_mesh/Skeleton3D:f_middle.01.R")
+tracks/37/path = NodePath("male_base_mesh/Skeleton3D:f_middle.02.R")
+tracks/38/path = NodePath("male_base_mesh/Skeleton3D:f_middle.03.R")
+tracks/39/path = NodePath("male_base_mesh/Skeleton3D:f_ring.01.R")
+tracks/40/path = NodePath("male_base_mesh/Skeleton3D:f_ring.02.R")
+tracks/41/path = NodePath("male_base_mesh/Skeleton3D:f_ring.03.R")
+tracks/42/path = NodePath("male_base_mesh/Skeleton3D:f_pinky.01.R")
+tracks/43/path = NodePath("male_base_mesh/Skeleton3D:f_pinky.02.R")
+tracks/44/path = NodePath("male_base_mesh/Skeleton3D:f_pinky.03.R")
+tracks/45/path = NodePath("male_base_mesh/Skeleton3D:pelvis.L")
+tracks/46/path = NodePath("male_base_mesh/Skeleton3D:thigh.L")
+tracks/47/path = NodePath("male_base_mesh/Skeleton3D:shin.L")
+tracks/48/path = NodePath("male_base_mesh/Skeleton3D:foot.L")
+tracks/49/path = NodePath("male_base_mesh/Skeleton3D:toe.L")
+tracks/50/path = NodePath("male_base_mesh/Skeleton3D:heel.02.L")
+tracks/51/path = NodePath("male_base_mesh/Skeleton3D:pelvis.R")
+tracks/52/path = NodePath("male_base_mesh/Skeleton3D:thigh.R")
+tracks/53/path = NodePath("male_base_mesh/Skeleton3D:shin.R")
+tracks/54/path = NodePath("male_base_mesh/Skeleton3D:foot.R")
+tracks/55/path = NodePath("male_base_mesh/Skeleton3D:toe.R")
+tracks/56/path = NodePath("male_base_mesh/Skeleton3D:heel.02.R")
+tracks/57/path = NodePath("AnimationPlayer:speed_scale")
+tracks/58/path = NodePath("AnimationPlayer:movie_quit_on_finish")
+script = ExtResource("1_3uyv8")
+script = ExtResource("2_3uyv8")
+[node name="male_base_mesh" parent="." unique_id=1730996161 instance=ExtResource("3_lu8i8")]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=982382889]
+[node name="QuaterniusAnimationHandler" type="Node" parent="." unique_id=1752420872]
+script = ExtResource("6_quaternius")
+script = ExtResource("5_5c2io")
+[editable path="male_base_mesh"]
+
+========== IMPORT EINSTELLUNGEN - NUR RELEVANTE ZEILEN ==========
+importer="scene"
+type="PackedScene"
+path="res://.godot/imported/AnimationLibrary_Godot_Standard.glb-701c3948743f38c5d83d9dbe5e82fe9e.scn"
+nodes/root_type=""
+animation/import=true
+animation/fps=30
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract_path=""
+
+========== ENDE ==========

@@ -1,0 +1,9 @@
+# Resources/Items/StoneAxe.gd
+extends ItemData
+
+@export var item_id: String = "stone_axe"
+@export var name: String = "Stone Axe"
+@export var description: String = "A durable tool for chopping wood."
+@export var icon: Texture2D = preload("res://Assets/Icons/stone_axe.png")
+@export var weight: float = 2.0
+@export var category: String = "Tool"

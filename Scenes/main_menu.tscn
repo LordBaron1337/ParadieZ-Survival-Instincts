@@ -1,28 +1,39 @@
 [gd_scene format=3 uid="uid://c4m8n2q1r7xys"]
 
-[ext_resource type="Script" path="res://Scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://b8gbv1hvj4pvc" path="res://Scripts/main_menu.gd" id="1_menu"]
 
 [sub_resource type="Gradient" id="Gradient_sky"]
 colors = PackedColorArray(0.075, 0.05, 0.1, 1, 0.24, 0.12, 0.26, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_sky"]
 gradient = SubResource("Gradient_sky")
-width = 1920
-height = 1080
+width = 512
+height = 512
 fill = 1
-fill_from = Vector2(0.5, 1)
-fill_to = Vector2(0.5, 0)
+fill_from = Vector2(0.5, 0.95)
+fill_to = Vector2(0.5, 0.05)
 
 [sub_resource type="Gradient" id="Gradient_horizon"]
 colors = PackedColorArray(1, 0.42, 0.5, 0.95, 0.6, 0.22, 0.48, 0)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_horizon"]
 gradient = SubResource("Gradient_horizon")
-width = 1920
-height = 500
+width = 512
+height = 512
 fill = 1
-fill_from = Vector2(0.5, 1)
-fill_to = Vector2(0.5, 0)
+fill_from = Vector2(0.5, 0.95)
+fill_to = Vector2(0.5, 0.05)
+
+[sub_resource type="Gradient" id="Gradient_fog"]
+colors = PackedColorArray(0.66, 0.58, 0.71, 0, 0.66, 0.58, 0.71, 0.2)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_fog"]
+gradient = SubResource("Gradient_fog")
+width = 512
+height = 512
+fill = 1
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
 
 [sub_resource type="Gradient" id="Gradient_vignette"]
 colors = PackedColorArray(0.04, 0.02, 0.05, 0, 0.04, 0.02, 0.05, 0.78)
@@ -35,201 +46,28 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 1)
 
-[sub_resource type="Gradient" id="Gradient_fog"]
-colors = PackedColorArray(0.66, 0.58, 0.71, 0.0, 0.66, 0.58, 0.71, 0.2)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_fog"]
-gradient = SubResource("Gradient_fog")
-width = 1920
-height = 400
-fill = 1
-fill_from = Vector2(0.5, 0)
-fill_to = Vector2(0.5, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nav_normal"]
-bg_color = Color(0.01, 0, 0.012, 0)
-border_width_left = 2
-border_color = Color(1, 0.369, 0.478, 0)
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nav_hover"]
-bg_color = Color(1, 0.369, 0.478, 0.08)
-border_width_left = 2
-border_color = Color(1, 0.369, 0.478, 1)
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nav_pressed"]
-bg_color = Color(1, 0.369, 0.478, 0.16)
-border_width_left = 2
-border_color = Color(1, 0.62, 0.68, 1)
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nav_focus"]
-bg_color = Color(1, 0.369, 0.478, 0.06)
-border_width_left = 2
-border_color = Color(1, 0.369, 0.478, 0.9)
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.1, 0.0503, 0.124, 0.82)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.319, 0.238, 0.339, 0.9)
-content_margin_left = 24.0
-content_margin_top = 24.0
-content_margin_right = 24.0
-content_margin_bottom = 24.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel_soft"]
-bg_color = Color(0.0804, 0.0382, 0.0991, 0.72)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.319, 0.238, 0.339, 0.6)
-content_margin_left = 20.0
-content_margin_top = 20.0
-content_margin_right = 20.0
-content_margin_bottom = 20.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary"]
-bg_color = Color(1, 0.369, 0.478, 0.18)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.369, 0.478, 0.95)
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 18.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary_hover"]
-bg_color = Color(1, 0.369, 0.478, 0.32)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.62, 0.68, 1)
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 18.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_primary_pressed"]
-bg_color = Color(1, 0.369, 0.478, 0.45)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.62, 0.68, 1)
-content_margin_left = 18.0
-content_margin_top = 10.0
-content_margin_right = 18.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary"]
-bg_color = Color(0.121, 0.0645, 0.15, 0.7)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.44, 0.367, 0.468, 0.8)
-content_margin_left = 16.0
-content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary_hover"]
-bg_color = Color(0.162, 0.09, 0.201, 0.9)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.66, 0.578, 0.702, 0.9)
-content_margin_left = 16.0
-content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_secondary_pressed"]
-bg_color = Color(0.21, 0.12, 0.259, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.806, 0.749, 0.653, 0.9)
-content_margin_left = 16.0
-content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_h"]
+color = Color(0.407, 0.336, 0.433, 0.6)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab"]
-bg_color = Color(0.01, 0, 0.012, 0)
-border_width_bottom = 2
-border_color = Color(1, 0.369, 0.478, 0)
 content_margin_left = 10.0
 content_margin_top = 8.0
 content_margin_right = 10.0
 content_margin_bottom = 8.0
+bg_color = Color(0.01, 0, 0.012, 0)
+border_width_bottom = 2
+border_color = Color(1, 0.369, 0.478, 0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab_hover"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
 bg_color = Color(1, 0.369, 0.478, 0.06)
 border_width_bottom = 2
 border_color = Color(1, 0.369, 0.478, 0.7)
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lineedit"]
-bg_color = Color(0.0678, 0.0323, 0.0835, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.407, 0.336, 0.433, 0.9)
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lineedit_focus"]
-bg_color = Color(0.0835, 0.0413, 0.103, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.369, 0.478, 1)
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_separator"]
-bg_color = Color(1, 0.369, 0.478, 0.55)
-content_margin_top = 1.0
-content_margin_bottom = 1.0
-
-[sub_resource type="StyleBoxLine" id="StyleBoxLine_h"]
-color = Color(0.407, 0.336, 0.433, 0.6)
-thickness = 1
-
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=828521816]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -238,7 +76,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="BackgroundRoot" type="Control" parent="."]
+[node name="BackgroundRoot" type="Control" parent="." unique_id=445186986]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -251,7 +89,7 @@ offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Sky" type="TextureRect" parent="BackgroundRoot"]
+[node name="Sky" type="TextureRect" parent="BackgroundRoot" unique_id=1885907893]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -261,7 +99,7 @@ grow_vertical = 2
 texture = SubResource("GradientTexture2D_sky")
 expand_mode = 1
 
-[node name="HorizonGlow" type="TextureRect" parent="BackgroundRoot"]
+[node name="HorizonGlow" type="TextureRect" parent="BackgroundRoot" unique_id=704911184]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 0.35
@@ -272,11 +110,10 @@ grow_vertical = 2
 texture = SubResource("GradientTexture2D_horizon")
 expand_mode = 1
 
-[node name="BgFXA" type="ColorRect" parent="BackgroundRoot"]
+[node name="BgFXA" type="ColorRect" parent="BackgroundRoot" unique_id=1126784344]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
 anchor_top = 0.55
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -284,9 +121,8 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.094, 0.045, 0.116, 0.55)
 
-[node name="TreelineFar" type="Control" parent="BackgroundRoot"]
+[node name="TreelineFar" type="Control" parent="BackgroundRoot" unique_id=560620550]
 layout_mode = 1
-anchors_preset = -1
 anchor_left = -0.02
 anchor_top = 0.28
 anchor_right = 1.02
@@ -294,7 +130,7 @@ anchor_bottom = 0.72
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Tree1" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree1" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=723058256]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 90.0
@@ -303,7 +139,7 @@ offset_bottom = 420.0
 rotation = -0.015
 color = Color(0.0625, 0.0263, 0.077, 0.95)
 
-[node name="Tree1Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree1Top" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=1670429501]
 layout_mode = 0
 offset_left = -10.0
 offset_top = 30.0
@@ -311,7 +147,7 @@ offset_right = 190.0
 offset_bottom = 170.0
 color = Color(0.0573, 0.021, 0.0705, 0.92)
 
-[node name="Tree2" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree2" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=1816697210]
 layout_mode = 0
 offset_left = 220.0
 offset_top = 60.0
@@ -320,7 +156,7 @@ offset_bottom = 430.0
 rotation = 0.01
 color = Color(0.0573, 0.0225, 0.0705, 0.96)
 
-[node name="Tree2Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree2Top" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=521947926]
 layout_mode = 0
 offset_left = 170.0
 offset_top = -10.0
@@ -328,7 +164,7 @@ offset_right = 400.0
 offset_bottom = 150.0
 color = Color(0.0541, 0.0188, 0.0666, 0.9)
 
-[node name="Tree3" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree3" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=1630117910]
 layout_mode = 0
 offset_left = 520.0
 offset_top = 100.0
@@ -337,7 +173,7 @@ offset_bottom = 430.0
 rotation = -0.02
 color = Color(0.0583, 0.024, 0.0718, 0.94)
 
-[node name="Tree3Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree3Top" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=1726667167]
 layout_mode = 0
 offset_left = 470.0
 offset_top = 40.0
@@ -345,7 +181,7 @@ offset_right = 660.0
 offset_bottom = 170.0
 color = Color(0.0541, 0.0195, 0.0666, 0.9)
 
-[node name="Tree4" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree4" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=780085941]
 layout_mode = 0
 offset_left = 820.0
 offset_top = 50.0
@@ -353,7 +189,7 @@ offset_right = 960.0
 offset_bottom = 440.0
 color = Color(0.0562, 0.021, 0.0692, 0.96)
 
-[node name="Tree4Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree4Top" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=549983576]
 layout_mode = 0
 offset_left = 760.0
 offset_top = -20.0
@@ -361,7 +197,7 @@ offset_right = 1040.0
 offset_bottom = 140.0
 color = Color(0.052, 0.018, 0.064, 0.92)
 
-[node name="Tree5" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree5" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=47610561]
 layout_mode = 0
 offset_left = 1150.0
 offset_top = 80.0
@@ -370,7 +206,7 @@ offset_bottom = 430.0
 rotation = 0.012
 color = Color(0.0573, 0.0225, 0.0705, 0.95)
 
-[node name="Tree5Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree5Top" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=1302824048]
 layout_mode = 0
 offset_left = 1090.0
 offset_top = 20.0
@@ -378,7 +214,7 @@ offset_right = 1320.0
 offset_bottom = 160.0
 color = Color(0.0541, 0.0195, 0.0666, 0.9)
 
-[node name="Tree6" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree6" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=1655336378]
 layout_mode = 0
 offset_left = 1500.0
 offset_top = 40.0
@@ -387,7 +223,7 @@ offset_bottom = 440.0
 rotation = -0.008
 color = Color(0.0551, 0.021, 0.0679, 0.96)
 
-[node name="Tree6Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree6Top" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=595382706]
 layout_mode = 0
 offset_left = 1430.0
 offset_top = -30.0
@@ -395,7 +231,7 @@ offset_right = 1740.0
 offset_bottom = 140.0
 color = Color(0.052, 0.018, 0.064, 0.92)
 
-[node name="Tree7" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree7" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=1823874000]
 layout_mode = 0
 offset_left = 1780.0
 offset_top = 90.0
@@ -403,7 +239,7 @@ offset_right = 1900.0
 offset_bottom = 440.0
 color = Color(0.0583, 0.024, 0.0718, 0.94)
 
-[node name="Tree7Top" type="ColorRect" parent="BackgroundRoot/TreelineFar"]
+[node name="Tree7Top" type="ColorRect" parent="BackgroundRoot/TreelineFar" unique_id=2070618627]
 layout_mode = 0
 offset_left = 1720.0
 offset_top = 30.0
@@ -411,11 +247,10 @@ offset_right = 1980.0
 offset_bottom = 170.0
 color = Color(0.0541, 0.0195, 0.0666, 0.9)
 
-[node name="BgFXB" type="ColorRect" parent="BackgroundRoot"]
+[node name="BgFXB" type="ColorRect" parent="BackgroundRoot" unique_id=215818535]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
 anchor_top = 0.62
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -423,9 +258,8 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.052, 0.0225, 0.064, 0.35)
 
-[node name="RuinsMid" type="Control" parent="BackgroundRoot"]
+[node name="RuinsMid" type="Control" parent="BackgroundRoot" unique_id=361918043]
 layout_mode = 1
-anchors_preset = -1
 anchor_left = 0.45
 anchor_top = 0.42
 anchor_right = 0.95
@@ -433,7 +267,7 @@ anchor_bottom = 0.78
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="RuinWall1" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+[node name="RuinWall1" type="ColorRect" parent="BackgroundRoot/RuinsMid" unique_id=1005131258]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 80.0
@@ -441,7 +275,7 @@ offset_right = 260.0
 offset_bottom = 320.0
 color = Color(0.0835, 0.045, 0.103, 0.88)
 
-[node name="RuinWall1Top" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+[node name="RuinWall1Top" type="ColorRect" parent="BackgroundRoot/RuinsMid" unique_id=809029623]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 60.0
@@ -449,7 +283,7 @@ offset_right = 120.0
 offset_bottom = 90.0
 color = Color(0.0835, 0.045, 0.103, 0.88)
 
-[node name="RuinWindow1" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+[node name="RuinWindow1" type="ColorRect" parent="BackgroundRoot/RuinsMid" unique_id=1041912376]
 layout_mode = 0
 offset_left = 80.0
 offset_top = 130.0
@@ -457,7 +291,7 @@ offset_right = 120.0
 offset_bottom = 180.0
 color = Color(1, 0.369, 0.478, 0.25)
 
-[node name="RuinWindow2" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+[node name="RuinWindow2" type="ColorRect" parent="BackgroundRoot/RuinsMid" unique_id=1647433469]
 layout_mode = 0
 offset_left = 160.0
 offset_top = 130.0
@@ -465,7 +299,7 @@ offset_right = 200.0
 offset_bottom = 180.0
 color = Color(1, 0.369, 0.478, 0.18)
 
-[node name="RuinWall2" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+[node name="RuinWall2" type="ColorRect" parent="BackgroundRoot/RuinsMid" unique_id=950291564]
 layout_mode = 0
 offset_left = 300.0
 offset_top = 120.0
@@ -473,7 +307,7 @@ offset_right = 520.0
 offset_bottom = 330.0
 color = Color(0.073, 0.0375, 0.09, 0.9)
 
-[node name="RuinWall2Top" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+[node name="RuinWall2Top" type="ColorRect" parent="BackgroundRoot/RuinsMid" unique_id=1591234891]
 layout_mode = 0
 offset_left = 420.0
 offset_top = 90.0
@@ -481,7 +315,7 @@ offset_right = 520.0
 offset_bottom = 130.0
 color = Color(0.073, 0.0375, 0.09, 0.9)
 
-[node name="RuinWindow3" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+[node name="RuinWindow3" type="ColorRect" parent="BackgroundRoot/RuinsMid" unique_id=2011580446]
 layout_mode = 0
 offset_left = 350.0
 offset_top = 170.0
@@ -489,7 +323,7 @@ offset_right = 390.0
 offset_bottom = 220.0
 color = Color(1, 0.369, 0.478, 0.2)
 
-[node name="RuinBeam" type="ColorRect" parent="BackgroundRoot/RuinsMid"]
+[node name="RuinBeam" type="ColorRect" parent="BackgroundRoot/RuinsMid" unique_id=298697926]
 layout_mode = 0
 offset_left = 240.0
 offset_top = 150.0
@@ -498,7 +332,7 @@ offset_bottom = 162.0
 rotation = 0.18
 color = Color(0.0835, 0.06, 0.103, 0.8)
 
-[node name="GroundFogBand" type="TextureRect" parent="BackgroundRoot"]
+[node name="GroundFogBand" type="TextureRect" parent="BackgroundRoot" unique_id=120980174]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 0.68
@@ -509,7 +343,7 @@ grow_vertical = 2
 texture = SubResource("GradientTexture2D_fog")
 expand_mode = 1
 
-[node name="ForegroundSilhouette" type="ColorRect" parent="BackgroundRoot"]
+[node name="ForegroundSilhouette" type="ColorRect" parent="BackgroundRoot" unique_id=281530826]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = -0.02
@@ -520,7 +354,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.0363, 0.015, 0.0445, 0.98)
 
-[node name="ForegroundBranch1" type="ColorRect" parent="BackgroundRoot"]
+[node name="ForegroundBranch1" type="ColorRect" parent="BackgroundRoot" unique_id=1904985258]
 layout_mode = 0
 offset_left = -20.0
 offset_top = 620.0
@@ -529,7 +363,7 @@ offset_bottom = 640.0
 rotation = 0.08
 color = Color(0.0363, 0.015, 0.0445, 0.95)
 
-[node name="ForegroundBranch2" type="ColorRect" parent="BackgroundRoot"]
+[node name="ForegroundBranch2" type="ColorRect" parent="BackgroundRoot" unique_id=66013400]
 layout_mode = 0
 offset_left = 1500.0
 offset_top = 700.0
@@ -538,7 +372,7 @@ offset_bottom = 718.0
 rotation = -0.06
 color = Color(0.0363, 0.015, 0.0445, 0.95)
 
-[node name="Vignette" type="TextureRect" parent="."]
+[node name="Vignette" type="TextureRect" parent="." unique_id=1916484]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -550,11 +384,10 @@ mouse_filter = 2
 texture = SubResource("GradientTexture2D_vignette")
 expand_mode = 1
 
-[node name="FogLayer" type="ColorRect" parent="."]
+[node name="FogLayer" type="ColorRect" parent="." unique_id=434069138]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_left = 0.0
 anchor_top = 0.55
 anchor_right = 0.75
 anchor_bottom = 0.95
@@ -563,7 +396,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.638, 0.578, 0.679, 0.06)
 
-[node name="ParticlesBack" type="CPUParticles2D" parent="."]
+[node name="ParticlesBack" type="CPUParticles2D" parent="." unique_id=1938664862]
 unique_name_in_owner = true
 position = Vector2(960, 540)
 amount = 24
@@ -580,7 +413,7 @@ scale_amount_min = 0.3
 scale_amount_max = 0.6
 color = Color(0.795, 0.749, 0.653, 0.18)
 
-[node name="ParticlesFront" type="CPUParticles2D" parent="."]
+[node name="ParticlesFront" type="CPUParticles2D" parent="." unique_id=1054397930]
 unique_name_in_owner = true
 position = Vector2(960, 600)
 amount = 14
@@ -597,7 +430,7 @@ scale_amount_min = 0.3
 scale_amount_max = 0.9
 color = Color(0.869, 0.79, 0.673, 0.12)
 
-[node name="LeftShade" type="ColorRect" parent="."]
+[node name="LeftShade" type="ColorRect" parent="." unique_id=451288708]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 0.48
@@ -607,7 +440,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.0363, 0.015, 0.0445, 0.45)
 
-[node name="LeftShadeSoft" type="ColorRect" parent="."]
+[node name="LeftShadeSoft" type="ColorRect" parent="." unique_id=1030587715]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.36
@@ -618,7 +451,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.0363, 0.015, 0.0445, 0.18)
 
-[node name="MainScreen" type="Control" parent="."]
+[node name="MainScreen" type="Control" parent="." unique_id=846762983]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -627,7 +460,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Margin" type="MarginContainer" parent="MainScreen"]
+[node name="Margin" type="MarginContainer" parent="MainScreen" unique_id=343516001]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -639,72 +472,72 @@ theme_override_constants/margin_top = 72
 theme_override_constants/margin_right = 88
 theme_override_constants/margin_bottom = 56
 
-[node name="VBox" type="VBoxContainer" parent="MainScreen/Margin"]
+[node name="VBox" type="VBoxContainer" parent="MainScreen/Margin" unique_id=1676348810]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="TopBlock" type="VBoxContainer" parent="MainScreen/Margin/VBox"]
+[node name="TopBlock" type="VBoxContainer" parent="MainScreen/Margin/VBox" unique_id=1885287181]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="MainScreen/Margin/VBox/TopBlock"]
+[node name="Title" type="Label" parent="MainScreen/Margin/VBox/TopBlock" unique_id=1748029188]
+layout_mode = 2
 theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 112
 theme_override_constants/shadow_offset_x = 8
 theme_override_constants/shadow_offset_y = 8
-layout_mode = 2
+theme_override_font_sizes/font_size = 112
 text = "ParadieZ"
 
-[node name="Title2" type="Label" parent="MainScreen/Margin/VBox/TopBlock"]
+[node name="Title2" type="Label" parent="MainScreen/Margin/VBox/TopBlock" unique_id=1591432394]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 theme_override_font_sizes/font_size = 24
 text = "Survival Instinct"
 
-[node name="Tagline" type="Label" parent="MainScreen/Margin/VBox/TopBlock"]
+[node name="Tagline" type="Label" parent="MainScreen/Margin/VBox/TopBlock" unique_id=538560140]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 theme_override_font_sizes/font_size = 15
 text = "The world ended quietly. What remains is yours to endure."
 
-[node name="Spacer" type="Control" parent="MainScreen/Margin/VBox"]
+[node name="Spacer" type="Control" parent="MainScreen/Margin/VBox" unique_id=1360550829]
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 
-[node name="NavBlock" type="VBoxContainer" parent="MainScreen/Margin/VBox"]
+[node name="NavBlock" type="VBoxContainer" parent="MainScreen/Margin/VBox" unique_id=1268836310]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 6
 
-[node name="BtnPlay" type="Button" parent="MainScreen/Margin/VBox/NavBlock"]
-theme_type_variation = &"NavButton"
+[node name="BtnPlay" type="Button" parent="MainScreen/Margin/VBox/NavBlock" unique_id=1569420286]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
+theme_type_variation = &"NavButton"
 text = "Play"
 alignment = 0
 
-[node name="BtnSettings" type="Button" parent="MainScreen/Margin/VBox/NavBlock"]
-theme_type_variation = &"NavButton"
+[node name="BtnSettings" type="Button" parent="MainScreen/Margin/VBox/NavBlock" unique_id=1253185498]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
+theme_type_variation = &"NavButton"
 text = "Settings"
 alignment = 0
 
-[node name="BtnQuit" type="Button" parent="MainScreen/Margin/VBox/NavBlock"]
-theme_type_variation = &"NavButton"
+[node name="BtnQuit" type="Button" parent="MainScreen/Margin/VBox/NavBlock" unique_id=1287666172]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
+theme_type_variation = &"NavButton"
 text = "Quit"
 alignment = 0
 
-[node name="BottomBar" type="HBoxContainer" parent="MainScreen/Margin/VBox"]
+[node name="BottomBar" type="HBoxContainer" parent="MainScreen/Margin/VBox" unique_id=1622455381]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="VersionLabel" type="Label" parent="MainScreen/Margin/VBox/BottomBar"]
+[node name="VersionLabel" type="Label" parent="MainScreen/Margin/VBox/BottomBar" unique_id=1952915865]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -712,14 +545,14 @@ theme_override_colors/font_color = Color(0.55, 0.473, 0.585, 0.85)
 theme_override_font_sizes/font_size = 12
 text = "Prototype build"
 
-[node name="HintLabel" type="Label" parent="MainScreen/Margin/VBox/BottomBar"]
+[node name="HintLabel" type="Label" parent="MainScreen/Margin/VBox/BottomBar" unique_id=604143496]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.473, 0.585, 0.85)
 theme_override_font_sizes/font_size = 12
 text = "Esc to go back"
 horizontal_alignment = 2
 
-[node name="PlayScreen" type="Control" parent="."]
+[node name="PlayScreen" type="Control" parent="." unique_id=1212406875]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -729,7 +562,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Margin" type="MarginContainer" parent="PlayScreen"]
+[node name="Margin" type="MarginContainer" parent="PlayScreen" unique_id=1723433890]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -741,201 +574,200 @@ theme_override_constants/margin_top = 56
 theme_override_constants/margin_right = 88
 theme_override_constants/margin_bottom = 48
 
-[node name="VBox" type="VBoxContainer" parent="PlayScreen/Margin"]
+[node name="VBox" type="VBoxContainer" parent="PlayScreen/Margin" unique_id=1086891710]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="Header" type="VBoxContainer" parent="PlayScreen/Margin/VBox"]
+[node name="Header" type="VBoxContainer" parent="PlayScreen/Margin/VBox" unique_id=716871099]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Title" type="Label" parent="PlayScreen/Margin/VBox/Header"]
-theme_type_variation = &"TitleLabel"
+[node name="Title" type="Label" parent="PlayScreen/Margin/VBox/Header" unique_id=1562268245]
 layout_mode = 2
+theme_type_variation = &"TitleLabel"
 text = "Create your survivor"
 
-[node name="Sub" type="Label" parent="PlayScreen/Margin/VBox/Header"]
+[node name="Sub" type="Label" parent="PlayScreen/Margin/VBox/Header" unique_id=1028581419]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 theme_override_font_sizes/font_size = 14
 text = "Set your identity and appearance before heading into the zone."
 
-[node name="Content" type="HBoxContainer" parent="PlayScreen/Margin/VBox"]
+[node name="Content" type="HBoxContainer" parent="PlayScreen/Margin/VBox" unique_id=1032072335]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 28
 
-[node name="FormPanel" type="PanelContainer" parent="PlayScreen/Margin/VBox/Content"]
+[node name="FormPanel" type="PanelContainer" parent="PlayScreen/Margin/VBox/Content" unique_id=742488847]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 1.2
 
-[node name="FormVBox" type="VBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel"]
+[node name="FormVBox" type="VBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel" unique_id=696558925]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="SectionIdentity" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+[node name="SectionIdentity" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox" unique_id=2137205804]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 theme_override_font_sizes/font_size = 16
 text = "Identity"
 
-[node name="NameRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+[node name="NameRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox" unique_id=118171378]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="NameLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/NameRow"]
+[node name="NameLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/NameRow" unique_id=491211803]
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.726, 0.651, 0.772, 1)
 text = "Survivor name"
 
-[node name="PlayerNameEdit" type="LineEdit" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/NameRow"]
+[node name="PlayerNameEdit" type="LineEdit" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/NameRow" unique_id=381674985]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "Survivor"
 max_length = 24
 
-[node name="Divider1" type="HSeparator" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+[node name="Divider1" type="HSeparator" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox" unique_id=1488580626]
 layout_mode = 2
 theme_override_styles/separator = SubResource("StyleBoxLine_h")
 
-[node name="SectionAppearance" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+[node name="SectionAppearance" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox" unique_id=157953230]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 theme_override_font_sizes/font_size = 16
 text = "Appearance"
 
-[node name="SkinRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+[node name="SkinRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox" unique_id=2039417736]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="SkinLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/SkinRow"]
+[node name="SkinLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/SkinRow" unique_id=1495124128]
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.726, 0.651, 0.772, 1)
 text = "Skin tone"
 
-[node name="SkinToneOption" type="OptionButton" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/SkinRow"]
+[node name="SkinToneOption" type="OptionButton" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/SkinRow" unique_id=380046679]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="BodyColorRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+[node name="BodyColorRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox" unique_id=1038126103]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="BodyColorLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/BodyColorRow"]
+[node name="BodyColorLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/BodyColorRow" unique_id=1043553224]
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.726, 0.651, 0.772, 1)
 text = "Outfit color"
 
-[node name="BodyColorPicker" type="ColorPickerButton" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/BodyColorRow"]
+[node name="BodyColorPicker" type="ColorPickerButton" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/BodyColorRow" unique_id=333256977]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 36)
 layout_mode = 2
 color = Color(0.2, 0.36, 0.52, 1)
 
-[node name="AccentColorRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+[node name="AccentColorRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox" unique_id=1463063604]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="AccentColorLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/AccentColorRow"]
+[node name="AccentColorLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/AccentColorRow" unique_id=1333356153]
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.726, 0.651, 0.772, 1)
 text = "Gear / pack color"
 
-[node name="AccentColorPicker" type="ColorPickerButton" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/AccentColorRow"]
+[node name="AccentColorPicker" type="ColorPickerButton" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/AccentColorRow" unique_id=1339915634]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 36)
 layout_mode = 2
 color = Color(0.22, 0.135, 0.272, 1)
 
-[node name="VisorColorRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+[node name="VisorColorRow" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox" unique_id=581013604]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="VisorColorLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/VisorColorRow"]
+[node name="VisorColorLabel" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/VisorColorRow" unique_id=1487959524]
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.726, 0.651, 0.772, 1)
 text = "Visor / eyewear"
 
-[node name="VisorColorPicker" type="ColorPickerButton" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/VisorColorRow"]
+[node name="VisorColorPicker" type="ColorPickerButton" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/VisorColorRow" unique_id=1542034561]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 36)
 layout_mode = 2
 color = Color(0.115, 0.06, 0.142, 1)
 
-[node name="Spacer" type="Control" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+[node name="Spacer" type="Control" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox" unique_id=801709447]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="PlayStatus" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+[node name="PlayStatus" type="Label" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox" unique_id=597883291]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.369, 0.478, 1)
 theme_override_font_sizes/font_size = 13
-text = ""
 
-[node name="Actions" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox"]
+[node name="Actions" type="HBoxContainer" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox" unique_id=432315650]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="BtnPlayBack" type="Button" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/Actions"]
+[node name="BtnPlayBack" type="Button" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/Actions" unique_id=1510395324]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 42)
 layout_mode = 2
 text = "Back"
 
-[node name="BtnCreate" type="Button" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/Actions"]
-theme_type_variation = &"PrimaryButton"
+[node name="BtnCreate" type="Button" parent="PlayScreen/Margin/VBox/Content/FormPanel/FormVBox/Actions" unique_id=1535266099]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 42)
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 text = "Enter the Zone"
 
-[node name="PreviewPanel" type="PanelContainer" parent="PlayScreen/Margin/VBox/Content"]
+[node name="PreviewPanel" type="PanelContainer" parent="PlayScreen/Margin/VBox/Content" unique_id=2043362267]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 0.8
 
-[node name="PreviewVBox" type="VBoxContainer" parent="PlayScreen/Margin/VBox/Content/PreviewPanel"]
+[node name="PreviewVBox" type="VBoxContainer" parent="PlayScreen/Margin/VBox/Content/PreviewPanel" unique_id=440640384]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="PreviewTitle" type="Label" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox"]
+[node name="PreviewTitle" type="Label" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox" unique_id=1467374666]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 theme_override_font_sizes/font_size = 16
 text = "Survivor preview"
 
-[node name="PreviewSub" type="Label" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox"]
+[node name="PreviewSub" type="Label" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox" unique_id=33872904]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.605, 0.525, 0.643, 1)
 theme_override_font_sizes/font_size = 12
 text = "Appearance updates as you customize."
 
-[node name="PreviewCenter" type="CenterContainer" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox"]
+[node name="PreviewCenter" type="CenterContainer" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox" unique_id=1849315556]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="PreviewFrame" type="PanelContainer" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter"]
+[node name="PreviewFrame" type="PanelContainer" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter" unique_id=1341273321]
 custom_minimum_size = Vector2(280, 360)
 layout_mode = 2
 
-[node name="PreviewBG" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame"]
+[node name="PreviewBG" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame" unique_id=1374549224]
 layout_mode = 2
 color = Color(0.0993, 0.0525, 0.123, 1)
 
-[node name="PreviewArea" type="Control" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame"]
+[node name="PreviewArea" type="Control" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame" unique_id=952576938]
 custom_minimum_size = Vector2(280, 360)
 layout_mode = 2
 
-[node name="PreviewGlow" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+[node name="PreviewGlow" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea" unique_id=386110400]
 layout_mode = 0
 offset_left = 60.0
 offset_top = 260.0
@@ -943,7 +775,7 @@ offset_right = 220.0
 offset_bottom = 300.0
 color = Color(1, 0.369, 0.478, 0.08)
 
-[node name="PreviewName" type="Label" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+[node name="PreviewName" type="Label" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea" unique_id=1164649090]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 10
@@ -956,7 +788,7 @@ theme_override_font_sizes/font_size = 14
 text = "Survivor"
 horizontal_alignment = 1
 
-[node name="PreviewHead" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+[node name="PreviewHead" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea" unique_id=1539055558]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 118.0
@@ -965,7 +797,7 @@ offset_right = 162.0
 offset_bottom = 118.0
 color = Color(1, 0.62, 0.68, 1)
 
-[node name="PreviewVisor" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+[node name="PreviewVisor" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea" unique_id=941243671]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 124.0
@@ -974,7 +806,7 @@ offset_right = 156.0
 offset_bottom = 100.0
 color = Color(0.115, 0.06, 0.142, 1)
 
-[node name="PreviewBody" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+[node name="PreviewBody" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea" unique_id=685911545]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 106.0
@@ -983,7 +815,7 @@ offset_right = 174.0
 offset_bottom = 210.0
 color = Color(0.2, 0.36, 0.52, 1)
 
-[node name="PreviewPack" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+[node name="PreviewPack" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea" unique_id=1105413416]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 126.0
@@ -992,7 +824,7 @@ offset_right = 154.0
 offset_bottom = 178.0
 color = Color(0.22, 0.135, 0.272, 1)
 
-[node name="PreviewLeftArm" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+[node name="PreviewLeftArm" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea" unique_id=939934133]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 82.0
@@ -1001,7 +833,7 @@ offset_right = 102.0
 offset_bottom = 202.0
 color = Color(0.2, 0.36, 0.52, 1)
 
-[node name="PreviewRightArm" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+[node name="PreviewRightArm" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea" unique_id=1716883278]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 178.0
@@ -1010,7 +842,7 @@ offset_right = 198.0
 offset_bottom = 202.0
 color = Color(0.2, 0.36, 0.52, 1)
 
-[node name="PreviewLeftLeg" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+[node name="PreviewLeftLeg" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea" unique_id=1733182339]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 114.0
@@ -1019,7 +851,7 @@ offset_right = 136.0
 offset_bottom = 286.0
 color = Color(0.18, 0.32, 0.47, 1)
 
-[node name="PreviewRightLeg" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+[node name="PreviewRightLeg" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea" unique_id=2038642995]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 144.0
@@ -1028,7 +860,7 @@ offset_right = 166.0
 offset_bottom = 286.0
 color = Color(0.18, 0.32, 0.47, 1)
 
-[node name="PreviewLeftFoot" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+[node name="PreviewLeftFoot" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea" unique_id=1227441752]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 106.0
@@ -1037,7 +869,7 @@ offset_right = 138.0
 offset_bottom = 300.0
 color = Color(0.136, 0.09, 0.168, 1)
 
-[node name="PreviewRightFoot" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea"]
+[node name="PreviewRightFoot" type="ColorRect" parent="PlayScreen/Margin/VBox/Content/PreviewPanel/PreviewVBox/PreviewCenter/PreviewFrame/PreviewArea" unique_id=1001690758]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 142.0
@@ -1046,7 +878,7 @@ offset_right = 174.0
 offset_bottom = 300.0
 color = Color(0.136, 0.09, 0.168, 1)
 
-[node name="SettingsScreen" type="Control" parent="."]
+[node name="SettingsScreen" type="Control" parent="." unique_id=669890323]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -1056,7 +888,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Margin" type="MarginContainer" parent="SettingsScreen"]
+[node name="Margin" type="MarginContainer" parent="SettingsScreen" unique_id=1712735010]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1068,111 +900,111 @@ theme_override_constants/margin_top = 56
 theme_override_constants/margin_right = 88
 theme_override_constants/margin_bottom = 48
 
-[node name="VBox" type="VBoxContainer" parent="SettingsScreen/Margin"]
+[node name="VBox" type="VBoxContainer" parent="SettingsScreen/Margin" unique_id=670305722]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="Header" type="VBoxContainer" parent="SettingsScreen/Margin/VBox"]
+[node name="Header" type="VBoxContainer" parent="SettingsScreen/Margin/VBox" unique_id=193649864]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Title" type="Label" parent="SettingsScreen/Margin/VBox/Header"]
-theme_type_variation = &"TitleLabel"
+[node name="Title" type="Label" parent="SettingsScreen/Margin/VBox/Header" unique_id=1938936463]
 layout_mode = 2
+theme_type_variation = &"TitleLabel"
 text = "Settings"
 
-[node name="Sub" type="Label" parent="SettingsScreen/Margin/VBox/Header"]
+[node name="Sub" type="Label" parent="SettingsScreen/Margin/VBox/Header" unique_id=545159790]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 theme_override_font_sizes/font_size = 14
 text = "Tune the experience. Changes can be applied immediately or saved for later."
 
-[node name="Panel" type="PanelContainer" parent="SettingsScreen/Margin/VBox"]
+[node name="Panel" type="PanelContainer" parent="SettingsScreen/Margin/VBox" unique_id=533072373]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="PanelVBox" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel"]
+[node name="PanelVBox" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel" unique_id=905782257]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Tabs" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox"]
+[node name="Tabs" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox" unique_id=590351906]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="TabGameplay" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Tabs"]
+[node name="TabGameplay" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Tabs" unique_id=16632161]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 theme_override_colors/font_hover_color = Color(0.922, 0.874, 0.796, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
-theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
 theme_override_styles/focus = SubResource("StyleBoxFlat_tab_hover")
 text = "Gameplay"
 
-[node name="TabVideo" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Tabs"]
+[node name="TabVideo" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Tabs" unique_id=1098430070]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 theme_override_colors/font_hover_color = Color(0.922, 0.874, 0.796, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
-theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
 theme_override_styles/focus = SubResource("StyleBoxFlat_tab_hover")
 text = "Video"
 
-[node name="TabAudio" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Tabs"]
+[node name="TabAudio" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Tabs" unique_id=14371810]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 theme_override_colors/font_hover_color = Color(0.922, 0.874, 0.796, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
-theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
 theme_override_styles/focus = SubResource("StyleBoxFlat_tab_hover")
 text = "Audio"
 
-[node name="TabControls" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Tabs"]
+[node name="TabControls" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Tabs" unique_id=1605967306]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 theme_override_colors/font_hover_color = Color(0.922, 0.874, 0.796, 1)
 theme_override_styles/normal = SubResource("StyleBoxFlat_tab")
-theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_tab_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_tab_hover")
 theme_override_styles/focus = SubResource("StyleBoxFlat_tab_hover")
 text = "Controls"
 
-[node name="TabSep" type="HSeparator" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox"]
+[node name="TabSep" type="HSeparator" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox" unique_id=21552497]
 layout_mode = 2
 theme_override_styles/separator = SubResource("StyleBoxLine_h")
 
-[node name="Panels" type="MarginContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox"]
+[node name="Panels" type="MarginContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox" unique_id=1945597607]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_top = 6
 
-[node name="PanelGameplay" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels"]
+[node name="PanelGameplay" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels" unique_id=1055092714]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="SensitivityRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay"]
+[node name="SensitivityRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay" unique_id=1497393719]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay/SensitivityRow"]
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay/SensitivityRow" unique_id=908005007]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Mouse sensitivity"
 
-[node name="SensitivitySlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay/SensitivityRow"]
+[node name="SensitivitySlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay/SensitivityRow" unique_id=2079647937]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
@@ -1182,7 +1014,7 @@ max_value = 0.01
 step = 0.0001
 value = 0.003
 
-[node name="SensitivityValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay/SensitivityRow"]
+[node name="SensitivityValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay/SensitivityRow" unique_id=289501708]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
@@ -1190,149 +1022,149 @@ theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 text = "0.003"
 horizontal_alignment = 2
 
-[node name="InvertYCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay"]
+[node name="InvertYCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay" unique_id=813056164]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Invert Y axis"
 
-[node name="GameplayHint" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay"]
+[node name="GameplayHint" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelGameplay" unique_id=507553340]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.572, 0.504, 0.608, 1)
 theme_override_font_sizes/font_size = 12
 text = "More gameplay options (field of view, HUD scale) can be added here as the project grows."
 
-[node name="PanelVideo" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels"]
+[node name="PanelVideo" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels" unique_id=802721950]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 14
 
-[node name="DisplayModeRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+[node name="DisplayModeRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo" unique_id=1102875674]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="FullscreenCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/DisplayModeRow"]
+[node name="FullscreenCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/DisplayModeRow" unique_id=835995281]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Fullscreen"
 
-[node name="BorderlessCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/DisplayModeRow"]
+[node name="BorderlessCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/DisplayModeRow" unique_id=1912680303]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Borderless"
 
-[node name="VsyncCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/DisplayModeRow"]
+[node name="VsyncCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/DisplayModeRow" unique_id=474648008]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "VSync"
 
-[node name="ResolutionRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+[node name="ResolutionRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo" unique_id=1773155505]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/ResolutionRow"]
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/ResolutionRow" unique_id=1225945018]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Resolution (windowed)"
 
-[node name="ResolutionOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/ResolutionRow"]
+[node name="ResolutionOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/ResolutionRow" unique_id=691316354]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 
-[node name="FpsRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+[node name="FpsRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo" unique_id=919867819]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/FpsRow"]
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/FpsRow" unique_id=746281356]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Frame rate limit"
 
-[node name="FpsLimitOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/FpsRow"]
+[node name="FpsLimitOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/FpsRow" unique_id=136435039]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 
-[node name="QualityRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+[node name="QualityRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo" unique_id=136986925]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/QualityRow"]
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/QualityRow" unique_id=584480411]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Overall quality preset"
 
-[node name="QualityOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/QualityRow"]
+[node name="QualityOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/QualityRow" unique_id=2073772983]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 
-[node name="MsaaRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+[node name="MsaaRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo" unique_id=2046863113]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/MsaaRow"]
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/MsaaRow" unique_id=1805065868]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Anti-aliasing (MSAA)"
 
-[node name="MsaaOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/MsaaRow"]
+[node name="MsaaOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/MsaaRow" unique_id=352772179]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 
-[node name="FxaaSsaoRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+[node name="FxaaSsaoRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo" unique_id=1788513385]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="FxaaCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/FxaaSsaoRow"]
+[node name="FxaaCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/FxaaSsaoRow" unique_id=575645484]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "FXAA"
 
-[node name="SsaoCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/FxaaSsaoRow"]
+[node name="SsaoCheck" type="CheckBox" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/FxaaSsaoRow" unique_id=117909228]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Ambient occlusion (SSAO hint)"
 
-[node name="ShadowRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+[node name="ShadowRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo" unique_id=2022416681]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/ShadowRow"]
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/ShadowRow" unique_id=1073644234]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Shadow quality"
 
-[node name="ShadowOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/ShadowRow"]
+[node name="ShadowOption" type="OptionButton" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/ShadowRow" unique_id=2146369717]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 
-[node name="RenderScaleRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo"]
+[node name="RenderScaleRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo" unique_id=1655502196]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/RenderScaleRow"]
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/RenderScaleRow" unique_id=2113163008]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Render scale"
 
-[node name="RenderScaleSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/RenderScaleRow"]
+[node name="RenderScaleSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/RenderScaleRow" unique_id=1342845418]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
@@ -1342,7 +1174,7 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="RenderScaleValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/RenderScaleRow"]
+[node name="RenderScaleValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelVideo/RenderScaleRow" unique_id=1692529503]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
@@ -1350,24 +1182,24 @@ theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 text = "100%"
 horizontal_alignment = 2
 
-[node name="PanelAudio" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels"]
+[node name="PanelAudio" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels" unique_id=963716276]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="MasterRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio"]
+[node name="MasterRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio" unique_id=1469206217]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MasterRow"]
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MasterRow" unique_id=965899749]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Master volume"
 
-[node name="MasterSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MasterRow"]
+[node name="MasterSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MasterRow" unique_id=360830651]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
@@ -1376,7 +1208,7 @@ max_value = 1.0
 step = 0.01
 value = 1.0
 
-[node name="MasterValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MasterRow"]
+[node name="MasterValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MasterRow" unique_id=1390778669]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
@@ -1384,17 +1216,17 @@ theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 text = "100%"
 horizontal_alignment = 2
 
-[node name="MusicRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio"]
+[node name="MusicRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio" unique_id=1287806927]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MusicRow"]
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MusicRow" unique_id=548770235]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Music volume"
 
-[node name="MusicSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MusicRow"]
+[node name="MusicSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MusicRow" unique_id=1037200912]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
@@ -1403,7 +1235,7 @@ max_value = 1.0
 step = 0.01
 value = 0.8
 
-[node name="MusicValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MusicRow"]
+[node name="MusicValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/MusicRow" unique_id=1953002793]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
@@ -1411,17 +1243,17 @@ theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 text = "80%"
 horizontal_alignment = 2
 
-[node name="SfxRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio"]
+[node name="SfxRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio" unique_id=638895236]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/SfxRow"]
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/SfxRow" unique_id=157750380]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "SFX volume"
 
-[node name="SfxSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/SfxRow"]
+[node name="SfxSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/SfxRow" unique_id=1506660070]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
@@ -1430,7 +1262,7 @@ max_value = 1.0
 step = 0.01
 value = 0.8
 
-[node name="SfxValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/SfxRow"]
+[node name="SfxValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/SfxRow" unique_id=203926048]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
@@ -1438,17 +1270,17 @@ theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 text = "80%"
 horizontal_alignment = 2
 
-[node name="AmbientRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio"]
+[node name="AmbientRow" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio" unique_id=1477318615]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/AmbientRow"]
+[node name="Label" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/AmbientRow" unique_id=1799655897]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Ambient volume"
 
-[node name="AmbientSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/AmbientRow"]
+[node name="AmbientSlider" type="HSlider" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/AmbientRow" unique_id=9740099]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
@@ -1457,7 +1289,7 @@ max_value = 1.0
 step = 0.01
 value = 0.8
 
-[node name="AmbientValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/AmbientRow"]
+[node name="AmbientValue" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelAudio/AmbientRow" unique_id=1582349471]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
@@ -1465,66 +1297,65 @@ theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 text = "80%"
 horizontal_alignment = 2
 
-[node name="PanelControls" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels"]
+[node name="PanelControls" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels" unique_id=2063599497]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="ControlsHeader" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelControls"]
+[node name="ControlsHeader" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelControls" unique_id=708914916]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
 text = "Keyboard and mouse"
 
-[node name="ControlsList" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelControls"]
+[node name="ControlsList" type="VBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Panels/PanelControls" unique_id=390710781]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="Footer" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox"]
+[node name="Footer" type="HBoxContainer" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox" unique_id=157370268]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="BtnSettingsBack" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer"]
+[node name="BtnSettingsBack" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer" unique_id=1768294084]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 40)
 layout_mode = 2
 text = "Back"
 
-[node name="Spacer" type="Control" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer"]
+[node name="Spacer" type="Control" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer" unique_id=1275011972]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SettingsStatus" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer"]
+[node name="SettingsStatus" type="Label" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer" unique_id=1052323172]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.369, 0.478, 1)
 theme_override_font_sizes/font_size = 13
-text = ""
 horizontal_alignment = 2
 
-[node name="BtnReset" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer"]
+[node name="BtnReset" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer" unique_id=171316955]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(130, 40)
 layout_mode = 2
 text = "Reset defaults"
 
-[node name="BtnApply" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer"]
+[node name="BtnApply" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer" unique_id=1036014355]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 40)
 layout_mode = 2
 text = "Apply"
 
-[node name="BtnSave" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer"]
-theme_type_variation = &"PrimaryButton"
+[node name="BtnSave" type="Button" parent="SettingsScreen/Margin/VBox/Panel/PanelVBox/Footer" unique_id=1791641299]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 40)
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 text = "Save"
 
-[node name="ScreenFade" type="ColorRect" parent="."]
+[node name="ScreenFade" type="ColorRect" parent="." unique_id=2046547442]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

@@ -1,0 +1,17 @@
+[Theme]
+/font_size = 14
+/font = "Arial"
+
+[Color]
+/background = #1E1E1E
+/panel = #2E2E2E
+/panel_border = #333333
+/accent = #FFA726
+/text = #CCCCCC
+/hover = #333333
+/selected = #444444
+
+[Style]
+/button = "ThemeButton"
+/label = "ThemeLabel"
+/grid = "ThemeGrid"

@@ -1,0 +1,52 @@
+[gd_resource type="CharacterDatabase" format=2]
+
+characters = [
+	{
+		id: "male_base_mesh",
+		name: "Male Base Mesh",
+		gender: "male",
+		model_path: "res://Assets/Characters/Quaternius/Male/male_base_mesh.glb",
+		description: "Base male character model from Quaternius package",
+		is_available: true,
+		has_customization_options: {
+			face: true,
+			hair: true,
+			clothing: true,
+			body: true
+		},
+		animation_compatibility: ["PlayerIdle", "PlayerWalk", "PlayerSprint", "PlayerJump"],
+		base_character: true
+	},
+	{
+		id: "Superhero_Male_FullBody",
+		name: "Superhero Male",
+		gender: "male",
+		model_path: "res://Assets/Characters/Quaternius/Male/Superhero_Male_FullBody.gltf",
+		description: "Full body superhero male character model",
+		is_available: true,
+		has_customization_options: {
+			face: true,
+			hair: true,
+			clothing: true,
+			body: true
+		},
+		animation_compatibility: ["PlayerIdle", "PlayerWalk", "PlayerSprint", "PlayerJump"],
+		base_character: false
+	},
+	{
+		id: "Superhero_Female_FullBody",
+		name: "Superhero Female",
+		gender: "female",
+		model_path: "res://Assets/Characters/Quaternius/Female/Superhero_Female_FullBody.gltf",
+		description: "Full body superhero female character model",
+		is_available: true,
+		has_customization_options: {
+			face: true,
+			hair: true,
+			clothing: true,
+			body: true
+		},
+		animation_compatibility: ["PlayerIdle", "PlayerWalk", "PlayerSprint", "PlayerJump"],
+		base_character: false
+	}
+]

@@ -1,0 +1,2 @@
+[node name="CharacterModel" type="Node3D" parent="PreviewContainer/SubViewportContainer/SubViewport"]
+rotation = Vector3(0, 9.09, 0)
