@@ -1,4 +1,5 @@
 extends Node
+class_name CharacterManager
 
 # Centralized character management system for the future character creation system
 
@@ -59,10 +60,10 @@ func populate_available_characters() -> void:
 					available_characters[character_info.id] = character_info
 			file_name = dir.get_next()
 
-func create_character_info(model_path: String, gender: String) -> CharacterDatabase.CharacterInfo:
-	var info = CharacterDatabase.CharacterInfo.new()
+func create_character_info(model_path: String, gender: String) -> CharacterInfo:
+	var info = CharacterInfo.new()
 	info.id = model_path.get_file().trim_suffix(".glb").trim_suffix(".gltf")
-	info.name = info.id.replace("_", " ").to_title_case()
+	info.name = info.id.replace("_", " ").capitalize()
 	info.gender = gender
 	info.model_path = model_path
 	info.description = "Base character model for " + info.name
@@ -71,15 +72,16 @@ func create_character_info(model_path: String, gender: String) -> CharacterDatab
 	if info.id == "male_base_mesh":
 		info.base_character = true
 	
-	# Add to database
-	character_database.add_character(info)
+	# Add to database (avoid duplicates when reloading)
+	if character_database.get_character_by_id(info.id) == null:
+		character_database.add_character(info)
 	
 	return info
 
 func get_available_characters() -> Dictionary:
 	return available_characters
 
-func get_character_by_id(character_id: String) -> CharacterDatabase.CharacterInfo:
+func get_character_by_id(character_id: String) -> CharacterInfo:
 	return available_characters.get(character_id, null)
 
 func select_character(character_id: String) -> bool:
@@ -89,26 +91,26 @@ func select_character(character_id: String) -> bool:
 		return true
 	return false
 
-func get_all_characters_by_gender(gender: String) -> Array[CharacterDatabase.CharacterInfo]:
-	var result: Array[CharacterDatabase.CharacterInfo] = []
+func get_all_characters_by_gender(gender: String) -> Array[CharacterInfo]:
+	var result: Array[CharacterInfo] = []
 	for char in available_characters.values():
 		if char.gender == gender:
 			result.append(char)
 	return result
 
-func get_all_male_characters() -> Array[CharacterDatabase.CharacterInfo]:
+func get_all_male_characters() -> Array[CharacterInfo]:
 	return get_all_characters_by_gender("male")
 
-func get_all_female_characters() -> Array[CharacterDatabase.CharacterInfo]:
+func get_all_female_characters() -> Array[CharacterInfo]:
 	return get_all_characters_by_gender("female")
 
-func get_character_preview_scene(character_info: CharacterDatabase.CharacterInfo) -> PackedScene:
+func get_character_preview_scene(character_info: CharacterInfo) -> PackedScene:
 	# This would return a scene that can be used for previewing the character
 	# For now, we'll just return the model itself
-	var model_scene = preload(character_info.model_path) as PackedScene
+	var model_scene = load(character_info.model_path) as PackedScene
 	return model_scene
 
-func get_character_skeleton_path(character_info: CharacterDatabase.CharacterInfo) -> String:
+func get_character_skeleton_path(character_info: CharacterInfo) -> String:
 	# Return the path to the skeleton node in the character model
 	# This is a simplified version - in practice, this would be more complex
 	return "male_base_mesh/Skeleton3D"  # Default for now

@@ -1,52 +1,52 @@
-[gd_resource type="CharacterDatabase" format=2]
+[gd_resource type="Resource" script_class="CharacterDatabase" format=3]
 
-characters = [
-	{
-		id: "male_base_mesh",
-		name: "Male Base Mesh",
-		gender: "male",
-		model_path: "res://Assets/Characters/Quaternius/Male/male_base_mesh.glb",
-		description: "Base male character model from Quaternius package",
-		is_available: true,
-		has_customization_options: {
-			face: true,
-			hair: true,
-			clothing: true,
-			body: true
-		},
-		animation_compatibility: ["PlayerIdle", "PlayerWalk", "PlayerSprint", "PlayerJump"],
-		base_character: true
-	},
-	{
-		id: "Superhero_Male_FullBody",
-		name: "Superhero Male",
-		gender: "male",
-		model_path: "res://Assets/Characters/Quaternius/Male/Superhero_Male_FullBody.gltf",
-		description: "Full body superhero male character model",
-		is_available: true,
-		has_customization_options: {
-			face: true,
-			hair: true,
-			clothing: true,
-			body: true
-		},
-		animation_compatibility: ["PlayerIdle", "PlayerWalk", "PlayerSprint", "PlayerJump"],
-		base_character: false
-	},
-	{
-		id: "Superhero_Female_FullBody",
-		name: "Superhero Female",
-		gender: "female",
-		model_path: "res://Assets/Characters/Quaternius/Female/Superhero_Female_FullBody.gltf",
-		description: "Full body superhero female character model",
-		is_available: true,
-		has_customization_options: {
-			face: true,
-			hair: true,
-			clothing: true,
-			body: true
-		},
-		animation_compatibility: ["PlayerIdle", "PlayerWalk", "PlayerSprint", "PlayerJump"],
-		base_character: false
-	}
-]
+[ext_resource type="Script" path="res://Scripts/CharacterInfo.gd" id="1_b4roh"]
+[ext_resource type="Script" path="res://Scripts/CharacterDatabase.gd" id="2_4q68d"]
+
+[sub_resource type="Resource" id="Resource_gkcyf"]
+script = ExtResource("1_b4roh")
+id = "male_base_mesh"
+name = "Male Base Mesh"
+model_path = "res://Assets/Characters/Quaternius/Male/male_base_mesh.glb"
+description = "Base male character model from Quaternius package"
+has_customization_options = {
+"body": true,
+"clothing": true,
+"face": true,
+"hair": true
+}
+animation_compatibility = Array[String](["PlayerIdle", "PlayerWalk", "PlayerSprint", "PlayerJump"])
+base_character = true
+
+[sub_resource type="Resource" id="Resource_m1au2"]
+script = ExtResource("1_b4roh")
+id = "Superhero_Male_FullBody"
+name = "Superhero Male"
+model_path = "res://Assets/Characters/Quaternius/Male/Superhero_Male_FullBody.gltf"
+description = "Full body superhero male character model"
+has_customization_options = {
+"body": true,
+"clothing": true,
+"face": true,
+"hair": true
+}
+animation_compatibility = Array[String](["PlayerIdle", "PlayerWalk", "PlayerSprint", "PlayerJump"])
+
+[sub_resource type="Resource" id="Resource_ssakk"]
+script = ExtResource("1_b4roh")
+id = "Superhero_Female_FullBody"
+name = "Superhero Female"
+gender = "female"
+model_path = "res://Assets/Characters/Quaternius/Female/Superhero_Female_FullBody.gltf"
+description = "Full body superhero female character model"
+has_customization_options = {
+"body": true,
+"clothing": true,
+"face": true,
+"hair": true
+}
+animation_compatibility = Array[String](["PlayerIdle", "PlayerWalk", "PlayerSprint", "PlayerJump"])
+
+[resource]
+script = ExtResource("2_4q68d")
+characters = Array[ExtResource("1_b4roh")]([SubResource("Resource_gkcyf"), SubResource("Resource_m1au2"), SubResource("Resource_ssakk")])

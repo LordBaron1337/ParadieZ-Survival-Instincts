@@ -1,4 +1,5 @@
 extends Resource
+class_name CharacterDatabase
 
 # Character Database for managing all available Quaternius characters
 # This resource will be used to store metadata about each character model
@@ -26,15 +27,3 @@ func get_all_female_characters() -> Array[CharacterInfo]:
 
 func add_character(character_info: CharacterInfo) -> void:
 	characters.append(character_info)
-
-# Character information structure
-class CharacterInfo extends Resource:
-	@export var id: String = ""
-	@export var name: String = ""
-	@export var gender: String = "male"  # "male" or "female"
-	@export var model_path: String = ""
-	@export var description: String = ""
-	@export var is_available: bool = true
-	@export var has_customization_options: Dictionary = {}
-	@export var animation_compatibility: Array[String] = []
-	@export var base_character: bool = false  # True if this is a base character model

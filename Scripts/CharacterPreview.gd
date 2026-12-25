@@ -26,7 +26,7 @@ func load_character_preview(character_info) -> void:
 		current_character_scene.queue_free()
 	
 	# Load the new character model
-	character_model = preload(character_info.model_path) as PackedScene
+	character_model = load(character_info.model_path) as PackedScene
 	if character_model == null:
 		print("Error: Could not load character model from ", character_info.model_path)
 		return
@@ -41,16 +41,22 @@ func load_character_preview(character_info) -> void:
 	add_child(current_character_scene)
 	
 	# Find skeleton node for animation control
-	skeleton_node = current_character_scene.get_node_or_null("Skeleton3D")
-	if skeleton_node == null:
-		# Try alternative paths
-		skeleton_node = current_character_scene.get_node_or_null("Armature/Skeleton3D")
+	skeleton_node = find_skeleton(current_character_scene)
 	
 	# Set up animation player if available
 	if animation_player != null and skeleton_node != null:
-		animation_player.set_root_node(skeleton_node)
+		animation_player.set_root_node(animation_player.get_path_to(skeleton_node))
 	
 	print("Character preview loaded: ", character_info.name)
+
+func find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node
+	for child in node.get_children():
+		var found = find_skeleton(child)
+		if found != null:
+			return found
+	return null
 
 func set_character_animation(animation_name: String) -> void:
 	if animation_player != null:
