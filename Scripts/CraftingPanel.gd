@@ -277,6 +277,14 @@ func _on_craft_button_pressed() -> void:
 		return
 
 	if inventory_manager.craft(selected_recipe):
+		_play_craft_sound("craft")
 		update_recipe_details()
 	else:
+		_play_craft_sound("deny")
 		update_recipe_details()
+
+
+func _play_craft_sound(sfx_name: String) -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_sfx", sfx_name, 0.98, 1.02, -3.0)

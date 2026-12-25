@@ -124,6 +124,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func open() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_sfx", "inventory_open", 0.98, 1.02, -6.0)
 	_save_game()
 	if _status_label != null:
 		_status_label.text = ""
@@ -176,6 +179,9 @@ func close() -> void:
 
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_sfx", "inventory_close", 0.98, 1.02, -6.0)
 
 
 func _on_menu_pressed() -> void:

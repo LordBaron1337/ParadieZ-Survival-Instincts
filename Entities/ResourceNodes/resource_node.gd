@@ -53,6 +53,7 @@ func interact(player: Node) -> Dictionary:
 
 	if not _has_required_tool(manager):
 		var tool_name := required_tool.name if required_tool != null else required_tool_category
+		_play_sfx("deny", 0.95, 1.05, -9.0)
 		return {"ok": false, "message": "Needs a %s." % tool_name}
 
 	var low := maxi(min_quantity, 1)
@@ -60,6 +61,7 @@ func interact(player: Node) -> Dictionary:
 	var quantity := randi_range(low, high)
 	var added: int = int(manager.call("add_item", item, quantity))
 	if added <= 0:
+		_play_sfx("deny", 0.95, 1.05, -9.0)
 		return {"ok": false, "message": "Inventory is full."}
 
 	uses_left -= 1
@@ -67,8 +69,32 @@ func interact(player: Node) -> Dictionary:
 		_deplete()
 	_broadcast_uses_left()
 
+	_play_sfx_at(_gather_sfx_name(), global_position)
+	_play_sfx("gather", 0.98, 1.02, -7.0)
 	gathered.emit(self, item, added)
 	return {"ok": true, "message": "+%d %s" % [added, item.name]}
+
+
+func _gather_sfx_name() -> String:
+	match visual_kind:
+		1:
+			return "hit_rock"
+		2:
+			return "rustle_bush"
+		_:
+			return "chop_wood"
+
+
+func _play_sfx(sfx_name: String, pitch_min: float = 1.0, pitch_max: float = 1.0, volume_db: float = 0.0) -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_sfx", sfx_name, pitch_min, pitch_max, volume_db)
+
+
+func _play_sfx_at(sfx_name: String, world_position: Vector3, volume_db: float = 0.0) -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_sfx_at", sfx_name, world_position, 0.92, 1.08, volume_db)
 
 
 func _broadcast_uses_left() -> void:
@@ -80,6 +106,8 @@ func _broadcast_uses_left() -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _net_set_uses_left(new_uses: int) -> void:
+	if new_uses < uses_left:
+		_play_sfx_at(_gather_sfx_name(), global_position)
 	_apply_uses_left(new_uses)
 
 

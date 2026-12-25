@@ -175,6 +175,7 @@ var _pending_look: Vector2 = Vector2.ZERO
 var _jump_requested: bool = false
 var _camera_pivot_base_position: Vector3 = Vector3.ZERO
 var _camera_bob_phase: float = 0.0
+var _step_distance: float = 0.0
 
 var _anim_state: String = "idle"
 var _was_on_floor: bool = true
@@ -232,6 +233,7 @@ func _ready() -> void:
 	_apply_customization()
 	_build_interaction_prompt()
 	_camera_pivot_base_position = pivot.position
+	_start_game_audio()
 
 	var gs := _get_game_settings()
 
@@ -621,6 +623,7 @@ func _physics_process(delta: float) -> void:
 		_anim_state = "jump_start"
 		_jump_takeoff_timer = 0.14
 		_land_recover_timer = 0.0
+		_play_sfx("jump", 0.95, 1.05, -6.0)
 
 	_jump_requested = false
 
@@ -711,6 +714,7 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
+	_update_footsteps(delta)
 	_animate()
 
 
@@ -994,6 +998,7 @@ func _animate() -> void:
 			# Landed: Jump_Land absorbs the fall, then the state recovers.
 			_jump_takeoff_timer = 0.0
 			_set_anim_state("jump_land")
+			_play_sfx("land", 0.92, 1.06, -5.0)
 		_was_on_floor = true
 
 		match _anim_state:
@@ -1458,6 +1463,39 @@ func _try_interact() -> void:
 	# Interact clip when standing still; moving cancels it.
 	if is_on_floor() and not _action_is_active() and _move_input.length() < 0.2:
 		_start_oneshot("Interact", true)
+
+
+func _audio_manager() -> Node:
+	return get_node_or_null("/root/AudioManager")
+
+
+func _start_game_audio() -> void:
+	var audio := _audio_manager()
+	if audio != null:
+		audio.call("play_game_audio")
+
+
+func _play_sfx(sfx_name: String, pitch_min: float = 1.0, pitch_max: float = 1.0, volume_db: float = 0.0) -> void:
+	var audio := _audio_manager()
+	if audio != null:
+		audio.call("play_sfx", sfx_name, pitch_min, pitch_max, volume_db)
+
+
+func _update_footsteps(delta: float) -> void:
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if not is_on_floor() or speed < 0.6:
+		_step_distance = 0.0
+		return
+
+	_step_distance += speed * delta
+	var crouching := _crouch_wanted or _anim_state.begins_with("crouch")
+	var stride := 1.5 if crouching else (2.6 if is_sprinting else 2.0)
+	if _step_distance < stride:
+		return
+
+	_step_distance = 0.0
+	var volume := -14.0 if crouching else (-8.0 if is_sprinting else -11.0)
+	_play_sfx("footstep", 0.92, 1.08, volume)
 
 
 func _update_camera_bob(delta: float) -> void:

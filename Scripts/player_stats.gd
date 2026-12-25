@@ -169,6 +169,7 @@ func set_health(value: float) -> void:
 	stat_changed.emit("health", health, max_health)
 	if health <= 0.0 and not is_dead:
 		is_dead = true
+		_play_sfx("death", 1.0, 1.0, -2.0)
 		player_died.emit()
 
 
@@ -208,7 +209,15 @@ func heal(amount: float) -> void:
 
 func damage(amount: float) -> void:
 	_damage_cause = "health"
+	if amount > 0.0:
+		_play_sfx("hurt", 0.95, 1.05, -3.0)
 	set_health(health - amount)
+
+
+func _play_sfx(sfx_name: String, pitch_min: float = 1.0, pitch_max: float = 1.0, volume_db: float = 0.0) -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_sfx", sfx_name, pitch_min, pitch_max, volume_db)
 
 
 # =============================================================

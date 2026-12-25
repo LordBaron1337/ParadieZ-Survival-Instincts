@@ -107,6 +107,13 @@ func _ready() -> void:
 	_update_character_preview()
 	_update_setting_labels()
 	GameSettings.apply_all()
+	_start_menu_audio()
+
+
+func _start_menu_audio() -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_menu_audio")
 
 
 func _connect_menu_buttons() -> void:

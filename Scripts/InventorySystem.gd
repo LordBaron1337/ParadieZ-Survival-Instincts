@@ -104,6 +104,7 @@ func open_inventory() -> void:
 
 	_set_main_hud_visible(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_play_ui_sound("inventory_open")
 
 
 func close_inventory() -> void:
@@ -117,6 +118,13 @@ func close_inventory() -> void:
 
 	_set_main_hud_visible(true)
 	Input.mouse_mode = previous_mouse_mode
+	_play_ui_sound("inventory_close")
+
+
+func _play_ui_sound(sfx_name: String) -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_sfx", sfx_name, 0.98, 1.02, -6.0)
 
 
 func _set_main_hud_visible(visible: bool) -> void:
