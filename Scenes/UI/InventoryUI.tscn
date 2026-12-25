@@ -5,11 +5,9 @@
 [ext_resource type="Theme" uid="uid://hkdumtsx6ehg" path="res://Themes/InventoryTheme.tres" id="3_theme"]
 [ext_resource type="Script" path="res://Scripts/InventoryCharacterPreview.gd" id="4_preview"]
 [ext_resource type="Script" path="res://Scripts/InventoryChrome.gd" id="5_chrome"]
-[ext_resource type="StyleBoxFlat" uid="uid://3344556677889" path="res://Themes/InventoryTheme/PreviewPanelStyle.tres" id="6_preview_panel"]
-[ext_resource type="StyleBoxFlat" uid="uid://7788990011223" path="res://Themes/InventoryTheme/CraftingPanelStyle.tres" id="7_raised_panel"]
 
 [sub_resource type="Gradient" id="Vignette_gradient"]
-colors = PackedColorArray(0.02, 0.01, 0.03, 0, 0.02, 0.01, 0.03, 0.62)
+colors = PackedColorArray(0.01, 0.015, 0.02, 0, 0.01, 0.015, 0.02, 0.6)
 
 [sub_resource type="GradientTexture2D" id="Vignette_texture"]
 gradient = SubResource("Vignette_gradient")
@@ -20,39 +18,125 @@ fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
 [sub_resource type="StyleBoxFlat" id="Console_shell"]
-content_margin_left = 26.0
-content_margin_top = 20.0
-content_margin_right = 26.0
-content_margin_bottom = 18.0
-bg_color = Color(0.09, 0.06, 0.12, 0.98)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.62, 0.48, 0.32, 0.95)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-shadow_color = Color(0, 0, 0, 0.55)
-shadow_offset = Vector2(0, 8)
-shadow_size = 18
-
-[sub_resource type="StyleBoxFlat" id="Chip_style"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(0.24, 0.17, 0.18, 1)
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.043, 0.053, 0.064, 0.965)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.72, 0.56, 0.36, 0.8)
+border_color = Color(0.72, 0.8, 0.84, 0.16)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_offset = Vector2(0, 12)
+shadow_size = 28
+
+[sub_resource type="StyleBoxFlat" id="Panel_bay"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.062, 0.078, 0.092, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.8, 0.84, 0.12)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Panel_raised"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.085, 0.105, 0.12, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.8, 0.84, 0.18)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_offset = Vector2(0, 2)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="Equipment_shell"]
+content_margin_left = 10.0
+content_margin_top = 12.0
+content_margin_right = 10.0
+content_margin_bottom = 12.0
+bg_color = Color(0.055, 0.075, 0.088, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.33, 0.8, 0.74, 0.2)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Preview_shell"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.03, 0.04, 0.05, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.33, 0.8, 0.74, 0.28)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_offset = Vector2(0, 6)
+shadow_size = 14
+
+[sub_resource type="StyleBoxFlat" id="Chip_style"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.12, 0.16, 0.18, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.33, 0.8, 0.74, 0.35)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="Preview_tag"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.03, 0.04, 0.05, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.8, 0.84, 0.14)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [node name="InventoryUI" type="Control"]
 layout_mode = 3
@@ -73,7 +157,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 0
-color = Color(0.035, 0.02, 0.05, 0.78)
+color = Color(0.02, 0.028, 0.035, 0.74)
 
 [node name="Vignette" type="TextureRect" parent="."]
 layout_mode = 1
@@ -96,7 +180,7 @@ grow_vertical = 2
 mouse_filter = 0
 
 [node name="Console" type="PanelContainer" parent="ConsoleCenter"]
-custom_minimum_size = Vector2(1040, 620)
+custom_minimum_size = Vector2(1080, 600)
 layout_mode = 2
 mouse_filter = 0
 theme_override_styles/panel = SubResource("Console_shell")
@@ -116,25 +200,35 @@ layout_mode = 2
 theme_override_constants/separation = 0
 
 [node name="HeaderPanel" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer"]
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
-custom_minimum_size = Vector2(0, 62)
 theme_override_constants/separation = 16
 
-[node name="TitleLabel" type="Label" parent="ConsoleCenter/Console/MainContainer/HeaderPanel"]
+[node name="TitleBlock" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/HeaderPanel"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = -2
+
+[node name="TitleLabel" type="Label" parent="ConsoleCenter/Console/MainContainer/HeaderPanel/TitleBlock"]
+layout_mode = 2
 theme_type_variation = &"FieldTitle"
-text = "Inventory"
-vertical_alignment = 1
+text = "INVENTORY"
+
+[node name="HeaderSub" type="Label" parent="ConsoleCenter/Console/MainContainer/HeaderPanel/TitleBlock"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "SURVIVAL INSTINCT  ·  FIELD PACK"
 
 [node name="WeightColumn" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/HeaderPanel"]
 layout_mode = 2
+size_flags_vertical = 4
 theme_override_constants/separation = 0
 
 [node name="WeightCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/HeaderPanel/WeightColumn"]
 layout_mode = 2
-theme_type_variation = &"MutedLabel"
-text = "Carry load"
+theme_type_variation = &"SectionLabel"
+text = "CARRY LOAD"
 horizontal_alignment = 2
 
 [node name="WeightLabel" type="Label" parent="ConsoleCenter/Console/MainContainer/HeaderPanel/WeightColumn"]
@@ -143,11 +237,17 @@ theme_type_variation = &"StatValue"
 text = "0.0 / 100.0 kg"
 horizontal_alignment = 2
 
-[node name="HeaderRule" type="ColorRect" parent="ConsoleCenter/Console/MainContainer"]
+[node name="CloseHint" type="Label" parent="ConsoleCenter/Console/MainContainer/HeaderPanel"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 2)
+size_flags_vertical = 4
+theme_type_variation = &"MutedLabel"
+text = "TAB  ·  ESC"
+
+[node name="HeaderRule" type="ColorRect" parent="ConsoleCenter/Console/MainContainer"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
 mouse_filter = 2
-color = Color(0.62, 0.48, 0.32, 0.5)
+color = Color(0.72, 0.8, 0.84, 0.12)
 
 [node name="ContentTabs" type="TabContainer" parent="ConsoleCenter/Console/MainContainer"]
 layout_mode = 2
@@ -156,180 +256,396 @@ current_tab = 0
 
 [node name="Backpack" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
-[node name="LeftPanel" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack"]
+[node name="EquipmentPanel" type="PanelContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack"]
+custom_minimum_size = Vector2(196, 0)
 layout_mode = 2
-custom_minimum_size = Vector2(300, 0)
 size_flags_vertical = 3
-theme_override_constants/separation = 8
+theme_override_styles/panel = SubResource("Equipment_shell")
 
-[node name="CharacterCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel"]
+[node name="EquipmentVBox" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/EquipmentPanel"]
 layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="EquipmentHeader" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/EquipmentPanel/EquipmentVBox"]
+layout_mode = 2
+
+[node name="EquipmentTitle" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/EquipmentPanel/EquipmentVBox/EquipmentHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"SectionLabel"
-text = "Survivor  •  Live 3D"
+text = "EQUIPMENT"
 
-[node name="PreviewPanel" type="PanelContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel"]
+[node name="EquipmentCount" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/EquipmentPanel/EquipmentVBox/EquipmentHeader"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 176)
+theme_type_variation = &"MutedLabel"
+text = "0 / 17"
+horizontal_alignment = 2
+
+[node name="EquipmentScroll" type="ScrollContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/EquipmentPanel/EquipmentVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_styles/panel = ExtResource("6_preview_panel")
+horizontal_scroll_mode = 0
 
-[node name="PreviewContainer" type="SubViewportContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/PreviewPanel"]
+[node name="EquipmentList" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/EquipmentPanel/EquipmentVBox/EquipmentScroll"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="EquipmentFeedback" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/EquipmentPanel/EquipmentVBox"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+
+[node name="InventoryPanel" type="PanelContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack"]
+custom_minimum_size = Vector2(304, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.25
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("Panel_bay")
+
+[node name="InventoryVBox" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="GridHeader" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox"]
+layout_mode = 2
+
+[node name="GridCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox/GridHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SectionLabel"
+text = "BACKPACK"
+
+[node name="SlotCountLabel" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox/GridHeader"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "0 / 0 used"
+horizontal_alignment = 2
+
+[node name="Toolbar" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SearchBox" type="LineEdit" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox/Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Search items…"
+clear_button_enabled = true
+
+[node name="FilterRow" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox/Toolbar"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CategoryFilter" type="OptionButton" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox/Toolbar/FilterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
+tooltip_text = "Filter items by category"
+
+[node name="SortButton" type="OptionButton" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox/Toolbar/FilterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Rearrange the backpack"
+
+[node name="GridScroll" type="ScrollContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 3
+
+[node name="InventoryGrid" type="GridContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox/GridScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 8
+
+[node name="LoadPanel" type="PanelContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Panel_raised")
+
+[node name="LoadVBox" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox/LoadPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LoadRow" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox/LoadPanel/LoadVBox"]
+layout_mode = 2
+
+[node name="LoadCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox/LoadPanel/LoadVBox/LoadRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "Carry capacity"
+
+[node name="LoadValueLabel" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox/LoadPanel/LoadVBox/LoadRow"]
+layout_mode = 2
+theme_type_variation = &"StatValue"
+text = "0.0 / 100.0 kg"
+horizontal_alignment = 2
+
+[node name="LoadMeter" type="ProgressBar" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryVBox/LoadPanel/LoadVBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+max_value = 100.0
+show_percentage = false
+
+[node name="PreviewPanel" type="PanelContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack"]
+custom_minimum_size = Vector2(208, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("Preview_shell")
+
+[node name="PreviewFrame" type="Control" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/PreviewPanel"]
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="PreviewContainer" type="SubViewportContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/PreviewPanel/PreviewFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 stretch = true
 
-[node name="PreviewSubViewport" type="SubViewport" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/PreviewPanel/PreviewContainer"]
-size = Vector2(300, 176)
+[node name="PreviewSubViewport" type="SubViewport" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/PreviewPanel/PreviewFrame/PreviewContainer"]
+size = Vector2(420, 560)
 render_target_update_mode = 0
 handle_input_locally = false
 transparent = false
 own_world_3d = true
 
-[node name="PreviewCamera" type="Camera3D" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/PreviewPanel/PreviewContainer/PreviewSubViewport"]
+[node name="PreviewCamera" type="Camera3D" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/PreviewPanel/PreviewFrame/PreviewContainer/PreviewSubViewport"]
 transform = Transform3D(0.96265095, -0.03074996, 0.26899374, 0, 0.99352944, 0.1135751, -0.2707456, -0.10933318, 0.9564221, 0.9, 1.3, 3.2)
 current = true
 fov = 40.0
 near = 0.1
 far = 100.0
 
-[node name="PreviewStage" type="Node3D" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/PreviewPanel/PreviewContainer/PreviewSubViewport"]
+[node name="PreviewStage" type="Node3D" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/PreviewPanel/PreviewFrame/PreviewContainer/PreviewSubViewport"]
 script = ExtResource("4_preview")
 
-[node name="CategoryChip" type="PanelContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel"]
+[node name="PreviewTop" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/PreviewPanel/PreviewFrame"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 16.0
+offset_top = 13.0
+offset_right = 250.0
+offset_bottom = 54.0
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="PreviewCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/PreviewPanel/PreviewFrame/PreviewTop"]
 layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "LIVE CHARACTER"
+
+[node name="PreviewHint" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/PreviewPanel/PreviewFrame/PreviewTop"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Gear updates as you equip"
+
+[node name="PreviewBottomBar" type="PanelContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/PreviewPanel/PreviewFrame"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -44.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Preview_tag")
+
+[node name="PreviewStatus" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/PreviewPanel/PreviewFrame/PreviewBottomBar"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "No gear equipped  ·  Preview updates live"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DetailsPanel" type="PanelContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack"]
+custom_minimum_size = Vector2(244, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("Panel_raised")
+
+[node name="DetailsVBox" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DetailsEyebrow" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "ITEM DETAILS"
+
+[node name="CategoryChip" type="PanelContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox"]
+layout_mode = 2
+size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("Chip_style")
 
-[node name="ItemCategory" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/CategoryChip"]
+[node name="ItemCategory" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/CategoryChip"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
 text = "No item selected"
 
-[node name="ItemTitle" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel"]
+[node name="ItemTitle" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox"]
 layout_mode = 2
 theme_type_variation = &"RecipeTitle"
 text = "Nothing selected"
+autowrap_mode = 3
 
-[node name="ItemDetails" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel"]
+[node name="ItemRarity" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 36)
+theme_type_variation = &"SectionLabel"
+text = "—"
+
+[node name="ItemDetails" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
 theme_type_variation = &"MutedLabel"
 text = "Select a slot to inspect an item."
 autowrap_mode = 3
 
-[node name="StatsBox" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel"]
+[node name="Divider" type="ColorRect" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-theme_override_constants/separation = 6
+mouse_filter = 2
+color = Color(0.72, 0.8, 0.84, 0.1)
 
-[node name="WeightRow" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/StatsBox"]
+[node name="StatsBox" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="WeightRow" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/StatsBox"]
 layout_mode = 2
 
-[node name="WeightCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/StatsBox/WeightRow"]
+[node name="WeightCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/StatsBox/WeightRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MutedLabel"
 text = "Weight per item"
 
-[node name="ItemWeight" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/StatsBox/WeightRow"]
+[node name="ItemWeight" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/StatsBox/WeightRow"]
 layout_mode = 2
 theme_type_variation = &"StatValue"
 text = "—"
 horizontal_alignment = 2
 
-[node name="StackRow" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/StatsBox"]
+[node name="StackRow" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/StatsBox"]
 layout_mode = 2
 
-[node name="StackCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/StatsBox/StackRow"]
+[node name="StackCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/StatsBox/StackRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MutedLabel"
 text = "Stack limit"
 
-[node name="ItemStack" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/StatsBox/StackRow"]
+[node name="ItemStack" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/StatsBox/StackRow"]
 layout_mode = 2
 theme_type_variation = &"StatValue"
 text = "—"
 horizontal_alignment = 2
 
-[node name="InPackRow" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/StatsBox"]
+[node name="InPackRow" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/StatsBox"]
 layout_mode = 2
 
-[node name="InPackCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/StatsBox/InPackRow"]
+[node name="InPackCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/StatsBox/InPackRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MutedLabel"
 text = "Total carried"
 
-[node name="ItemCount" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/StatsBox/InPackRow"]
+[node name="ItemCount" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/StatsBox/InPackRow"]
 layout_mode = 2
 theme_type_variation = &"StatValue"
 text = "—"
 horizontal_alignment = 2
 
-[node name="DropButton" type="Button" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel"]
+[node name="DurabilityRow" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/StatsBox"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 36)
+
+[node name="DurabilityCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/StatsBox/DurabilityRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "Durability"
+
+[node name="ItemDurability" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/StatsBox/DurabilityRow"]
+layout_mode = 2
+theme_type_variation = &"StatValue"
+text = "—"
+horizontal_alignment = 2
+
+[node name="ItemTraits" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Equip or carry gear to see its survival traits."
+autowrap_mode = 3
+
+[node name="ActionRow" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DropButton" type="Button" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/ActionRow"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_horizontal = 3
 disabled = true
 text = "Drop one"
 
-[node name="InventoryPanel" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack"]
+[node name="EquipButton" type="Button" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/ActionRow"]
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 10
+disabled = true
+text = "Equip"
+tooltip_text = "Equip or unequip the selected item"
 
-[node name="GridHeader" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel"]
+[node name="Divider2" type="ColorRect" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.72, 0.8, 0.84, 0.1)
+
+[node name="EquippedHeader" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox"]
 layout_mode = 2
 
-[node name="GridCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/GridHeader"]
+[node name="EquippedTitle" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/EquippedHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SectionLabel"
-text = "Pockets"
+text = "EQUIPPED"
 
-[node name="SlotCountLabel" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/GridHeader"]
+[node name="EquippedCount" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/EquippedHeader"]
 layout_mode = 2
 theme_type_variation = &"MutedLabel"
-text = "0 / 40 used"
+text = "0 equipped"
 horizontal_alignment = 2
 
-[node name="InventoryGrid" type="GridContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel"]
+[node name="EquippedScroll" type="ScrollContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox"]
+custom_minimum_size = Vector2(0, 70)
 layout_mode = 2
-columns = 8
-size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 6
+horizontal_scroll_mode = 0
 
-[node name="LoadPanel" type="PanelContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel"]
-layout_mode = 2
-theme_override_styles/panel = ExtResource("7_raised_panel")
-
-[node name="LoadVBox" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/LoadPanel"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="LoadRow" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/LoadPanel/LoadVBox"]
-layout_mode = 2
-
-[node name="LoadCaption" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/LoadPanel/LoadVBox/LoadRow"]
+[node name="EquippedList" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/DetailsPanel/DetailsVBox/EquippedScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"MutedLabel"
-text = "Carry capacity"
-
-[node name="LoadValueLabel" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/LoadPanel/LoadVBox/LoadRow"]
-layout_mode = 2
-theme_type_variation = &"StatValue"
-text = "0.0 / 100.0 kg"
-horizontal_alignment = 2
-
-[node name="LoadMeter" type="ProgressBar" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/InventoryPanel/LoadPanel/LoadVBox"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 10)
-max_value = 100.0
-value = 0.0
-show_percentage = false
+theme_override_constants/separation = 4
 
 [node name="Crafting" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs"]
 layout_mode = 2
@@ -338,40 +654,49 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 script = ExtResource("2_crafting")
 
-[node name="RecipePanel" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent"]
-layout_mode = 2
+[node name="RecipePanel" type="PanelContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent"]
 custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("Panel_bay")
+
+[node name="RecipeVBox" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipePanel"]
+layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="RecipesLabel" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipePanel"]
+[node name="RecipesLabel" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipePanel/RecipeVBox"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
-text = "Recipes"
+text = "RECIPES"
 
-[node name="RecipeScroll" type="ScrollContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipePanel"]
+[node name="RecipeScroll" type="ScrollContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipePanel/RecipeVBox"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="RecipeList" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipePanel/RecipeScroll"]
+[node name="RecipeList" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipePanel/RecipeVBox/RecipeScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
 [node name="RecipeDetailsPanel" type="PanelContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-theme_override_styles/panel = ExtResource("7_raised_panel")
+theme_override_styles/panel = SubResource("Panel_raised")
 
 [node name="RecipeDetailsVBox" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipeDetailsPanel"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
+
+[node name="RecipeEyebrow" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipeDetailsPanel/RecipeDetailsVBox"]
+layout_mode = 2
+theme_type_variation = &"SectionLabel"
+text = "BLUEPRINT"
 
 [node name="RecipeName" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipeDetailsPanel/RecipeDetailsVBox"]
 layout_mode = 2
@@ -388,27 +713,27 @@ autowrap_mode = 3
 [node name="IngredientsLabel" type="Label" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipeDetailsPanel/RecipeDetailsVBox"]
 layout_mode = 2
 theme_type_variation = &"SectionLabel"
-text = "Ingredients"
+text = "INGREDIENTS"
 
 [node name="IngredientList" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipeDetailsPanel/RecipeDetailsVBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
 [node name="CraftButton" type="Button" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipeDetailsPanel/RecipeDetailsVBox"]
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-custom_minimum_size = Vector2(0, 42)
 disabled = true
 text = "Craft"
 
 [node name="FooterPanel" type="HBoxContainer" parent="ConsoleCenter/Console/MainContainer"]
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
-custom_minimum_size = Vector2(0, 30)
 
 [node name="StatusInfo" type="Label" parent="ConsoleCenter/Console/MainContainer/FooterPanel"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MutedLabel"
-text = "Tab / Esc close     Left click select     Right click drop one"
+text = "TAB / ESC  Close     ·     Left click  Select item or slot     ·     Drag  Move / Equip     ·     Right click  Drop one"
 horizontal_alignment = 1
 vertical_alignment = 1

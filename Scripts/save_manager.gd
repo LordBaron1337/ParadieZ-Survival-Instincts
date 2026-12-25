@@ -98,6 +98,7 @@ func _collect_data() -> Dictionary:
 		},
 		"stats": {},
 		"inventory": [],
+		"equipment": {},
 		"time": {},
 	}
 
@@ -131,6 +132,16 @@ func _collect_data() -> Dictionary:
 					"item": path,
 					"quantity": int(slot.get("quantity", 0)),
 				})
+		var equipped = inv.get("equipped_items")
+		if equipped is Dictionary:
+			for key in equipped.keys():
+				var equipped_item = equipped[key]
+				if not (equipped_item is Resource):
+					continue
+				var equipped_path: String = equipped_item.resource_path
+				if equipped_path.is_empty():
+					continue
+				data["equipment"][String(key)] = equipped_path
 
 	var time_node := scene.find_child("TimeOfDay", true, false)
 	if time_node != null:
@@ -182,6 +193,8 @@ func _read_save_into_scene() -> bool:
 
 	var inv := scene.get_node_or_null("InventoryManager")
 	if inv != null:
+		# Restore equipment first so backpack storage expands the inventory before items are placed.
+		_restore_equipment(inv, data.get("equipment", {}))
 		_restore_inventory(inv, data.get("inventory", []))
 
 	var time_node := scene.find_child("TimeOfDay", true, false)
@@ -227,6 +240,28 @@ func _restore_inventory(inv: Node, entries: Variant) -> void:
 	for signal_name in ["inventory_changed", "inventory_updated", "equipment_changed"]:
 		if inv.has_signal(signal_name):
 			inv.emit_signal(signal_name)
+
+
+func _restore_equipment(inv: Node, entries: Variant) -> void:
+	if not inv.has_method("set_equipped_item"):
+		return
+
+	var equipped = inv.get("equipped_items")
+	if equipped is Dictionary:
+		for key in equipped.keys().duplicate():
+			inv.call("set_equipped_item", String(key), null)
+
+	if not (entries is Dictionary):
+		return
+	for key in entries.keys():
+		var path := str(entries[key])
+		if path.is_empty() or not ResourceLoader.exists(path):
+			push_warning("SaveManager: unknown equipment item in the save file: " + path)
+			continue
+		var item := load(path) as ItemResource
+		if item == null:
+			continue
+		inv.call("set_equipped_item", String(key), item)
 
 
 func _read_json() -> Variant:
