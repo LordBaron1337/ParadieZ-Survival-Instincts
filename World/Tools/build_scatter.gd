@@ -5,7 +5,7 @@ extends SceneTree
 ##
 ## One ProtonScatter node is created per layer (trees, bushes, ferns, flowers, grass, rocks,
 ## cliffs, deadwood, reeds, shoreline, ...). Each node has:
-##   - one BoxShape covering the 10240 m world (bounds + editor gizmo)
+##   - one BoxShape covering the 4096 m world (bounds + editor gizmo)
 ##   - a modifier stack with World/Scatter/mask_scatter_modifier.gd, which samples the layer's
 ##     biome probability mask (World/Data/scatter_masks/<layer>.png) and places every transform
 ##     on the terrain heightmap with the layer's scale, lean and normal-alignment rules
@@ -26,8 +26,8 @@ const ITEM_SCRIPT := "res://addons/proton_scatter/src/scatter_item.gd"
 const MASK_MOD_SCRIPT := "res://World/Scatter/mask_scatter_modifier.gd"
 const WORLD_MATERIALS := "res://World/Scripts/world_materials.gd"
 
-const WORLD_SIZE := 10240.0
-const HALF := 5120.0
+const WORLD_SIZE := 4096.0
+const HALF := 2048.0
 # layers that benefit from generated mesh LODs (large solid meshes)
 const LOD_LAYERS := ["trees_deciduous", "trees_conifer", "trees_twisted", "trees_dead", "bushes", "boulders", "cliffs", "deadwood", "shore_rocks"]
 # layers whose small props do not need dynamic shadows

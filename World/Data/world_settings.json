@@ -1,5 +1,5 @@
 {
-  "world_size": 10240,
+  "world_size": 4096,
   "region_size": 256,
   "sea_level": 0.0
 }

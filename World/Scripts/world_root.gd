@@ -27,8 +27,8 @@ func _ready() -> void:
 	var heights := PackedFloat32Array()
 	if FileAccess.file_exists(HEIGHT_PATH):
 		heights = FileAccess.get_file_as_bytes(HEIGHT_PATH).to_float32_array()
-	var world_size := int(m.get("world_size", 10240))
-	var half := float(m.get("half", 5120))
+	var world_size := int(m.get("world_size", 4096))
+	var half := float(m.get("half", 2048))
 	for p in m.get("pois", []):
 		p["y"] = _height_at(heights, world_size, half, float(p["x"]), float(p["z"]))
 

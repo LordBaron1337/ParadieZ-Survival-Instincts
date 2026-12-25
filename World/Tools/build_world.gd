@@ -14,8 +14,8 @@ const TEX_DIR := "res://World/Textures/Terrain/"
 const ASSETS_PATH := "res://World/Terrain/world_assets.tres"
 const MATERIAL_PATH := "res://World/Terrain/world_material.tres"
 const MESH_DIR := "res://World/Meshes"
-const WORLD_SIZE := 10240
-const HALF := 5120
+const WORLD_SIZE := 4096
+const HALF := 2048
 const REGION_SIZE := 256
 # Vegetation is placed by Proton Scatter (World/Scatter/world_scatter.tscn). Set this to true to
 # bake the old Terrain3D instancer foliage from World/Data/instances_*.bin into the regions again.
