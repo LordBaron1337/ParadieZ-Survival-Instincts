@@ -22,6 +22,7 @@ Use the same style as the history:
 - One line, imperative mood, starts with a capital letter.
 - Example: `Add death screen with cause and respawn actions`.
 - One or two short sentences in the body only when the reason is not clear from the title.
+- Never add a co-author line, a `Co-Authored-By:` trailer, or any AI attribution.
 
 ## Before you commit
 
