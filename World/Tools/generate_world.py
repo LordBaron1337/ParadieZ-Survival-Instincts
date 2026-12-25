@@ -23,6 +23,7 @@ World layout (x = east, z = south, y = up, sea level = 0):
 
 Run:  python World/Tools/generate_world.py
 """
+import gc
 import json
 import math
 import os
@@ -231,11 +232,14 @@ def fbm(x, y, freq, octaves=4, seed=0, gain=0.5, lac=2.0):
     norm = 0.0
     f = freq
     for o in range(octaves):
-        total += amp * noise2(x, y, f, seed + o * 17)
+        n = noise2(x, y, f, seed + o * 17)
+        total += n * amp
         norm += amp
         amp *= gain
         f *= lac
-    return total / norm
+        del n
+    total /= norm
+    return total
 
 
 def ridged(x, y, freq, octaves=4, seed=0, gain=0.5, lac=2.0):
@@ -246,12 +250,17 @@ def ridged(x, y, freq, octaves=4, seed=0, gain=0.5, lac=2.0):
     f = freq
     for o in range(octaves):
         n = noise2(x, y, f, seed + o * 19)
-        r = np.clip(1.0 - np.abs(n), 0.0, 1.0)
-        total += amp * r * r
+        np.abs(n, out=n)
+        n[:] = 1.0 - n
+        np.clip(n, 0.0, 1.0, out=n)
+        n *= n
+        total += n * amp
         norm += amp
         amp *= gain
         f *= lac
-    return total / norm
+        del n
+    total /= norm
+    return total
 
 
 def smoothstep(e0, e1, x):
@@ -404,6 +413,7 @@ def build_height(g):
     h += 0.55 * fbm(X, Z, 0.03, 3, 97) + 0.16 * fbm(X, Z, 0.11, 2, 98)
 
     print("  base+peaks built in %.1fs, raw range %.1f..%.1f" % (time.time() - t0, float(h.min()), float(h.max())), flush=True)
+    gc.collect()
 
             # ---- lake basins
     for lk in LAKES:
@@ -465,6 +475,7 @@ def build_height(g):
         hs = lerp(h, hum, swamp)
         h = hs
     print("  lakes/sea/rivers/swamp in %.1fs" % (time.time() - t0), flush=True)
+    gc.collect()
 
     # store biome weights for texturing
     g.biome_w = {k: v.astype(np.float32) for k, v in wnorm.items()}
@@ -1641,19 +1652,22 @@ def main():
 def preview_maps(g):
     """JPG previews of the texture/veg/water layout for development checks."""
     os.makedirs(PREVIEW_DIR, exist_ok=True)
+    step = max(1, g.h.shape[0] // 2048)
     pal = np.array([[110, 170, 70], [70, 95, 45], [140, 140, 140], [245, 248, 255], [225, 205, 150], [95, 75, 55], [190, 165, 90], [150, 145, 130]], dtype=np.float32)
-    tw = g.tex_w
+    tw = g.tex_w[:, ::step, ::step]
     tot = np.maximum(tw.sum(axis=0), 1e-5)
-    col = np.zeros(g.h.shape + (3,), dtype=np.float32)
+    col = np.zeros(tw.shape[1:] + (3,), dtype=np.float32)
     for i in range(8):
         col += (tw[i] / tot)[..., None] * pal[i]
-    col[g.water] = [40, 80, 130]
-    im = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8))
-    im.resize((768, 768), Image.LANCZOS).save(os.path.join(PREVIEW_DIR, "textures.jpg"), quality=82)
+    water = g.water[::step, ::step]
+    col[water] = [40, 80, 130]
+    Image.fromarray(np.clip(col, 0, 255).astype(np.uint8)).resize((768, 768), Image.LANCZOS).save(os.path.join(PREVIEW_DIR, "textures.jpg"), quality=82)
     # vegetation density
-    v = np.clip(g.forest_dec * 4.0, 0, 1)[..., None] * np.array([60, 160, 60]) + np.clip(g.forest_con * 4.0, 0, 1)[..., None] * np.array([20, 90, 60]) + np.clip(g.forest_twisted * 5.0, 0, 1)[..., None] * np.array([70, 60, 30]) + np.clip(g.forest_dead * 5.0, 0, 1)[..., None] * np.array([90, 80, 70])
-    v[g.water] = [30, 60, 100]
+    v = np.clip(g.forest_dec[::step, ::step] * 4.0, 0, 1)[..., None] * np.array([60, 160, 60]) + np.clip(g.forest_con[::step, ::step] * 4.0, 0, 1)[..., None] * np.array([20, 90, 60]) + np.clip(g.forest_twisted[::step, ::step] * 5.0, 0, 1)[..., None] * np.array([70, 60, 30]) + np.clip(g.forest_dead[::step, ::step] * 5.0, 0, 1)[..., None] * np.array([90, 80, 70])
+    v[water] = [30, 60, 100]
     Image.fromarray(np.clip(v, 0, 255).astype(np.uint8)).resize((768, 768), Image.LANCZOS).save(os.path.join(PREVIEW_DIR, "forest.jpg"), quality=82)
+    del col, v, tw, tot, water
+    gc.collect()
 
 
 # ----------------------------------------------------------------------------
@@ -1663,15 +1677,15 @@ def preview_maps(g):
 def write_preview(g, name, rgb):
     os.makedirs(PREVIEW_DIR, exist_ok=True)
     img = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
+    if max(img.size) > 1024:
+        img = img.resize((1024, 1024), Image.LANCZOS)
     img = img.resize((640, 640), Image.LANCZOS)
     img.save(os.path.join(PREVIEW_DIR, name.replace('.png', '.jpg')), quality=82)
-    return
-    img.save(os.path.join(PREVIEW_DIR, name))
 
 
 def preview_height(g):
-    h = g.h
-    sl = _slope(h)
+    step = max(1, g.h.shape[0] // 2048)
+    h = g.h[::step, ::step]
     # hillshade from north-west
     gy, gx = np.gradient(h)
     nz = 1.0 / np.sqrt(gx * gx + gy * gy + 1.0)
@@ -1693,11 +1707,13 @@ def preview_height(g):
     }
     bc = np.zeros(h.shape + (3,), dtype=np.float32)
     for k, c in palette.items():
-        bc += g.biome_w[k][..., None] * np.array(c, dtype=np.float32)
+        bc += g.biome_w[k][::step, ::step][..., None] * np.array(c, dtype=np.float32)
     bc *= (0.4 + 0.8 * shade[..., None])
-    bc[g.sea_factor > 0.5] = [30, 70, 120]
-    bc[g.swamp > 0.5] = bc[g.swamp > 0.5] * 0.5 + np.array([70, 80, 40]) * 0.5
+    bc[g.sea_factor[::step, ::step] > 0.5] = [30, 70, 120]
+    bc[g.swamp[::step, ::step] > 0.5] = bc[g.swamp[::step, ::step] > 0.5] * 0.5 + np.array([70, 80, 40]) * 0.5
     write_preview(g, "biomes.png", bc)
+    del col, bc, shade, nx, ny, nz, gx, gy, t, water
+    gc.collect()
 
 
 # ----------------------------------------------------------------------------
