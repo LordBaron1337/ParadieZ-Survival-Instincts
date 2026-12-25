@@ -1,7 +1,0 @@
-[gd_scene load_steps=1 format=3]
-[node name="InventoryRoot" type=Control]
-[node name="PreviewContainer" type=Control parent=InventoryRoot]
-[node name=SubViewportContainer type=VBoxContainer parent=PreviewContainer]
-[node name=SubViewport type=SubViewport parent=SubViewportContainer]
-[node name=Camera3D type=Camera3D parent=SubViewport]
-[node name=CharacterModel type=MeshInstance3D parent=SubViewport]

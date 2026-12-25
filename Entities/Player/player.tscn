@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" uid="uid://cttmklmbk0m2d" path="res://Entities/Player/player.gd" id="1_3uyv8"]
 [ext_resource type="Script" uid="uid://tyoqft2g7auu" path="res://Scripts/player_stats.gd" id="2_3uyv8"]
-[ext_resource type="PackedScene" uid="uid://bh78pl0t776jq" path="res://Assets/Characters/Quaternius/Male/male_base_mesh.glb" id="3_lu8i8"]
+[ext_resource type="PackedScene" uid="uid://c8g637mrx46gs" path="res://Assets/Characters/Quaternius/Male/male_base_mesh.glb" id="3_lu8i8"]
 [ext_resource type="Animation" uid="uid://7ygttmdoy3cm" path="res://Godot/Idle.res" id="4_01a4e"]
 [ext_resource type="Script" uid="uid://cqj33v8d6qahb" path="res://Scripts/InventorySystem.gd" id="5_5c2io"]
 [ext_resource type="Animation" uid="uid://0lrpnrl5ptse" path="res://Godot/Jump.res" id="5_7a1se"]
-[ext_resource type="Script" uid="uid://nxg0whvv4mqq" path="res://Scripts/QuaterniusAnimationHandler_final.gd" id="6_quaternius"]
+[ext_resource type="Script" uid="uid://bh6k1oogylsxe" path="res://Scripts/QuaterniusAnimationHandler_final.gd" id="6_quaternius"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ig7tw"]
 radius = 0.35
