@@ -1,0 +1,16 @@
+[gd_resource type="Terrain3DMaterial" format=3]
+
+[resource]
+_shader_parameters = {
+&"bias_distance": null,
+&"blend_sharpness": 0.62,
+&"depth_blur": null,
+&"distant_normal_scale": null,
+&"flat_terrain_normals": false,
+&"general_uniforms": null,
+&"ground_level": 0.0,
+&"mipmap_bias": null,
+&"mipmaps": null,
+&"private": null,
+&"region_blend": 0.25
+}

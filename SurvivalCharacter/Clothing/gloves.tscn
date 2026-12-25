@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_leather.tres" id="1_mat"]
+
+[sub_resource type="BoxMesh" id="1_mesh"]
+size = Vector3(0.09, 0.16, 0.12)
+
+[node name="PLACEHOLDER_Gloves" type="Node3D"]
+metadata/placeholder = true
+metadata/item_id = "gloves"
+metadata/attach_bones = "LeftHand,RightHand"
+metadata/attach_offset = Vector3(0, -0.05, 0.0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+metadata/generator_prompt = "3D model: Gloves for a third-person survival character. Worn/held on bone LeftHand,RightHand. Stylised semi-realistic low-poly, PBR, game-ready, matches the SurvivalCharacter style. Replace SurvivalCharacter/Clothing/gloves.tscn."
+
+[node name="PlaceholderMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0)
+mesh = SubResource("1_mesh")
+material_override = ExtResource("1_mat")

@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://c6oslcprpd2jp"]
+
+[ext_resource type="Script" uid="uid://cttmklmbk0m2d" path="res://Entities/Player/player.gd" id="1_3uyv8"]
+[ext_resource type="Script" uid="uid://tyoqft2g7auu" path="res://Scripts/player_stats.gd" id="2_3uyv8"]
+[ext_resource type="PackedScene" uid="uid://bh78pl0t776jq" path="res://Assets/Characters/hiker-rigged.glb" id="3_lu8i8"]
+[ext_resource type="Script" uid="uid://cqj33v8d6qahb" path="res://Scripts/InventorySystem.gd" id="5_5c2io"]
+[ext_resource type="StandardMaterial3D" path="res://Assets/Characters/PBR/hiker_pbr.tres" id="6_pbr"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ig7tw"]
+radius = 0.35
+height = 2.0102782
+
+[node name="Player" type="CharacterBody3D" unique_id=1698964926]
+script = ExtResource("1_3uyv8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=164428287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.001, 1, 0.001)
+shape = SubResource("CapsuleShape3D_ig7tw")
+
+[node name="PlayerStats" type="Node" parent="." unique_id=1654273489 groups=["player_stats"]]
+script = ExtResource("2_3uyv8")
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=604633117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=2012020612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+spring_length = 3.2
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D" unique_id=136345024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.186, 0.15)
+
+[node name="hiker_rigged" parent="." unique_id=1730996161 instance=ExtResource("3_lu8i8")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="char1" parent="hiker_rigged/Armature/Skeleton3D" index="2"]
+material_override = ExtResource("6_pbr")
+
+[node name="InventorySystem" type="Node" parent="." unique_id=1752420871]
+script = ExtResource("5_5c2io")
+
+[editable path="hiker_rigged"]

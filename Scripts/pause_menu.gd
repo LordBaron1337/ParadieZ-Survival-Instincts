@@ -1229,6 +1229,8 @@ func _build_settings() -> void:
 	_build_gameplay_tab(_make_tab("Gameplay"))
 	_build_video_tab(_make_tab("Video"))
 	_build_audio_tab(_make_tab("Audio"))
+	_build_player_tab(_make_tab("Player"))
+	_build_controls_tab(_make_tab("Controls"))
 
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
@@ -1257,7 +1259,7 @@ func _build_gameplay_tab(tab: VBoxContainer) -> void:
 
 func _build_video_tab(tab: VBoxContainer) -> void:
 	var window_changed: Callable = GameSettings.apply_video
-	var quality_changed: Callable = GameSettings._apply_viewport_quality
+	var quality_changed: Callable = GameSettings.apply_quality
 
 	var resolutions: Array[String] = []
 	for i in GameSettings.RESOLUTIONS.size():
@@ -1286,6 +1288,67 @@ func _build_audio_tab(tab: VBoxContainer) -> void:
 	_add_slider(tab, "Music", "music_volume", 0.0, 1.0, 0.01, true, audio_changed)
 	_add_slider(tab, "Effects", "sfx_volume", 0.0, 1.0, 0.01, true, audio_changed)
 	_add_slider(tab, "Ambience", "ambient_volume", 0.0, 1.0, 0.01, true, audio_changed)
+
+
+func _build_player_tab(tab: VBoxContainer) -> void:
+	var name_row := _row(tab, "Survivor Name")
+	var name_edit := LineEdit.new()
+	name_edit.custom_minimum_size.x = 220
+	name_row.add_child(name_edit)
+
+	var refresh_name := func() -> void:
+		name_edit.text = str(GameSettings.player_name)
+
+	name_edit.text_changed.connect(func(value: String) -> void:
+		GameSettings.player_name = value
+	)
+	refresh_name.call()
+	_refreshers.append(refresh_name)
+
+	_add_option(tab, "Skin Tone", "skin_tone_index", GameSettings.SKIN_TONE_LABELS)
+	_add_color(tab, "Body Color", "body_color")
+	_add_color(tab, "Accent Color", "accent_color")
+	_add_color(tab, "Visor Color", "visor_color")
+
+
+func _add_color(parent: Control, text: String, prop: String) -> void:
+	var row := _row(parent, text)
+	var picker := ColorPickerButton.new()
+	picker.custom_minimum_size = Vector2(120, 32)
+	picker.edit_alpha = false
+	row.add_child(picker)
+
+	var refresh := func() -> void:
+		picker.color = Color(GameSettings.get(prop))
+
+	picker.color_changed.connect(func(value: Color) -> void:
+		GameSettings.set(prop, value)
+	)
+	refresh.call()
+	_refreshers.append(refresh)
+
+
+func _build_controls_tab(tab: VBoxContainer) -> void:
+	var header := Label.new()
+	header.text = "Keyboard and Mouse"
+	header.add_theme_color_override("font_color", COL_TEXT_MUTED)
+	tab.add_child(header)
+
+	for binding in GameSettings.CONTROLS:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		tab.add_child(row)
+
+		var action_label := Label.new()
+		action_label.text = str(binding[0])
+		action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(action_label)
+
+		var key_label := Label.new()
+		key_label.text = str(binding[1])
+		key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		key_label.add_theme_color_override("font_color", COL_TEXT_MUTED)
+		row.add_child(key_label)
 
 
 # =============================================================

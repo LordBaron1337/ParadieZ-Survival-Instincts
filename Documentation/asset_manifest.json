@@ -1,0 +1,23 @@
+{
+  "pack": "ParadieZ Forest & Nature",
+  "version": "1.0-prototype",
+  "assets": [
+    "Assets/Trees/Oak_Mature.glb",
+    "Assets/Trees/Beech_Mature.glb",
+    "Assets/Trees/Spruce_Mature.glb",
+    "Assets/Trees/Pine_Mature.glb",
+    "Assets/Trees/Birch_Mature.glb",
+    "Assets/Vegetation/Forest_Mushroom.glb",
+    "Assets/Vegetation/Fern_Forest.glb",
+    "Assets/Vegetation/Shrub_Woodland.glb",
+    "Assets/Vegetation/Grass_Tuft_Wild.glb",
+    "Assets/Rocks/Rock_Boulder_Mossy.glb",
+    "Assets/Rocks/Rock_Flat_Slab.glb",
+    "Assets/Rocks/Rock_Boulder_Granite.glb",
+    "Assets/Rocks/Rock_Cluster_Small.glb",
+    "Assets/Rocks/Rock_Large_CliffChunk.glb",
+    "Assets/Forest_Debris/Tree_Stump.glb",
+    "Assets/Forest_Debris/Fallen_Log_Medium.glb",
+    "Assets/Forest_Debris/Branch_Deadwood.glb"
+  ]
+}

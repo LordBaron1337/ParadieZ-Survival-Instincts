@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_leather.tres" id="1_mat"]
+
+[sub_resource type="CylinderMesh" id="1_mesh"]
+top_radius = 0.24
+bottom_radius = 0.24
+height = 0.05
+
+[node name="PLACEHOLDER_Belt" type="Node3D"]
+metadata/placeholder = true
+metadata/item_id = "belt"
+metadata/attach_bones = "Hips"
+metadata/attach_offset = Vector3(0, 0.05, 0.0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+metadata/generator_prompt = "3D model: Belt for a third-person survival character. Worn/held on bone Hips. Stylised semi-realistic low-poly, PBR, game-ready, matches the SurvivalCharacter style. Replace SurvivalCharacter/Gear/belt.tscn."
+
+[node name="PlaceholderMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("1_mesh")
+material_override = ExtResource("1_mat")

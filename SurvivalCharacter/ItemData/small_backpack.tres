@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SurvivalItemResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://SurvivalCharacter/ItemData/survival_item.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://SurvivalCharacter/Icons/icon_small_backpack.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = "small_backpack"
+name = "Small Backpack"
+description = "A small pack. Adds 32 inventory slots when equipped."
+icon = ExtResource("2_icon")
+max_stack = 1
+weight = 1.2
+category = "Gear"
+equip_slot = "back"
+warmth = 2.0
+protection = 0.0
+durability = 100
+storage_space = 32
+model_scene = "res://SurvivalCharacter/Gear/small_backpack.tscn"

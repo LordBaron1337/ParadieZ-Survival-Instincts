@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_cloth.tres" id="1_mat"]
+
+[sub_resource type="CapsuleMesh" id="1_mesh"]
+radius = 0.115
+height = 0.2
+
+[node name="PLACEHOLDER_Beanie" type="Node3D"]
+metadata/placeholder = true
+metadata/item_id = "beanie"
+metadata/attach_bones = "Head"
+metadata/attach_offset = Vector3(0, 0.13, 0.0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+metadata/generator_prompt = "3D model: Beanie for a third-person survival character. Worn/held on bone Head. Stylised semi-realistic low-poly, PBR, game-ready, matches the SurvivalCharacter style. Replace SurvivalCharacter/Clothing/beanie.tscn."
+
+[node name="PlaceholderMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0, 0)
+mesh = SubResource("1_mesh")
+material_override = ExtResource("1_mat")

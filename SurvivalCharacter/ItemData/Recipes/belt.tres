@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Resources/Recipes/RecipeResource.gd" id="1_script"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/belt.tres" id="2_result"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/leather.tres" id="3_ing1"]
+
+[resource]
+script = ExtResource("1_script")
+recipe_id = "belt"
+display_name = "Belt"
+description = "Craft a Belt."
+result_item = ExtResource("2_result")
+result_quantity = 1
+ingredients = {
+"res://SurvivalCharacter/ItemData/leather.tres": 3
+}
+crafting_category = "Gear"
+crafting_time = 2

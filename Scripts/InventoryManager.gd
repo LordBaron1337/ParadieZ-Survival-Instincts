@@ -7,6 +7,9 @@ signal equipment_changed
 
 const INVENTORY_SLOT_COUNT: int = 40
 
+## Active slot count. SurvivalEquipSystem changes it with set_slot_count().
+var slot_count: int = INVENTORY_SLOT_COUNT
+
 @export var max_capacity: float = 100.0
 @export var recipes: Array[RecipeResource] = []
 @export var starting_items: Dictionary = {}
@@ -41,7 +44,7 @@ func _ready() -> void:
 func initialize_inventory() -> void:
 	inventory_slots.clear()
 
-	for i in range(INVENTORY_SLOT_COUNT):
+	for i in range(slot_count):
 		inventory_slots.append({
 			"item": null,
 			"quantity": 0,
@@ -49,6 +52,51 @@ func initialize_inventory() -> void:
 		})
 
 	update_total_weight()
+
+
+## Resize the inventory (for example from an equipped backpack).
+## Items are never lost: on a shrink, items from removed slots move to free slots.
+func set_slot_count(new_count: int) -> void:
+	new_count = maxi(new_count, 1)
+	if new_count == inventory_slots.size():
+		slot_count = new_count
+		return
+
+	if new_count > inventory_slots.size():
+		for i in range(inventory_slots.size(), new_count):
+			inventory_slots.append({
+				"item": null,
+				"quantity": 0,
+				"slot_index": i
+			})
+		slot_count = new_count
+		inventory_changed.emit()
+		inventory_updated.emit()
+		return
+
+	var tail: Array = inventory_slots.slice(new_count, inventory_slots.size())
+	inventory_slots.resize(new_count)
+	for free_slot in inventory_slots:
+		if free_slot["item"] != null:
+			continue
+		for old_slot in tail:
+			if old_slot["item"] == null:
+				continue
+			free_slot["item"] = old_slot["item"]
+			free_slot["quantity"] = old_slot["quantity"]
+			old_slot["item"] = null
+			old_slot["quantity"] = 0
+			break
+	# Keep leftover tail slots so that no item is lost.
+	for old_slot in tail:
+		if old_slot["item"] != null:
+			inventory_slots.append(old_slot)
+	for i in range(inventory_slots.size()):
+		inventory_slots[i]["slot_index"] = i
+	slot_count = inventory_slots.size()
+	update_total_weight()
+	inventory_changed.emit()
+	inventory_updated.emit()
 
 
 func _initialize_recipes() -> void:

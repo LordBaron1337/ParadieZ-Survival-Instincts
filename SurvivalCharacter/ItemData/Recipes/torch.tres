@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeResource" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Resources/Recipes/RecipeResource.gd" id="1_script"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/torch.tres" id="2_result"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/cloth.tres" id="3_ing1"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/wood.tres" id="3_ing2"]
+
+[resource]
+script = ExtResource("1_script")
+recipe_id = "torch"
+display_name = "Torch"
+description = "Craft a Torch."
+result_item = ExtResource("2_result")
+result_quantity = 1
+ingredients = {
+"res://SurvivalCharacter/ItemData/cloth.tres": 1,
+"res://SurvivalCharacter/ItemData/wood.tres": 1
+}
+crafting_category = "Tool"
+crafting_time = 2

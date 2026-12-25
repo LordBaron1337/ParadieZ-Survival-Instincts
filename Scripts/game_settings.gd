@@ -68,6 +68,17 @@ const SETTING_KEYS: Array[String] = [
 	"master_volume", "music_volume", "sfx_volume", "ambient_volume",
 ]
 
+const CONTROLS: Array = [
+	["Move", "W / A / S / D"],
+	["Look", "Mouse"],
+	["Jump", "Space"],
+	["Sprint", "Shift"],
+	["Crouch", "Ctrl"],
+	["Interact", "E"],
+	["Inventory", "Tab"],
+	["Pause", "Esc"],
+]
+
 
 func _ready() -> void:
 	load_settings()
@@ -86,6 +97,10 @@ func _to_color(value: Variant, fallback: Color) -> Color:
 	if value is Color:
 		return value
 	return fallback
+
+
+func get_skin_color() -> Color:
+	return SKIN_TONES[clampi(skin_tone_index, 0, SKIN_TONES.size() - 1)]
 
 
 func get_resolution_label(index: int) -> String:
@@ -273,6 +288,10 @@ func apply_quality_preset(preset: int) -> void:
 			fxaa_enabled = false
 			ssao_enabled = true
 			shadow_quality = 2
+	_apply_viewport_quality()
+
+
+func apply_quality() -> void:
 	_apply_viewport_quality()
 
 

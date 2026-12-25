@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "prop_glow"
+albedo_color = Color(1.000000, 0.780000, 0.350000, 1)
+metallic = 0.000000
+roughness = 0.400000
+emission_enabled = true
+emission = Color(1.000000, 0.780000, 0.350000, 1)
+emission_energy_multiplier = 2.0

@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "prop_leather"
+albedo_color = Color(0.420000, 0.270000, 0.160000, 1)
+metallic = 0.000000
+roughness = 0.700000

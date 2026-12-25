@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SurvivalItemResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://SurvivalCharacter/ItemData/survival_item.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://SurvivalCharacter/Icons/icon_cargo_pants.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = "cargo_pants"
+name = "Cargo Pants"
+description = "Sturdy pants with side pockets. Adds a little storage."
+icon = ExtResource("2_icon")
+max_stack = 1
+weight = 0.6
+category = "Clothing"
+equip_slot = "legs"
+warmth = 6.0
+protection = 1.0
+durability = 110
+storage_space = 4
+model_scene = "res://SurvivalCharacter/Clothing/cargo_pants.tscn"

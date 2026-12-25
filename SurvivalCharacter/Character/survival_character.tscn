@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" uid="uid://bh78pl0t776jq" path="res://Assets/Characters/hiker-rigged.glb" id="1_base"]
+[ext_resource type="StandardMaterial3D" path="res://SurvivalCharacter/Materials/survival_character_pbr.tres" id="2_mat"]
+
+[node name="SurvivalCharacter" instance=ExtResource("1_base")]
+
+[node name="char1" parent="Armature/Skeleton3D" index="2"]
+material_override = ExtResource("2_mat")

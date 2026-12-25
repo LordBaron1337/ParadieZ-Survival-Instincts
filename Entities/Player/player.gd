@@ -9,6 +9,9 @@ extends CharacterBody3D
 @export_group("Bewegung")
 @export var speed: float = 5.0
 @export var sprint_speed: float = 8.0
+@export var crouch_speed: float = 0.95
+@export var strafe_speed: float = 0.9
+@export var walk_speed: float = 1.6
 @export var jump_velocity: float = 4.5
 
 @export_group("Kamera")
@@ -31,6 +34,122 @@ extends CharacterBody3D
 @export var run_blend_time: float = 0.16
 @export var jump_blend_time: float = 0.1
 @export var land_blend_time: float = 0.08
+@export var crouch_blend_time: float = 0.14
+@export var action_blend_time: float = 0.18
+
+
+# =============================================================
+# ANIMATIONSDATEN (Quaternius Universal Animation Library)
+# =============================================================
+
+const Retarget := preload("res://Scripts/QuaterniusAnimationHandler_final.gd")
+const BAKED_ANIM_LIBRARY := "res://Entities/Player/Animations/PlayerAnimationLibrary.res"
+
+# Locomotion / jump state -> clip name in the player AnimationPlayer.
+const STATE_CLIPS := {
+	"idle": "Idle",
+	"walk": "Walk",
+	"jog": "Jog_Fwd",
+	"sprint": "Sprint",
+	"strafe_left": "strafe_left",
+	"strafe_right": "strafe_right",
+	"crouch_down": "Crouch_Idle",
+	"crouch_idle": "Crouch_Idle",
+	"crouch_walk": "Crouch_Fwd",
+	"crouch_up": "Idle",
+	"jump_start": "Jump_Start",
+	"jump": "Jump",
+	"jump_land": "Jump_Land",
+}
+# Ground speed each locomotion clip is authored for at playback 1.0
+# (measured from the planted foot of the retargeted clip).
+const CLIP_GROUND_SPEED := {
+	"walk": 0.9,
+	"jog": 5.2,
+	"sprint": 6.3,
+	"crouch_walk": 0.55,
+	"strafe_left": 0.65,
+	"strafe_right": 0.65,
+}
+const CROUCH_TRANSITION_TIME := 0.3
+const JUMP_LAND_CANCEL_TIME := 0.55
+
+# Action keys for the remaining library clips.
+# Stances stay active until the key is pressed again or the player moves:
+#   J sit, K sword, L pistol, M spell, B fists (F attack, R aim, O alt attack, P reload).
+# Loops toggle with the same key (or end when the player moves):
+#   G dance, 1 talk, 2 torch, 3 driving, 4 push, 5 formal walk, 6 swim, T T-pose.
+# One-shots play once and return to locomotion: U interact, X pick up, H hit chest,
+#   Z hit head, Q roll, N roll (root motion clip), C kneeling fix, V death.
+const ATTACK_KEY := KEY_F
+const AIM_KEY := KEY_R
+const ALT_ATTACK_KEY := KEY_O
+const RELOAD_KEY := KEY_P
+const STANCE_KEYS := {
+	KEY_J: "sit",
+	KEY_K: "sword",
+	KEY_L: "pistol",
+	KEY_M: "spell",
+	KEY_B: "punch",
+}
+const STANCES := {
+	"sit": {
+		"enter": ["Sitting_Enter"],
+		"idle": "Sitting_Idle",
+		"move_loop": "Sitting_Talking",
+		"exit": ["Sitting_Exit"],
+		"cancel_on_move": false,
+	},
+	"sword": {
+		"enter": [],
+		"idle": "Sword_Idle",
+		"attack": ["Sword_Attack"],
+		"cancel_on_move": true,
+	},
+	"pistol": {
+		"enter": [],
+		"idle": "Pistol_Idle",
+		"attack": ["Pistol_Shoot"],
+		"aim_cycle": ["Pistol_Aim_Neutral", "Pistol_Aim_Up", "Pistol_Aim_Down", "Pistol_Idle"],
+		"cancel_on_move": true,
+	},
+	"spell": {
+		"enter": ["Spell_Simple_Enter"],
+		"idle": "Spell_Simple_Idle",
+		"attack": ["Spell_Simple_Shoot"],
+		"exit": ["Spell_Simple_Exit"],
+		"cancel_on_move": true,
+	},
+	"punch": {
+		"enter": ["Punch_Enter"],
+		"idle": "",
+		"attack": ["Punch_Jab", "Punch_Cross"],
+		"cancel_on_move": true,
+	},
+}
+const LOOP_ACTION_KEYS := {
+	KEY_G: "Dance",
+	KEY_1: "Idle_Talking",
+	KEY_2: "Idle_Torch",
+	KEY_3: "Driving",
+	KEY_4: "Push",
+	KEY_5: "Walk_Formal",
+	KEY_6: "Swim_Idle",
+	KEY_T: "A_TPose",
+}
+const LOOP_ACTION_MOVE := {
+	KEY_6: "Swim_Fwd",
+}
+const ONESHOT_ACTION_KEYS := {
+	KEY_U: {"clip": "Interact", "cancel_on_move": true},
+	KEY_X: {"clip": "PickUp_Table"},
+	KEY_H: {"clip": "Hit_Chest"},
+	KEY_Z: {"clip": "Hit_Head"},
+	KEY_Q: {"clip": "Roll"},
+	KEY_N: {"clip": "Roll_RM"},
+	KEY_C: {"clip": "Fixing_Kneeling"},
+	KEY_V: {"clip": "Death01", "hold": 0.8},
+}
 
 
 # =============================================================
@@ -59,12 +178,28 @@ var _camera_bob_phase: float = 0.0
 
 var _anim_state: String = "idle"
 var _was_on_floor: bool = true
+var _has_grounded: bool = false
 var _jump_takeoff_timer: float = 0.0
-var _airborne_time: float = 0.0
+var _crouch_wanted: bool = false
+var _crouch_timer: float = 0.0
+var _move_input: Vector2 = Vector2.ZERO
+var _crouch_cam_offset: float = 0.0
 var _land_recover_timer: float = 0.0
-var _landing_impact: float = 0.0
-var _last_vertical_speed: float = 0.0
 var _rest_poses: Dictionary = {}
+var _rest_global_basis: Dictionary = {}
+
+# Action / stance layer (library clips outside locomotion).
+var _action_phase: String = ""
+var _action_stance: String = ""
+var _action_clip: String = ""
+var _action_loop: String = ""
+var _action_move_loop: String = ""
+var _action_queue: Array = []
+var _action_cancel_move: bool = true
+var _action_hold: float = 0.0
+var _action_hold_left: float = 0.0
+var _action_step: int = 0
+var _action_aim: int = 0
 
 var _interact_target: Node = null
 var _prompt_panel: PanelContainer = null
@@ -88,12 +223,6 @@ func _ready() -> void:
 
 	if inventory_system == null:
 		push_warning("InventorySystem wurde nicht als direktes Kind von Player gefunden.")
-
-	# Die importierten Clips des Hiker-Modells loopen (Standard ist einmalig).
-	if anim_player != null:
-		for anim_name in ["walk", "run"]:
-			if anim_player.has_animation(anim_name):
-				anim_player.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
 
 	_setup_extra_animations()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -182,9 +311,20 @@ func _input(event: InputEvent) -> void:
 
 	# SPRINGEN: ausschließlich Leertaste.
 	if event is InputEventKey:
-		if event.physical_keycode == KEY_SPACE:
-			if event.pressed and not event.echo:
+		if event.physical_keycode == KEY_SPACE and event.pressed and not event.echo:
+			if _action_stance == "sit":
+				_stance_exit()
+			elif not _action_is_active():
 				_jump_requested = true
+		# HOCKE: Strg schaltet die Hocke um (nur am Boden).
+		if event.physical_keycode == KEY_CTRL and event.pressed and not event.echo:
+			if _action_stance == "sit":
+				_stance_exit()
+			elif is_on_floor() and not _crouch_transition_locked() and not _action_is_active():
+				_crouch_wanted = not _crouch_wanted
+		# Aktions- und Stance-Tasten (weitere Bibliotheksclips).
+		if event.pressed and not event.echo:
+			_handle_action_key(event.physical_keycode)
 
 	# INTERACT: gather the resource node in range.
 	if event.is_action_pressed("interact") and not event.is_echo():
@@ -309,29 +449,25 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		is_sprinting = false
 		_jump_requested = false
+		_crouch_wanted = false
 		_anim_state = "idle"
+		_end_action()
 		if anim_player != null:
 			anim_player.speed_scale = 1.0
-		_play_anim("idle", idle_blend_time)
+		_play_anim(STATE_CLIPS["idle"], idle_blend_time)
 		move_and_slide()
 		return
-
-	# LANDING-IMPACT erfassen (vor move_and_slide ist velocity.y noch die Fallgeschwindigkeit)
-	if not is_on_floor():
-		_last_vertical_speed = velocity.y
 
 	# SCHWERKRAFT
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
-	# SPRINGEN
-	if _jump_requested and is_on_floor():
+	# SPRINGEN (nicht aus der Hocke heraus).
+	if _jump_requested and is_on_floor() and not _crouch_wanted and not _anim_state.begins_with("crouch") and not _action_is_active():
 		velocity.y = jump_velocity
 		_anim_state = "jump_start"
 		_jump_takeoff_timer = 0.14
-		_airborne_time = 0.0
 		_land_recover_timer = 0.0
-		_landing_impact = 0.0
 
 	_jump_requested = false
 
@@ -342,6 +478,18 @@ func _physics_process(delta: float) -> void:
 		"move_up",
         "move_down"
 	)
+
+	# Rohe Bewegungsrichtung merken (auch währen des Aufstehens für die Animationswahl).
+	_move_input = input_dir
+
+	# In der Hocke darf der Spieler langsam gehen. Nur während des Auf- oder
+	# Abtauchens (crouch_down / crouch_up) steht er kurz still.
+	if _anim_state == "crouch_down" or _anim_state == "crouch_up":
+		input_dir = Vector2.ZERO
+
+	# Während einer Aktion (Sitzen, Angriff, Emote ...) steht der Spieler still.
+	if _action_is_active():
+		input_dir = Vector2.ZERO
 
 	# RICHTUNG RELATIV ZUM SPIELER
 	var direction := (
@@ -357,6 +505,8 @@ func _physics_process(delta: float) -> void:
 		Input.is_action_pressed("sprint")
 		and direction.length() > 0.1
 		and is_on_floor()
+		and not _crouch_wanted
+		and not _anim_state.begins_with("crouch")
 	)
 
 	is_sprinting = wants_sprint and stats.can_sprint()
@@ -366,11 +516,30 @@ func _physics_process(delta: float) -> void:
 	if is_sprinting and not stats.can_sprint():
 		is_sprinting = false
 
-	# GESCHWINDIGKEIT
+	# Seitliche Bewegung nutzt die eigenen Strafe-Zyklen mit passendem Tempo,
+	# damit die plantenden Füße nicht rutschen.
+	var strafe_input := (
+		not _crouch_wanted
+		and not _anim_state.begins_with("crouch")
+		and absf(_move_input.x) > 0.6
+		and absf(_move_input.x) > absf(_move_input.y) * 1.25
+	)
+	var walk_input := (
+		not _crouch_wanted
+		and not _anim_state.begins_with("crouch")
+		and Input.is_action_pressed("walk")
+		and not strafe_input
+	)
 	var current_speed := (
-		sprint_speed if is_sprinting else speed
+		crouch_speed if (_crouch_wanted or _anim_state.begins_with("crouch"))
+		else (strafe_speed if (strafe_input or _anim_state.begins_with("strafe"))
+		else (sprint_speed if is_sprinting
+		else (walk_speed if walk_input else speed)))
 	)
 
+	# Abbremsen nie mit der kleinen Hock-Geschwindigkeit, damit der Spieler
+	# beim Abtauchen oder Stehenbleiben schnell und sauber zur Ruhe kommt.
+	var stop_speed := maxf(current_speed, speed)
 	if direction.length() > 0.0:
 		velocity.x = direction.x * current_speed
 		velocity.z = direction.z * current_speed
@@ -378,13 +547,13 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(
 			velocity.x,
 			0.0,
-			current_speed
+			stop_speed
 		)
 
 		velocity.z = move_toward(
 			velocity.z,
 			0.0,
-			current_speed
+			stop_speed
 		)
 
 	move_and_slide()
@@ -401,6 +570,7 @@ func _setup_extra_animations() -> void:
 		return
 
 	_rest_poses.clear()
+	_rest_global_basis.clear()
 	for i in range(skeleton.get_bone_count()):
 		var bone_name := skeleton.get_bone_name(i)
 		var rest := skeleton.get_bone_rest(i)
@@ -408,6 +578,12 @@ func _setup_extra_animations() -> void:
 			"pos": rest.origin,
 			"rot": rest.basis.get_rotation_quaternion()
 		}
+		var parent_idx := skeleton.get_bone_parent(i)
+		if parent_idx >= 0:
+			var parent_name := skeleton.get_bone_name(parent_idx)
+			_rest_global_basis[bone_name] = (_rest_global_basis[parent_name] as Basis) * rest.basis
+		else:
+			_rest_global_basis[bone_name] = rest.basis
 
 	# Use the same track path root as imported clips.
 	var skel_path := String(anim_player.root_node).trim_prefix("./")
@@ -419,12 +595,30 @@ func _setup_extra_animations() -> void:
 	if rel != "":
 		skel_path = rel
 
-	_ensure_anim("idle", _build_idle_anim(skel_path), Animation.LOOP_LINEAR)
-	_ensure_anim("jump_start", _build_jump_start_anim(skel_path), Animation.LOOP_NONE)
-	_ensure_anim("jump", _build_jump_air_anim(skel_path), Animation.LOOP_LINEAR)
-	_ensure_anim("jump_land", _build_jump_land_anim(skel_path, 1.0), Animation.LOOP_NONE)
-	_ensure_anim("jump_land_hard", _build_jump_land_anim(skel_path, 1.7), Animation.LOOP_NONE)
-	_ensure_anim("jump_end", _build_jump_end_anim(skel_path), Animation.LOOP_NONE)
+	# 1. Retargeted Quaternius library clips (Idle, Walk, Jog_Fwd, Sprint, Crouch_*,
+	#    Jump*, Sit*, Sword*, Pistol*, Spell*, Punch*, ...). They are pre-baked to
+	#    BAKED_ANIM_LIBRARY; if that file is missing they are built once at load time
+	#    from the clips in res://Godot (see Scripts/QuaterniusAnimationHandler_final.gd).
+	var lib: AnimationLibrary = null
+	if ResourceLoader.exists(BAKED_ANIM_LIBRARY):
+		lib = load(BAKED_ANIM_LIBRARY) as AnimationLibrary
+	if lib == null or lib.get_animation_list().is_empty():
+		lib = Retarget.build_library(skeleton, skel_path)
+	if lib != null:
+		for clip_name in lib.get_animation_list():
+			var clip: Animation = lib.get_animation(clip_name)
+			_ensure_anim(clip_name, clip, clip.loop_mode)
+
+	# 2. The old hiker walk/run clips are replaced by Walk / Jog_Fwd / Sprint.
+	var default_lib := anim_player.get_animation_library("")
+	if default_lib != null:
+		for old_name in ["walk", "run"]:
+			if default_lib.has_animation(old_name):
+				default_lib.remove_animation(old_name)
+
+	# 3. The library has no side-step clip, so the strafe cycles stay procedural.
+	_ensure_anim("strafe_left", _build_strafe_anim(skel_path, -1.0), Animation.LOOP_LINEAR)
+	_ensure_anim("strafe_right", _build_strafe_anim(skel_path, 1.0), Animation.LOOP_LINEAR)
 
 
 func _ensure_anim(anim_name: String, anim: Animation, loop_mode: int) -> void:
@@ -473,12 +667,24 @@ func _pos_track(anim: Animation, skel_path: String, bone_name: String, keys: Arr
 
 
 func _q(bone_name: String, euler_deg: Vector3) -> Quaternion:
-	var offset := Quaternion.from_euler(Vector3(
+	# Rotation delta in skeleton space, applied on top of the bone rest pose.
+	# Skeleton axes: X = pitch (positive leans forward), Y = yaw (positive turns left),
+	# Z = roll (positive leans right / lifts the left arm out).
+	var idx := skeleton.find_bone(bone_name)
+	if idx < 0:
+		return _rest_rot(bone_name)
+	var rest := skeleton.get_bone_rest(idx)
+	var parent_global := Basis.IDENTITY
+	var parent_idx := skeleton.get_bone_parent(idx)
+	if parent_idx >= 0:
+		parent_global = _rest_global_basis.get(skeleton.get_bone_name(parent_idx), Basis.IDENTITY)
+	var delta := Basis.from_euler(Vector3(
 		deg_to_rad(euler_deg.x),
 		deg_to_rad(euler_deg.y),
 		deg_to_rad(euler_deg.z)
 	))
-	return _rest_rot(bone_name) * offset
+	var local := parent_global.inverse() * delta * parent_global * rest.basis
+	return local.get_rotation_quaternion()
 
 
 func _build_pose_anim(skel_path: String, length: float, hips_pos: Array, rot_offsets: Dictionary) -> Animation:
@@ -500,177 +706,84 @@ func _build_pose_anim(skel_path: String, length: float, hips_pos: Array, rot_off
 	return a
 
 
-func _build_idle_anim(skel_path: String) -> Animation:
-	# AAA idle: relaxed natural stance, arms close to body, subtle breathing and weight shift.
-	return _build_pose_anim(skel_path, 2.8, [
-		[0.0, _rest_pos("Hips") + Vector3(0.0, -0.15, 0.0)],
-		[0.7, _rest_pos("Hips") + Vector3(0.45, -0.45, 0.05)],
-		[1.4, _rest_pos("Hips") + Vector3(0.0, -0.10, 0.0)],
-		[2.1, _rest_pos("Hips") + Vector3(-0.45, -0.45, 0.05)],
-		[2.8, _rest_pos("Hips") + Vector3(0.0, -0.15, 0.0)]
-	], {
-		# Breathing / posture: chest opens slightly on inhale, settles on exhale.
-		"Spine": [[0.0, Vector3(-0.4, 0.0, -0.3)], [0.7, Vector3(-0.8, 0.5, -0.6)], [1.4, Vector3(-0.3, 0.0, 0.0)], [2.1, Vector3(-0.8, -0.5, 0.6)], [2.8, Vector3(-0.4, 0.0, 0.3)]],
-		"Spine01": [[0.0, Vector3(0.6, 0.0, 0.0)], [0.7, Vector3(1.4, 0.6, -0.5)], [1.4, Vector3(0.5, 0.0, 0.0)], [2.1, Vector3(1.4, -0.6, 0.5)], [2.8, Vector3(0.6, 0.0, 0.0)]],
-		"Spine02": [[0.0, Vector3(0.8, 0.0, 0.0)], [0.7, Vector3(1.8, 0.8, -0.6)], [1.4, Vector3(0.7, 0.0, 0.0)], [2.1, Vector3(1.8, -0.8, 0.6)], [2.8, Vector3(0.8, 0.0, 0.0)]],
-		"neck": [[0.0, Vector3(-0.5, 0.0, 0.0)], [0.7, Vector3(-0.9, -0.8, 0.0)], [1.4, Vector3(-0.4, 0.0, 0.0)], [2.1, Vector3(-0.9, 0.8, 0.0)], [2.8, Vector3(-0.5, 0.0, 0.0)]],
-		"Head": [[0.0, Vector3(-0.8, 0.0, 0.0)], [0.7, Vector3(-1.6, 1.2, 0.4)], [1.4, Vector3(-0.6, 0.0, 0.0)], [2.1, Vector3(-1.6, -1.2, -0.4)], [2.8, Vector3(-0.8, 0.0, 0.0)]],
-
-		# Shoulders/arms: close to torso, elbows bent, hands resting naturally by thighs.
-		"LeftShoulder": [[0.0, Vector3(0.0, 0.0, -0.8)], [0.7, Vector3(0.4, 0.0, -1.6)], [1.4, Vector3(0.0, 0.0, -0.8)], [2.1, Vector3(-0.2, 0.0, -1.0)], [2.8, Vector3(0.0, 0.0, -0.8)]],
-		"RightShoulder": [[0.0, Vector3(0.0, 0.0, 0.8)], [0.7, Vector3(-0.2, 0.0, 1.0)], [1.4, Vector3(0.0, 0.0, 0.8)], [2.1, Vector3(0.4, 0.0, 1.6)], [2.8, Vector3(0.0, 0.0, 0.8)]],
-		"LeftArm": [[0.0, Vector3(2.0, 0.0, -19.0)], [0.7, Vector3(3.0, 0.0, -19.8)], [1.4, Vector3(2.2, 0.0, -19.0)], [2.1, Vector3(1.4, 0.0, -18.4)], [2.8, Vector3(2.0, 0.0, -19.0)]],
-		"RightArm": [[0.0, Vector3(2.0, 0.0, 19.0)], [0.7, Vector3(1.4, 0.0, 18.4)], [1.4, Vector3(2.2, 0.0, 19.0)], [2.1, Vector3(3.0, 0.0, 19.8)], [2.8, Vector3(2.0, 0.0, 19.0)]],
-		"LeftForeArm": [[0.0, Vector3(-12.0, 2.0, 0.0)], [0.7, Vector3(-13.0, 2.2, 0.0)], [1.4, Vector3(-12.2, 2.0, 0.0)], [2.1, Vector3(-11.2, 1.8, 0.0)], [2.8, Vector3(-12.0, 2.0, 0.0)]],
-		"RightForeArm": [[0.0, Vector3(-12.0, -2.0, 0.0)], [0.7, Vector3(-11.2, -1.8, 0.0)], [1.4, Vector3(-12.2, -2.0, 0.0)], [2.1, Vector3(-13.0, -2.2, 0.0)], [2.8, Vector3(-12.0, -2.0, 0.0)]],
-		"LeftHand": [[0.0, Vector3(0.0, 0.0, 1.5)], [0.7, Vector3(0.5, 0.0, 2.0)], [1.4, Vector3(0.0, 0.0, 1.2)], [2.1, Vector3(-0.2, 0.0, 1.0)], [2.8, Vector3(0.0, 0.0, 1.5)]],
-		"RightHand": [[0.0, Vector3(0.0, 0.0, -1.5)], [0.7, Vector3(-0.2, 0.0, -1.0)], [1.4, Vector3(0.0, 0.0, -1.2)], [2.1, Vector3(0.5, 0.0, -2.0)], [2.8, Vector3(0.0, 0.0, -1.5)]],
-
-		# Subtle weight shift through hips/legs (no popping).
-		"LeftUpLeg": [[0.0, Vector3(0.4, 0.0, 0.3)], [0.7, Vector3(1.0, 0.0, 0.8)], [1.4, Vector3(0.3, 0.0, 0.0)], [2.1, Vector3(-0.2, 0.0, -0.4)], [2.8, Vector3(0.4, 0.0, 0.3)]],
-		"RightUpLeg": [[0.0, Vector3(0.4, 0.0, -0.3)], [0.7, Vector3(-0.2, 0.0, 0.4)], [1.4, Vector3(0.3, 0.0, 0.0)], [2.1, Vector3(1.0, 0.0, -0.8)], [2.8, Vector3(0.4, 0.0, -0.3)]],
-		"LeftLeg": [[0.0, Vector3(-0.6, 0.0, 0.0)], [0.7, Vector3(-1.4, 0.0, 0.0)], [1.4, Vector3(-0.4, 0.0, 0.0)], [2.1, Vector3(0.2, 0.0, 0.0)], [2.8, Vector3(-0.6, 0.0, 0.0)]],
-		"RightLeg": [[0.0, Vector3(-0.6, 0.0, 0.0)], [0.7, Vector3(0.2, 0.0, 0.0)], [1.4, Vector3(-0.4, 0.0, 0.0)], [2.1, Vector3(-1.4, 0.0, 0.0)], [2.8, Vector3(-0.6, 0.0, 0.0)]],
-		"LeftFoot": [[0.0, Vector3(0.2, 0.0, 0.0)], [0.7, Vector3(0.4, 0.0, 0.0)], [1.4, Vector3(0.1, 0.0, 0.0)], [2.1, Vector3(-0.1, 0.0, 0.0)], [2.8, Vector3(0.2, 0.0, 0.0)]],
-		"RightFoot": [[0.0, Vector3(0.2, 0.0, 0.0)], [0.7, Vector3(-0.1, 0.0, 0.0)], [1.4, Vector3(0.1, 0.0, 0.0)], [2.1, Vector3(0.4, 0.0, 0.0)], [2.8, Vector3(0.2, 0.0, 0.0)]]
-	})
+func _mirror_pose(rot_offsets: Dictionary) -> Dictionary:
+	# Mirror a pose across the body: swap left and right bones, flip yaw and roll.
+	var out := {}
+	for bn in rot_offsets.keys():
+		var out_name: String = bn
+		if out_name.begins_with("Left"):
+			out_name = "Right" + out_name.substr(4)
+		elif out_name.begins_with("Right"):
+			out_name = "Left" + out_name.substr(5)
+		var keys: Array = []
+		for k in rot_offsets[bn]:
+			var v: Vector3 = k[1]
+			keys.append([float(k[0]), Vector3(v.x, -v.y, -v.z)])
+		out[out_name] = keys
+	return out
 
 
-func _build_jump_start_anim(skel_path: String) -> Animation:
-	# AAA takeoff: short knee load, forward lean, natural arm drive and leg extension.
-	# Compressed to 0.16s so push-off lines up with leaving the ground.
-	return _build_pose_anim(skel_path, 0.16, [
-		[0.0, _rest_pos("Hips") + Vector3(0.0, -0.1, 0.0)],
-		[0.05, _rest_pos("Hips") + Vector3(0.0, -1.8, 0.4)],
-		[0.10, _rest_pos("Hips") + Vector3(0.0, -3.2, 0.8)],
-		[0.16, _rest_pos("Hips") + Vector3(0.0, 0.2, 0.1)]
-	], {
-		"Spine": [[0.0, Vector3(0.0, 0.0, 0.0)], [0.05, Vector3(3.0, 0.0, 0.0)], [0.10, Vector3(6.0, 0.0, 0.0)], [0.16, Vector3(-1.0, 0.0, 0.0)]],
-		"Spine01": [[0.0, Vector3.ZERO], [0.05, Vector3(2.0, 0.0, 0.0)], [0.10, Vector3(4.5, 0.0, 0.0)], [0.16, Vector3(-1.0, 0.0, 0.0)]],
-		"Spine02": [[0.0, Vector3.ZERO], [0.05, Vector3(1.5, 0.0, 0.0)], [0.10, Vector3(3.5, 0.0, 0.0)], [0.16, Vector3(-1.0, 0.0, 0.0)]],
-		"neck": [[0.0, Vector3.ZERO], [0.10, Vector3(1.5, 0.0, 0.0)], [0.16, Vector3(-1.0, 0.0, 0.0)]],
-		"Head": [[0.0, Vector3(-0.5, 0.0, 0.0)], [0.05, Vector3(1.5, 0.0, 0.0)], [0.10, Vector3(3.0, 0.0, 0.0)], [0.16, Vector3(-2.5, 0.0, 0.0)]],
-
-		# Arms: minimal backswing, then drive forward/up for momentum (never behind back).
-		"LeftShoulder": [[0.0, Vector3(0.0, 0.0, -0.8)], [0.05, Vector3(0.3, 0.0, -1.0)], [0.10, Vector3(0.8, 0.0, -1.6)], [0.16, Vector3(-0.6, 0.0, -1.0)]],
-		"RightShoulder": [[0.0, Vector3(0.0, 0.0, 0.8)], [0.05, Vector3(0.3, 0.0, 1.0)], [0.10, Vector3(0.8, 0.0, 1.6)], [0.16, Vector3(-0.6, 0.0, 1.0)]],
-		"LeftArm": [[0.0, Vector3(2.0, 0.0, -19.0)], [0.05, Vector3(-2.0, 0.0, -18.0)], [0.10, Vector3(-6.0, 0.0, -17.0)], [0.16, Vector3(22.0, 0.0, -14.0)]],
-		"RightArm": [[0.0, Vector3(2.0, 0.0, 19.0)], [0.05, Vector3(-2.0, 0.0, 18.0)], [0.10, Vector3(-6.0, 0.0, 17.0)], [0.16, Vector3(22.0, 0.0, 14.0)]],
-		"LeftForeArm": [[0.0, Vector3(-12.0, 2.0, 0.0)], [0.05, Vector3(-10.0, 2.0, 0.0)], [0.10, Vector3(-14.0, 2.0, 0.0)], [0.16, Vector3(-16.0, 2.0, 0.0)]],
-		"RightForeArm": [[0.0, Vector3(-12.0, -2.0, 0.0)], [0.05, Vector3(-10.0, -2.0, 0.0)], [0.10, Vector3(-14.0, -2.0, 0.0)], [0.16, Vector3(-16.0, -2.0, 0.0)]],
-		"LeftHand": [[0.0, Vector3(0.0, 0.0, 1.5)], [0.10, Vector3(0.0, 0.0, 2.0)], [0.16, Vector3(0.0, 0.0, 3.0)]],
-		"RightHand": [[0.0, Vector3(0.0, 0.0, -1.5)], [0.10, Vector3(0.0, 0.0, -2.0)], [0.16, Vector3(0.0, 0.0, -3.0)]],
-
-		# Legs: load then coordinated extension through the toes.
-		"LeftUpLeg": [[0.0, Vector3(0.4, 0.0, 0.2)], [0.05, Vector3(-8.0, 0.0, 0.6)], [0.10, Vector3(-16.0, 0.0, 1.0)], [0.16, Vector3(6.0, 0.0, 0.6)]],
-		"RightUpLeg": [[0.0, Vector3(0.4, 0.0, -0.2)], [0.05, Vector3(-8.0, 0.0, -0.6)], [0.10, Vector3(-16.0, 0.0, -1.0)], [0.16, Vector3(6.0, 0.0, -0.6)]],
-		"LeftLeg": [[0.0, Vector3(-0.6, 0.0, 0.0)], [0.05, Vector3(10.0, 0.0, 0.0)], [0.10, Vector3(22.0, 0.0, 0.0)], [0.16, Vector3(4.0, 0.0, 0.0)]],
-		"RightLeg": [[0.0, Vector3(-0.6, 0.0, 0.0)], [0.05, Vector3(10.0, 0.0, 0.0)], [0.10, Vector3(22.0, 0.0, 0.0)], [0.16, Vector3(4.0, 0.0, 0.0)]],
-		"LeftFoot": [[0.0, Vector3(0.2, 0.0, 0.0)], [0.05, Vector3(-3.0, 0.0, 0.0)], [0.10, Vector3(-8.0, 0.0, 0.0)], [0.16, Vector3(-10.0, 0.0, 0.0)]],
-		"RightFoot": [[0.0, Vector3(0.2, 0.0, 0.0)], [0.05, Vector3(-3.0, 0.0, 0.0)], [0.10, Vector3(-8.0, 0.0, 0.0)], [0.16, Vector3(-10.0, 0.0, 0.0)]]
-	})
-
-
-func _build_jump_air_anim(skel_path: String) -> Animation:
-	# AAA airborne: stable athletic pose, arms raised naturally (not behind), slight hang-time motion.
-	return _build_pose_anim(skel_path, 0.9, [
-		[0.0, _rest_pos("Hips") + Vector3(0.0, 0.4, -0.1)],
-		[0.225, _rest_pos("Hips") + Vector3(0.0, 0.9, -0.2)],
-		[0.45, _rest_pos("Hips") + Vector3(0.0, 0.5, -0.1)],
-		[0.675, _rest_pos("Hips") + Vector3(0.0, 0.8, -0.2)],
-		[0.9, _rest_pos("Hips") + Vector3(0.0, 0.4, -0.1)]
-	], {
-		"Spine": [[0.0, Vector3(-2.5, 0.0, 0.0)], [0.225, Vector3(-4.0, 0.3, -0.3)], [0.45, Vector3(-2.0, 0.0, 0.0)], [0.675, Vector3(-3.5, -0.3, 0.3)], [0.9, Vector3(-2.5, 0.0, 0.0)]],
-		"Spine01": [[0.0, Vector3(-1.5, 0.0, 0.0)], [0.225, Vector3(-2.5, 0.3, -0.2)], [0.45, Vector3(-1.0, 0.0, 0.0)], [0.675, Vector3(-2.2, -0.3, 0.2)], [0.9, Vector3(-1.5, 0.0, 0.0)]],
-		"Spine02": [[0.0, Vector3(-1.0, 0.0, 0.0)], [0.225, Vector3(-1.8, 0.4, -0.3)], [0.45, Vector3(-0.8, 0.0, 0.0)], [0.675, Vector3(-1.6, -0.4, 0.3)], [0.9, Vector3(-1.0, 0.0, 0.0)]],
-		"neck": [[0.0, Vector3(-1.0, 0.0, 0.0)], [0.45, Vector3(-0.5, 0.0, 0.0)], [0.9, Vector3(-1.0, 0.0, 0.0)]],
-		"Head": [[0.0, Vector3(-2.5, 0.0, 0.0)], [0.225, Vector3(-3.5, 0.6, 0.0)], [0.45, Vector3(-2.0, 0.0, 0.0)], [0.675, Vector3(-3.2, -0.6, 0.0)], [0.9, Vector3(-2.5, 0.0, 0.0)]],
-
-		# Arms: lifted for balance, elbows bent, never behind torso.
-		"LeftShoulder": [[0.0, Vector3(0.0, 0.0, -1.2)], [0.45, Vector3(0.0, 0.0, -1.8)], [0.9, Vector3(0.0, 0.0, -1.2)]],
-		"RightShoulder": [[0.0, Vector3(0.0, 0.0, 1.2)], [0.45, Vector3(0.0, 0.0, 1.8)], [0.9, Vector3(0.0, 0.0, 1.2)]],
-		"LeftArm": [[0.0, Vector3(16.0, 0.0, -14.0)], [0.225, Vector3(20.0, 0.0, -15.0)], [0.45, Vector3(14.0, 0.0, -13.0)], [0.675, Vector3(18.0, 0.0, -14.0)], [0.9, Vector3(16.0, 0.0, -14.0)]],
-		"RightArm": [[0.0, Vector3(16.0, 0.0, 14.0)], [0.225, Vector3(20.0, 0.0, 15.0)], [0.45, Vector3(14.0, 0.0, 13.0)], [0.675, Vector3(18.0, 0.0, 14.0)], [0.9, Vector3(16.0, 0.0, 14.0)]],
-		"LeftForeArm": [[0.0, Vector3(-18.0, 1.5, 0.0)], [0.45, Vector3(-22.0, 1.5, 0.0)], [0.9, Vector3(-18.0, 1.5, 0.0)]],
-		"RightForeArm": [[0.0, Vector3(-18.0, -1.5, 0.0)], [0.45, Vector3(-22.0, -1.5, 0.0)], [0.9, Vector3(-18.0, -1.5, 0.0)]],
-		"LeftHand": [[0.0, Vector3(0.0, 0.0, 2.0)], [0.45, Vector3(0.0, 0.0, 1.0)], [0.9, Vector3(0.0, 0.0, 2.0)]],
-		"RightHand": [[0.0, Vector3(0.0, 0.0, -2.0)], [0.45, Vector3(0.0, 0.0, -1.0)], [0.9, Vector3(0.0, 0.0, -2.0)]],
-
-		# Legs: one slightly forward, one slightly back for natural airborne balance.
-		"LeftUpLeg": [[0.0, Vector3(-8.0, 0.0, 1.0)], [0.225, Vector3(-12.0, 0.0, 1.5)], [0.45, Vector3(-7.0, 0.0, 1.0)], [0.675, Vector3(-10.0, 0.0, 1.2)], [0.9, Vector3(-8.0, 0.0, 1.0)]],
-		"RightUpLeg": [[0.0, Vector3(-4.0, 0.0, -1.0)], [0.225, Vector3(-7.0, 0.0, -1.5)], [0.45, Vector3(-3.0, 0.0, -1.0)], [0.675, Vector3(-6.0, 0.0, -1.2)], [0.9, Vector3(-4.0, 0.0, -1.0)]],
-		"LeftLeg": [[0.0, Vector3(14.0, 0.0, 0.0)], [0.225, Vector3(20.0, 0.0, 0.0)], [0.45, Vector3(12.0, 0.0, 0.0)], [0.675, Vector3(18.0, 0.0, 0.0)], [0.9, Vector3(14.0, 0.0, 0.0)]],
-		"RightLeg": [[0.0, Vector3(10.0, 0.0, 0.0)], [0.225, Vector3(14.0, 0.0, 0.0)], [0.45, Vector3(8.0, 0.0, 0.0)], [0.675, Vector3(12.0, 0.0, 0.0)], [0.9, Vector3(10.0, 0.0, 0.0)]],
-		"LeftFoot": [[0.0, Vector3(6.0, 0.0, 0.0)], [0.45, Vector3(9.0, 0.0, 0.0)], [0.9, Vector3(6.0, 0.0, 0.0)]],
-		"RightFoot": [[0.0, Vector3(4.0, 0.0, 0.0)], [0.45, Vector3(7.0, 0.0, 0.0)], [0.9, Vector3(4.0, 0.0, 0.0)]]
-	})
-
-
-func _build_jump_land_anim(skel_path: String, impact: float = 1.0) -> Animation:
-	# AAA landing: foot contact, knee flex to absorb impact, forward weight catch, balance arms.
-	# impact scales compression for soft vs hard landings.
-	var drop := -3.4 * impact
-	var knee := 30.0 * impact
-	var forward := 10.0 * impact
-	return _build_pose_anim(skel_path, 0.26 + 0.06 * impact, [
-		[0.0, _rest_pos("Hips") + Vector3(0.0, -0.4, 0.1)],
-		[0.06, _rest_pos("Hips") + Vector3(0.0, drop, 0.7 * impact)],
-		[0.14, _rest_pos("Hips") + Vector3(0.0, drop * 0.62, 0.4 * impact)],
-		[0.26 + 0.06 * impact, _rest_pos("Hips") + Vector3(0.0, -0.5, 0.05)]
-	], {
-		"Spine": [[0.0, Vector3(1.0, 0.0, 0.0)], [0.06, Vector3(3.5 + forward, 0.0, 0.0)], [0.14, Vector3(2.0 + forward * 0.6, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(0.5, 0.0, 0.0)]],
-		"Spine01": [[0.0, Vector3(1.0, 0.0, 0.0)], [0.06, Vector3(2.5 + forward * 0.8, 0.0, 0.0)], [0.14, Vector3(1.5 + forward * 0.5, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(0.5, 0.0, 0.0)]],
-		"Spine02": [[0.0, Vector3(0.5, 0.0, 0.0)], [0.06, Vector3(2.0 + forward * 0.5, 0.0, 0.0)], [0.14, Vector3(1.2 + forward * 0.3, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(0.2, 0.0, 0.0)]],
-		"neck": [[0.0, Vector3(-0.5, 0.0, 0.0)], [0.06, Vector3(2.0 * impact, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(-0.2, 0.0, 0.0)]],
-		"Head": [[0.0, Vector3(-1.0, 0.0, 0.0)], [0.06, Vector3(2.5 * impact, 0.0, 0.0)], [0.14, Vector3(1.0 * impact, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(-0.5, 0.0, 0.0)]],
-
-		# Arms swing slightly forward/out to balance, elbows soft.
-		"LeftShoulder": [[0.0, Vector3(0.0, 0.0, -1.0)], [0.06, Vector3(1.0, 0.0, -1.4 * impact)], [0.26 + 0.06 * impact, Vector3(0.0, 0.0, -0.8)]],
-		"RightShoulder": [[0.0, Vector3(0.0, 0.0, 1.0)], [0.06, Vector3(1.0, 0.0, 1.4 * impact)], [0.26 + 0.06 * impact, Vector3(0.0, 0.0, 0.8)]],
-		"LeftArm": [[0.0, Vector3(10.0, 0.0, -15.0)], [0.06, Vector3(8.0 + 4.0 * impact, 0.0, -14.0)], [0.14, Vector3(6.0, 0.0, -15.0)], [0.26 + 0.06 * impact, Vector3(4.0, 0.0, -17.0)]],
-		"RightArm": [[0.0, Vector3(10.0, 0.0, 15.0)], [0.06, Vector3(8.0 + 4.0 * impact, 0.0, 14.0)], [0.14, Vector3(6.0, 0.0, 15.0)], [0.26 + 0.06 * impact, Vector3(4.0, 0.0, 17.0)]],
-		"LeftForeArm": [[0.0, Vector3(-14.0, 1.5, 0.0)], [0.06, Vector3(-10.0, 1.5, 0.0)], [0.26 + 0.06 * impact, Vector3(-12.0, 1.8, 0.0)]],
-		"RightForeArm": [[0.0, Vector3(-14.0, -1.5, 0.0)], [0.06, Vector3(-10.0, -1.5, 0.0)], [0.26 + 0.06 * impact, Vector3(-12.0, -1.8, 0.0)]],
-		"LeftHand": [[0.0, Vector3.ZERO], [0.06, Vector3(0.0, 0.0, 2.0)], [0.26 + 0.06 * impact, Vector3.ZERO]],
-		"RightHand": [[0.0, Vector3.ZERO], [0.06, Vector3(0.0, 0.0, -2.0)], [0.26 + 0.06 * impact, Vector3.ZERO]],
-
-		# Knees absorb impact, feet settle flat.
-		"LeftUpLeg": [[0.0, Vector3(-5.0, 0.0, 0.5)], [0.06, Vector3(-14.0 - 8.0 * impact, 0.0, 1.0)], [0.14, Vector3(-10.0 - 4.0 * impact, 0.0, 0.8)], [0.26 + 0.06 * impact, Vector3(-2.0, 0.0, 0.2)]],
-		"RightUpLeg": [[0.0, Vector3(-5.0, 0.0, -0.5)], [0.06, Vector3(-14.0 - 8.0 * impact, 0.0, -1.0)], [0.14, Vector3(-10.0 - 4.0 * impact, 0.0, -0.8)], [0.26 + 0.06 * impact, Vector3(-2.0, 0.0, -0.2)]],
-		"LeftLeg": [[0.0, Vector3(9.0, 0.0, 0.0)], [0.06, Vector3(18.0 + knee, 0.0, 0.0)], [0.14, Vector3(14.0 + knee * 0.6, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(2.0, 0.0, 0.0)]],
-		"RightLeg": [[0.0, Vector3(9.0, 0.0, 0.0)], [0.06, Vector3(18.0 + knee, 0.0, 0.0)], [0.14, Vector3(14.0 + knee * 0.6, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(2.0, 0.0, 0.0)]],
-		"LeftFoot": [[0.0, Vector3(2.0, 0.0, 0.0)], [0.06, Vector3(-6.0 * impact, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(0.5, 0.0, 0.0)]],
-		"RightFoot": [[0.0, Vector3(2.0, 0.0, 0.0)], [0.06, Vector3(-6.0 * impact, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(0.5, 0.0, 0.0)]]
-	})
-
-
-func _build_jump_end_anim(skel_path: String) -> Animation:
-	# Recovery: settle weight and land exactly on the idle resting pose (no snap).
-	return _build_pose_anim(skel_path, 0.28, [
-		[0.0, _rest_pos("Hips") + Vector3(0.0, -1.2, 0.2)],
-		[0.14, _rest_pos("Hips") + Vector3(0.0, -0.45, 0.05)],
-		[0.28, _rest_pos("Hips") + Vector3(0.0, -0.15, 0.0)]
-	], {
-		"Spine02": [[0.0, Vector3(2.5, 0.0, 0.0)], [0.14, Vector3(1.5, 0.0, 0.0)], [0.28, Vector3(0.8, 0.0, 0.0)]],
-		"Spine01": [[0.0, Vector3(2.0, 0.0, 0.0)], [0.14, Vector3(1.2, 0.0, 0.0)], [0.28, Vector3(0.6, 0.0, 0.0)]],
-		"Spine": [[0.0, Vector3(3.0, 0.0, 0.0)], [0.14, Vector3(1.2, 0.0, -0.1)], [0.28, Vector3(-0.4, 0.0, -0.3)]],
-		"neck": [[0.0, Vector3(0.5, 0.0, 0.0)], [0.14, Vector3(-0.2, 0.0, 0.0)], [0.28, Vector3(-0.5, 0.0, 0.0)]],
-		"Head": [[0.0, Vector3(-1.5, 0.0, 0.0)], [0.14, Vector3(-1.0, 0.0, 0.0)], [0.28, Vector3(-0.8, 0.0, 0.0)]],
-		"LeftShoulder": [[0.0, Vector3(0.0, 0.0, -1.0)], [0.28, Vector3(0.0, 0.0, -0.8)]],
-		"RightShoulder": [[0.0, Vector3(0.0, 0.0, 1.0)], [0.28, Vector3(0.0, 0.0, 0.8)]],
-		"LeftArm": [[0.0, Vector3(4.0, 0.0, -17.0)], [0.14, Vector3(3.0, 0.0, -18.0)], [0.28, Vector3(2.0, 0.0, -19.0)]],
-		"RightArm": [[0.0, Vector3(4.0, 0.0, 17.0)], [0.14, Vector3(3.0, 0.0, 18.0)], [0.28, Vector3(2.0, 0.0, 19.0)]],
-		"LeftForeArm": [[0.0, Vector3(-10.0, 1.8, 0.0)], [0.14, Vector3(-11.0, 1.9, 0.0)], [0.28, Vector3(-12.0, 2.0, 0.0)]],
-		"RightForeArm": [[0.0, Vector3(-10.0, -1.8, 0.0)], [0.14, Vector3(-11.0, -1.9, 0.0)], [0.28, Vector3(-12.0, -2.0, 0.0)]],
-		"LeftHand": [[0.0, Vector3.ZERO], [0.28, Vector3(0.0, 0.0, 1.5)]],
-		"RightHand": [[0.0, Vector3.ZERO], [0.28, Vector3(0.0, 0.0, -1.5)]],
-		"LeftUpLeg": [[0.0, Vector3(-2.0, 0.0, 0.2)], [0.14, Vector3(0.0, 0.0, 0.3)], [0.28, Vector3(0.4, 0.0, 0.3)]],
-		"RightUpLeg": [[0.0, Vector3(-2.0, 0.0, -0.2)], [0.14, Vector3(0.0, 0.0, -0.3)], [0.28, Vector3(0.4, 0.0, -0.3)]],
-		"LeftLeg": [[0.0, Vector3(2.0, 0.0, 0.0)], [0.14, Vector3(-0.2, 0.0, 0.0)], [0.28, Vector3(-0.6, 0.0, 0.0)]],
-		"RightLeg": [[0.0, Vector3(2.0, 0.0, 0.0)], [0.14, Vector3(-0.2, 0.0, 0.0)], [0.28, Vector3(-0.6, 0.0, 0.0)]],
-		"LeftFoot": [[0.0, Vector3(0.5, 0.0, 0.0)], [0.14, Vector3(0.3, 0.0, 0.0)], [0.28, Vector3(0.2, 0.0, 0.0)]],
-		"RightFoot": [[0.0, Vector3(0.5, 0.0, 0.0)], [0.14, Vector3(0.3, 0.0, 0.0)], [0.28, Vector3(0.2, 0.0, 0.0)]]
-	})
+func _build_strafe_anim(skel_path: String, side: float) -> Animation:
+	# Side step cycle, 0.68s loop (two steps of 0.34s). side -1 = strafe left (-X), +1 = right.
+	# (The model faces -Z, so its left side is local -X.)
+	# Root-motion design: the planted foot drifts back by 22 cm during its 0.34s stance,
+	# which matches a sideways speed of 0.65 m/s at playback 1.0 (see strafe_speed and the
+	# playback scaling). So the planted foot stays on the ground without sliding.
+	# Feet stay on their own side of the body (each foot moves between 10 cm and 32 cm
+	# from the center line), so the legs never cross. Hips sway toward the stance leg and
+	# dip on each plant, feet stay flat with heel peel at push-off and toes up before
+	# landing, and the torso and head stay turned slightly into travel.
+	# The left version is mirrored for the right one so both sides match.
+	var t0 := 0.0
+	var t1 := 0.085
+	var t2 := 0.17
+	var t3 := 0.255
+	var t4 := 0.34
+	var t5 := 0.425
+	var t6 := 0.51
+	var t7 := 0.595
+	var t8 := 0.68
+	var length := 0.68
+	var hips_left: Array = [
+		[t0, Vector3(2.0, -1.5, 0.0)],
+		[t1, Vector3(3.5, -2.0, 0.0)],
+		[t2, Vector3(4.0, -3.1, 0.0)],
+		[t3, Vector3(3.0, -4.2, 0.0)],
+		[t4, Vector3(2.0, -4.4, 0.0)],
+		[t5, Vector3(3.5, -2.7, 0.0)],
+		[t6, Vector3(4.0, -2.2, 0.0)],
+		[t7, Vector3(3.0, -2.1, 0.0)],
+		[t8, Vector3(2.0, -1.5, 0.0)]
+	]
+	var hips_pos: Array = []
+	for k in hips_left:
+		var v: Vector3 = k[1]
+		hips_pos.append([float(k[0]), _rest_pos("Hips") + Vector3(v.x * side, v.y, v.z)])
+	var r := {
+		"Hips": [[t0, Vector3(2.5, 4.0, -2.0)], [t1, Vector3(2.5, 4.0, -1.2)], [t2, Vector3(2.5, 4.0, -0.6)], [t3, Vector3(2.5, 4.0, -1.2)], [t4, Vector3(2.5, 4.0, -2.0)], [t5, Vector3(2.5, 4.0, -1.2)], [t6, Vector3(2.5, 4.0, -0.6)], [t7, Vector3(2.5, 4.0, -1.2)], [t8, Vector3(2.5, 4.0, -2.0)]],
+		"Spine": [[t0, Vector3(2.0, -1.5, -1.5)], [t1, Vector3(1.8, -1.5, -1.8)], [t2, Vector3(1.5, -1.5, -2.5)], [t3, Vector3(1.8, -1.5, -1.8)], [t4, Vector3(2.0, -1.5, -1.5)], [t5, Vector3(1.8, -1.5, -1.8)], [t6, Vector3(1.5, -1.5, -2.5)], [t7, Vector3(1.8, -1.5, -1.8)], [t8, Vector3(2.0, -1.5, -1.5)]],
+		"Spine01": [[t0, Vector3(1.0, -1.0, -0.8)], [t1, Vector3(0.9, -1.0, -1.0)], [t2, Vector3(0.8, -1.0, -1.3)], [t3, Vector3(0.9, -1.0, -1.0)], [t4, Vector3(1.0, -1.0, -0.8)], [t5, Vector3(0.9, -1.0, -1.0)], [t6, Vector3(0.8, -1.0, -1.3)], [t7, Vector3(0.9, -1.0, -1.0)], [t8, Vector3(1.0, -1.0, -0.8)]],
+		"Spine02": [[t0, Vector3(-0.2, -0.6, -0.4)], [t1, Vector3(-0.3, -0.6, -0.5)], [t2, Vector3(-0.4, -0.6, -0.6)], [t3, Vector3(-0.3, -0.6, -0.5)], [t4, Vector3(-0.2, -0.6, -0.4)], [t5, Vector3(-0.3, -0.6, -0.5)], [t6, Vector3(-0.4, -0.6, -0.6)], [t7, Vector3(-0.3, -0.6, -0.5)], [t8, Vector3(-0.2, -0.6, -0.4)]],
+		"neck": [[t0, Vector3(0.5, -1.0, 0.5)], [t1, Vector3(0.5, -0.9, 0.55)], [t2, Vector3(0.5, -0.8, 0.6)], [t3, Vector3(0.5, -0.9, 0.55)], [t4, Vector3(0.5, -1.0, 0.5)], [t5, Vector3(0.5, -0.9, 0.55)], [t6, Vector3(0.5, -0.8, 0.6)], [t7, Vector3(0.5, -0.9, 0.55)], [t8, Vector3(0.5, -1.0, 0.5)]],
+		"Head": [[t0, Vector3(1.0, -2.0, -0.3)], [t1, Vector3(1.0, -1.8, -0.25)], [t2, Vector3(1.0, -1.6, -0.2)], [t3, Vector3(1.0, -1.8, -0.25)], [t4, Vector3(1.0, -2.0, -0.3)], [t5, Vector3(1.0, -1.8, -0.25)], [t6, Vector3(1.0, -1.6, -0.2)], [t7, Vector3(1.0, -1.8, -0.25)], [t8, Vector3(1.0, -2.0, -0.3)]],
+		"LeftShoulder": [[t0, Vector3(0.0, 0.0, 0.6)], [t1, Vector3(0.0, 0.0, 0.8)], [t2, Vector3(0.0, 0.0, 1.0)], [t3, Vector3(0.0, 0.0, 0.8)], [t4, Vector3(0.0, 0.0, 0.6)], [t5, Vector3(0.0, 0.0, 0.8)], [t6, Vector3(0.0, 0.0, 1.0)], [t7, Vector3(0.0, 0.0, 0.8)], [t8, Vector3(0.0, 0.0, 0.6)]],
+		"RightShoulder": [[t0, Vector3(0.0, 0.0, -0.6)], [t1, Vector3(0.0, 0.0, -0.4)], [t2, Vector3(0.0, 0.0, -0.2)], [t3, Vector3(0.0, 0.0, -0.4)], [t4, Vector3(0.0, 0.0, -0.6)], [t5, Vector3(0.0, 0.0, -0.4)], [t6, Vector3(0.0, 0.0, -0.2)], [t7, Vector3(0.0, 0.0, -0.4)], [t8, Vector3(0.0, 0.0, -0.6)]],
+		"LeftArm": [[t0, Vector3(2.0, 0.0, -11.0)], [t1, Vector3(0.5, 0.0, -9.5)], [t2, Vector3(-1.0, 0.0, -9.0)], [t3, Vector3(0.0, 0.0, -10.0)], [t4, Vector3(1.5, 0.0, -11.5)], [t5, Vector3(0.5, 0.0, -10.0)], [t6, Vector3(-1.0, 0.0, -9.5)], [t7, Vector3(0.0, 0.0, -10.5)], [t8, Vector3(2.0, 0.0, -11.0)]],
+		"RightArm": [[t0, Vector3(-2.0, 0.0, 14.0)], [t1, Vector3(-0.5, 0.0, 12.5)], [t2, Vector3(1.0, 0.0, 12.0)], [t3, Vector3(0.0, 0.0, 13.0)], [t4, Vector3(-1.5, 0.0, 14.5)], [t5, Vector3(-0.5, 0.0, 13.0)], [t6, Vector3(1.0, 0.0, 12.5)], [t7, Vector3(0.0, 0.0, 13.5)], [t8, Vector3(-2.0, 0.0, 14.0)]],
+		"LeftForeArm": [[t0, Vector3(-24.0, 0.0, 0.0)], [t1, Vector3(-27.0, 0.0, 0.0)], [t2, Vector3(-30.0, 0.0, 0.0)], [t3, Vector3(-27.0, 0.0, 0.0)], [t4, Vector3(-24.0, 0.0, 0.0)], [t5, Vector3(-27.0, 0.0, 0.0)], [t6, Vector3(-30.0, 0.0, 0.0)], [t7, Vector3(-27.0, 0.0, 0.0)], [t8, Vector3(-24.0, 0.0, 0.0)]],
+		"RightForeArm": [[t0, Vector3(-20.0, 0.0, 0.0)], [t1, Vector3(-23.0, 0.0, 0.0)], [t2, Vector3(-26.0, 0.0, 0.0)], [t3, Vector3(-23.0, 0.0, 0.0)], [t4, Vector3(-20.0, 0.0, 0.0)], [t5, Vector3(-23.0, 0.0, 0.0)], [t6, Vector3(-26.0, 0.0, 0.0)], [t7, Vector3(-23.0, 0.0, 0.0)], [t8, Vector3(-20.0, 0.0, 0.0)]],
+		"LeftHand": [[t0, Vector3(1.0, 0.0, 0.0)], [t1, Vector3(0.5, 0.0, 0.15)], [t2, Vector3(0.0, 0.0, 0.3)], [t3, Vector3(0.5, 0.0, 0.15)], [t4, Vector3(1.0, 0.0, 0.0)], [t5, Vector3(0.5, 0.0, 0.15)], [t6, Vector3(0.0, 0.0, 0.3)], [t7, Vector3(0.5, 0.0, 0.15)], [t8, Vector3(1.0, 0.0, 0.0)]],
+		"RightHand": [[t0, Vector3(1.0, 0.0, 0.0)], [t1, Vector3(1.2, 0.0, -0.15)], [t2, Vector3(1.4, 0.0, -0.3)], [t3, Vector3(1.2, 0.0, -0.15)], [t4, Vector3(1.0, 0.0, 0.0)], [t5, Vector3(1.2, 0.0, -0.15)], [t6, Vector3(1.4, 0.0, -0.3)], [t7, Vector3(1.2, 0.0, -0.15)], [t8, Vector3(1.0, 0.0, 0.0)]],
+		"LeftUpLeg": [[t0, Vector3(-2.0, 0.0, -5.5)], [t1, Vector3(-8.0, 0.0, -4.0)], [t2, Vector3(-14.0, 0.0, -0.4)], [t3, Vector3(-8.0, 0.0, 6.3)], [t4, Vector3(0.0, 0.0, 12.1)], [t5, Vector3(-2.0, 0.0, 5.2)], [t6, Vector3(-2.0, 0.0, -0.6)], [t7, Vector3(-2.0, 0.0, -3.3)], [t8, Vector3(-2.0, 0.0, -5.5)]],
+		"RightUpLeg": [[t0, Vector3(0.0, 0.0, 6.5)], [t1, Vector3(-2.0, 0.0, 0.3)], [t2, Vector3(-2.0, 0.0, -4.6)], [t3, Vector3(-3.0, 0.0, -7.9)], [t4, Vector3(-8.0, 0.0, -11.6)], [t5, Vector3(-8.0, 0.0, -8.9)], [t6, Vector3(-14.0, 0.0, -5.6)], [t7, Vector3(-8.0, 0.0, 1.2)], [t8, Vector3(0.0, 0.0, 6.5)]],
+		"LeftLeg": [[t0, Vector3(14.0, 0.0, 0.0)], [t1, Vector3(26.0, 0.0, 0.0)], [t2, Vector3(44.0, 0.0, 0.0)], [t3, Vector3(28.0, 0.0, 0.0)], [t4, Vector3(8.0, 0.0, 0.0)], [t5, Vector3(9.0, 0.0, 0.0)], [t6, Vector3(10.0, 0.0, 0.0)], [t7, Vector3(11.0, 0.0, 0.0)], [t8, Vector3(14.0, 0.0, 0.0)]],
+		"RightLeg": [[t0, Vector3(6.0, 0.0, 0.0)], [t1, Vector3(8.0, 0.0, 0.0)], [t2, Vector3(10.0, 0.0, 0.0)], [t3, Vector3(10.0, 0.0, 0.0)], [t4, Vector3(24.0, 0.0, 0.0)], [t5, Vector3(26.0, 0.0, 0.0)], [t6, Vector3(44.0, 0.0, 0.0)], [t7, Vector3(28.0, 0.0, 0.0)], [t8, Vector3(6.0, 0.0, 0.0)]],
+		"LeftFoot": [[t0, Vector3(6.0, 0.0, 7.5)], [t1, Vector3(4.0, 0.0, 5.2)], [t2, Vector3(0.0, 0.0, 1.0)], [t3, Vector3(-5.0, 0.0, -5.1)], [t4, Vector3(-2.0, 0.0, -10.1)], [t5, Vector3(-2.0, 0.0, -4.0)], [t6, Vector3(-2.0, 0.0, 1.2)], [t7, Vector3(5.0, 0.0, 4.5)], [t8, Vector3(6.0, 0.0, 7.5)]],
+		"RightFoot": [[t0, Vector3(-2.0, 0.0, -4.5)], [t1, Vector3(-2.0, 0.0, 0.9)], [t2, Vector3(-2.0, 0.0, 5.2)], [t3, Vector3(5.0, 0.0, 9.1)], [t4, Vector3(6.0, 0.0, 13.6)], [t5, Vector3(4.0, 0.0, 10.1)], [t6, Vector3(0.0, 0.0, 6.2)], [t7, Vector3(-5.0, 0.0, 0.0)], [t8, Vector3(-2.0, 0.0, -4.5)]]
+	}
+	if side < 0.0:
+		r = _mirror_pose(r)
+	return _build_pose_anim(skel_path, length, hips_pos, r)
 
 
 func _play_anim(anim_name: String, blend: float = -1.0) -> void:
@@ -685,9 +798,17 @@ func _set_anim_state(new_state: String) -> void:
 	if _anim_state == new_state:
 		return
 	_anim_state = new_state
-	if new_state == "jump_land" or new_state == "jump_end":
-		var clip := _landing_clip() if new_state == "jump_land" else "jump_end"
-		_land_recover_timer = anim_player.get_animation(clip).length if anim_player.has_animation(clip) else 0.28
+	if new_state == "jump_land":
+		var clip: String = STATE_CLIPS["jump_land"]
+		_land_recover_timer = anim_player.get_animation(clip).length if anim_player.has_animation(clip) else 1.2
+	if new_state == "crouch_down" or new_state == "crouch_up":
+		_crouch_timer = CROUCH_TRANSITION_TIME
+
+
+func _crouch_transition_locked() -> bool:
+	# Ignore crouch toggles during the short sit-down / stand-up transitions,
+	# so a transition always finishes on its target pose.
+	return _anim_state == "crouch_down" or _anim_state == "crouch_up"
 
 
 func _animate() -> void:
@@ -698,31 +819,41 @@ func _animate() -> void:
 	var moving := ground_speed > 0.65
 	var delta := get_physics_process_delta_time()
 
+	# Library action / stance clips own the body while they run.
+	if _action_update(delta, _move_input.length() > 0.15):
+		return
+
 	# Jump/fall state transitions driven by physics time (robust across clip switches).
 	if not is_on_floor():
-		_airborne_time += delta
 		_land_recover_timer = 0.0
 		if _anim_state == "jump_start":
 			_jump_takeoff_timer -= delta
 			if _jump_takeoff_timer <= 0.0:
 				_set_anim_state("jump")
-		elif _anim_state != "jump":
+		elif _anim_state != "jump" and _anim_state != "jump_start" and _anim_state != "jump_land" and _has_grounded:
+			# Walked off a ledge without jumping: continue with the airborne loop.
 			_set_anim_state("jump")
-		_was_on_floor = false
+		if _has_grounded:
+			_was_on_floor = false
 	else:
+		_has_grounded = true
 		if not _was_on_floor:
-			# Landed: impact intensity comes from fall speed for soft/hard landings.
-			_landing_impact = clampf((-_last_vertical_speed - 3.5) / 5.0, 0.65, 1.55)
-			_airborne_time = 0.0
+			# Landed: Jump_Land absorbs the fall, then the state recovers.
 			_jump_takeoff_timer = 0.0
 			_set_anim_state("jump_land")
 		_was_on_floor = true
 
 		match _anim_state:
-			"jump_land", "jump_end":
+			"jump_land":
 				_land_recover_timer -= delta
-				if _land_recover_timer <= 0.0:
-					_set_anim_state("jump_end" if _anim_state == "jump_land" else _locomotion_state(moving))
+				var land_clip: String = STATE_CLIPS["jump_land"]
+				var land_len: float = anim_player.get_animation(land_clip).length if anim_player.has_animation(land_clip) else 1.2
+				# Keep moving after landing: leave the absorb phase early.
+				if _land_recover_timer <= 0.0 or (moving and _land_recover_timer <= land_len - JUMP_LAND_CANCEL_TIME):
+					if _crouch_wanted:
+						_set_anim_state("crouch_down")
+					else:
+						_set_anim_state(_locomotion_state(moving))
 			"jump_start":
 				_jump_takeoff_timer -= delta
 				if _jump_takeoff_timer <= 0.0:
@@ -730,29 +861,70 @@ func _animate() -> void:
 			"jump":
 				# Fallback if floor contact was detected late.
 				_set_anim_state("jump_land")
+			"crouch_down":
+				_crouch_timer -= delta
+				if _crouch_timer <= 0.0:
+					if not _crouch_wanted:
+						_set_anim_state("crouch_up")
+					else:
+						_set_anim_state("crouch_walk" if moving else "crouch_idle")
+			"crouch_idle":
+				if not _crouch_wanted:
+					_set_anim_state("crouch_up")
+				elif moving:
+					_set_anim_state("crouch_walk")
+			"crouch_walk":
+				if not _crouch_wanted:
+					_set_anim_state("crouch_up")
+				elif not moving:
+					_set_anim_state("crouch_idle")
+			"crouch_up":
+				_crouch_timer -= delta
+				if _crouch_timer <= 0.0:
+					if _crouch_wanted:
+						_set_anim_state("crouch_down")
+					else:
+						var has_input := _move_input.length() > 0.1
+						if has_input:
+							# Sprint wieder erlauben, sobald der Spieler steht.
+							is_sprinting = Input.is_action_pressed("sprint") and stats.can_sprint()
+						_set_anim_state(_locomotion_state(moving or has_input))
 			_:
-				_set_anim_state(_locomotion_state(moving))
+				if _crouch_wanted:
+					_set_anim_state("crouch_down")
+				else:
+					_set_anim_state(_locomotion_state(moving))
 
-	# Smooth locomotion playback speed for natural idle -> walk -> run -> sprint transitions.
+	# Smooth locomotion playback speed for natural idle -> walk -> jog -> sprint transitions.
 	_update_playback_speed(delta, ground_speed)
 
 	# Select animation for current state.
 	match _anim_state:
 		"jump_start":
-			_play_anim("jump_start", jump_blend_time)
+			_play_anim(STATE_CLIPS["jump_start"], jump_blend_time)
 		"jump":
-			_play_anim("jump", 0.16)
+			_play_anim(STATE_CLIPS["jump"], 0.18)
 		"jump_land":
-			_play_anim(_landing_clip(), land_blend_time)
-		"jump_end":
-			_play_anim("jump_end", 0.18)
-		"run":
-			_play_anim("run", run_blend_time)
+			_play_anim(STATE_CLIPS["jump_land"], land_blend_time)
+		"crouch_down":
+			_play_anim(STATE_CLIPS["crouch_down"], CROUCH_TRANSITION_TIME)
+		"crouch_idle":
+			_play_anim(STATE_CLIPS["crouch_idle"], 0.18)
+		"crouch_up":
+			_play_anim(STATE_CLIPS["crouch_up"], CROUCH_TRANSITION_TIME)
+		"crouch_walk":
+			_play_anim(STATE_CLIPS["crouch_walk"], 0.18)
+		"sprint":
+			_play_anim(STATE_CLIPS["sprint"], 0.22)
+		"strafe_left", "strafe_right":
+			_play_anim(STATE_CLIPS[_anim_state], 0.20)
+		"jog":
+			_play_anim(STATE_CLIPS["jog"], run_blend_time)
 		"walk":
-			_play_anim("walk", walk_blend_time)
+			_play_anim(STATE_CLIPS["walk"], walk_blend_time)
 		_:
-			if anim_player.has_animation("idle"):
-				_play_anim("idle", idle_blend_time)
+			if anim_player.has_animation(STATE_CLIPS["idle"]):
+				_play_anim(STATE_CLIPS["idle"], idle_blend_time)
 			elif anim_player.is_playing():
 				anim_player.stop()
 				if skeleton != null:
@@ -763,22 +935,275 @@ func _update_playback_speed(delta: float, ground_speed: float) -> void:
 	if anim_player == null:
 		return
 	var target := 1.0
-	match _anim_state:
-		"walk":
-			target = clampf(ground_speed / maxf(speed, 0.01), 0.85, 1.05)
-		"run":
-			target = clampf(ground_speed / maxf(sprint_speed * 0.72, 0.01), 0.95, 1.28)
+	if CLIP_GROUND_SPEED.has(_anim_state):
+		# Scale the clip so the planted foot matches the real ground speed (no sliding).
+		var natural: float = CLIP_GROUND_SPEED[_anim_state]
+		match _anim_state:
+			"walk":
+				target = clampf(ground_speed / natural, 0.85, 1.9)
+			"jog":
+				target = clampf(ground_speed / natural, 0.9, 1.35)
+			"sprint":
+				target = clampf(ground_speed / natural, 0.95, 1.45)
+			"crouch_walk":
+				target = clampf(ground_speed / natural, 0.85, 1.9)
+			_:
+				target = clampf(ground_speed / natural, 0.85, 1.6)
 	anim_player.speed_scale = lerpf(anim_player.speed_scale, target, clampf(delta * 8.0, 0.0, 1.0))
 
 
 func _locomotion_state(moving: bool) -> String:
 	if not moving:
 		return "idle"
-	return "run" if is_sprinting else "walk"
+	if is_sprinting:
+		return "sprint"
+	# Clear side input: use the dedicated strafe cycles.
+	if absf(_move_input.x) > 0.6 and absf(_move_input.x) > absf(_move_input.y) * 1.25:
+		return "strafe_left" if _move_input.x < 0.0 else "strafe_right"
+	if Input.is_action_pressed("walk"):
+		return "walk"
+	return "jog"
 
 
-func _landing_clip() -> String:
-	return "jump_land_hard" if _landing_impact >= 1.15 else "jump_land"
+# =============================================================
+# ACTIONS / STANCES (library clips outside locomotion)
+# =============================================================
+
+func _action_is_active() -> bool:
+	return _action_phase != ""
+
+
+func _handle_action_key(key: int) -> void:
+	if anim_player == null or skeleton == null:
+		return
+
+	# Stance keys toggle sit / sword / pistol / spell / fists.
+	if STANCE_KEYS.has(key):
+		var stance: String = STANCE_KEYS[key]
+		if _action_stance == stance:
+			_stance_exit()
+		elif _action_phase == "":
+			if is_on_floor():
+				_stance_enter(stance)
+		elif _action_stance != "":
+			_end_action()
+			if is_on_floor():
+				_stance_enter(stance)
+		return
+
+	# Context attack: F. Punches alternate Jab / Cross while the fists stance is active.
+	if key == ATTACK_KEY:
+		if _action_stance != "" and _action_phase == "rest":
+			_stance_attack()
+		elif _action_phase == "" and is_on_floor():
+			_start_oneshot("Punch_Jab", false)
+		return
+
+	# Pistol aim cycle: R steps through Idle / Neutral / Up / Down.
+	if key == AIM_KEY:
+		if _action_stance == "pistol" and _action_phase == "rest":
+			_stance_pistol_aim()
+		return
+
+	# Root-motion sword attack variant: O.
+	if key == ALT_ATTACK_KEY:
+		if _action_stance == "sword" and _action_phase == "rest":
+			_stance_play("Sword_Attack_RM")
+		elif _action_phase == "" and is_on_floor():
+			_start_oneshot("Sword_Attack_RM", false)
+		return
+
+	# Pistol reload: P.
+	if key == RELOAD_KEY:
+		if _action_stance == "pistol" and _action_phase == "rest":
+			_stance_play("Pistol_Reload")
+		elif _action_phase == "" and is_on_floor():
+			_start_oneshot("Pistol_Reload", false)
+		return
+
+	# One-shot actions.
+	if ONESHOT_ACTION_KEYS.has(key):
+		if _action_phase == "" and is_on_floor():
+			var def: Dictionary = ONESHOT_ACTION_KEYS[key]
+			_start_oneshot(String(def["clip"]), bool(def.get("cancel_on_move", false)), float(def.get("hold", 0.0)))
+		return
+
+	# Loop actions: press again (or move) to end them.
+	if LOOP_ACTION_KEYS.has(key):
+		var clip: String = LOOP_ACTION_KEYS[key]
+		if _action_phase == "rest" and _action_stance == "" and _action_loop == clip:
+			_end_action()
+			return
+		if _action_phase == "" and is_on_floor():
+			_start_loop(clip, String(LOOP_ACTION_MOVE.get(key, "")), not LOOP_ACTION_MOVE.has(key))
+
+
+func _stance_enter(stance: String) -> void:
+	var def: Dictionary = STANCES[stance]
+	_reset_action()
+	_action_stance = stance
+	_action_loop = String(def.get("idle", ""))
+	_action_move_loop = String(def.get("move_loop", ""))
+	_action_cancel_move = bool(def.get("cancel_on_move", true))
+	_action_queue = (def.get("enter", []) as Array).duplicate()
+	_anim_state = "action"
+	_crouch_wanted = false
+	is_sprinting = false
+	if not _action_queue.is_empty():
+		_action_phase = "queue"
+		_action_play(_action_queue.pop_front())
+	else:
+		_action_phase = "rest"
+		_action_rest(false)
+
+
+func _stance_exit() -> void:
+	if _action_stance == "":
+		return
+	var def: Dictionary = STANCES[_action_stance]
+	_action_stance = ""
+	_action_loop = ""
+	_action_move_loop = ""
+	_action_cancel_move = false
+	_action_clip = ""
+	_action_queue = (def.get("exit", []) as Array).duplicate()
+	if _action_queue.is_empty():
+		_end_action()
+	else:
+		_action_phase = "exit"
+		_action_play(_action_queue.pop_front())
+
+
+func _stance_play(clip: String) -> void:
+	# One-shot inside a stance (attack, reload, alt attack); returns to the stance rest.
+	_action_queue = [clip]
+	_action_phase = "queue"
+	_action_play(_action_queue.pop_front())
+
+
+func _stance_attack() -> void:
+	var def: Dictionary = STANCES[_action_stance]
+	var attacks: Array = def.get("attack", [])
+	if attacks.is_empty():
+		return
+	var clip: String = attacks[_action_step % attacks.size()]
+	_action_step += 1
+	_stance_play(clip)
+
+
+func _stance_pistol_aim() -> void:
+	var cycle: Array = STANCES["pistol"].get("aim_cycle", [])
+	if cycle.is_empty():
+		return
+	_action_loop = String(cycle[_action_aim % cycle.size()])
+	_action_aim += 1
+
+
+func _start_oneshot(clip: String, cancel_on_move: bool, hold: float = 0.0) -> void:
+	_reset_action()
+	_action_cancel_move = cancel_on_move
+	_action_hold = hold
+	_action_queue = [clip]
+	_action_phase = "queue"
+	_anim_state = "action"
+	_crouch_wanted = false
+	is_sprinting = false
+	_action_play(_action_queue.pop_front())
+
+
+func _start_loop(clip: String, move_loop: String, cancel_on_move: bool) -> void:
+	_reset_action()
+	_action_loop = clip
+	_action_move_loop = move_loop
+	_action_cancel_move = cancel_on_move
+	_action_phase = "rest"
+	_anim_state = "action"
+	_crouch_wanted = false
+	is_sprinting = false
+	_action_rest(false)
+
+
+func _reset_action() -> void:
+	_action_phase = ""
+	_action_stance = ""
+	_action_clip = ""
+	_action_loop = ""
+	_action_move_loop = ""
+	_action_queue = []
+	_action_cancel_move = true
+	_action_hold = 0.0
+	_action_hold_left = 0.0
+	_action_step = 0
+	_action_aim = 0
+
+
+func _end_action() -> void:
+	_reset_action()
+
+
+func _action_play(clip: String) -> void:
+	_action_clip = clip
+	if anim_player != null and anim_player.has_animation(clip):
+		anim_player.speed_scale = 1.0
+		anim_player.play(clip, action_blend_time)
+
+
+func _action_update(delta: float, moving: bool) -> bool:
+	if _action_phase == "":
+		return false
+	if not is_on_floor():
+		# Walking off a ledge ends any action; the normal jump/air state takes over.
+		_end_action()
+		return false
+	match _action_phase:
+		"queue", "exit":
+			# One-shots like Interact end early when the player starts to move.
+			if moving and _action_cancel_move and _action_stance == "":
+				_end_action()
+				return false
+			if _action_clip != "" and anim_player.current_animation == _action_clip and anim_player.is_playing():
+				return true
+			_action_clip = ""
+			if not _action_queue.is_empty():
+				_action_play(_action_queue.pop_front())
+				return true
+			if _action_phase == "exit":
+				_end_action()
+				return false
+			if _action_loop != "" or _action_stance != "":
+				_action_phase = "rest"
+				return _action_rest(moving)
+			if _action_hold > 0.0:
+				_action_phase = "hold"
+				_action_hold_left = _action_hold
+				return true
+			_end_action()
+			return false
+		"hold":
+			_action_hold_left -= delta
+			if _action_hold_left <= 0.0:
+				_end_action()
+				return false
+			return true
+		"rest":
+			return _action_rest(moving)
+	return false
+
+
+func _action_rest(moving: bool) -> bool:
+	if moving and _action_cancel_move:
+		_end_action()
+		return false
+	var clip := _action_loop
+	if _action_move_loop != "" and moving:
+		clip = _action_move_loop
+	if clip == "":
+		# Stance without an idle loop (fists): keep holding the last pose (guard).
+		return true
+	if _action_clip != clip:
+		_action_play(clip)
+	return true
+
 
 # =============================================================
 # THIRD-PERSON CAMERA BOB
@@ -877,6 +1302,10 @@ func _try_interact() -> void:
 	_update_interact_target()
 	_prompt_panel.visible = true
 
+	# Interact clip when standing still; moving cancels it.
+	if is_on_floor() and not _action_is_active() and _move_input.length() < 0.2:
+		_start_oneshot("Interact", true)
+
 
 func _update_camera_bob(delta: float) -> void:
 
@@ -900,6 +1329,11 @@ func _update_camera_bob(delta: float) -> void:
 	else:
 		_camera_bob_phase = 0.0
 
+	# Lower the camera with the body in the crouch (smooth, no snap).
+	var crouch_target := -0.34 if (_crouch_wanted or _anim_state.begins_with("crouch")) else 0.0
+	var crouch_blend := 1.0 - exp(-9.0 * delta)
+	_crouch_cam_offset = lerpf(_crouch_cam_offset, crouch_target, crouch_blend)
+
 	var current_offset := pivot.position.y - _camera_pivot_base_position.y
 	var blend := 1.0 - exp(-12.0 * delta)
-	pivot.position.y = _camera_pivot_base_position.y + lerpf(current_offset, target_offset, blend)
+	pivot.position.y = _camera_pivot_base_position.y + lerpf(current_offset, target_offset + _crouch_cam_offset, blend)

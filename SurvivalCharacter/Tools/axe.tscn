@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_metal.tres" id="1_mat"]
+
+[sub_resource type="BoxMesh" id="1_mesh"]
+size = Vector3(0.28, 0.1, 0.03)
+
+[node name="PLACEHOLDER_Axe" type="Node3D"]
+metadata/placeholder = true
+metadata/item_id = "axe"
+metadata/attach_bones = "RightHand"
+metadata/attach_offset = Vector3(0, -0.06, -0.02)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+metadata/generator_prompt = "3D model: Axe for a third-person survival character. Worn/held on bone RightHand. Stylised semi-realistic low-poly, PBR, game-ready, matches the SurvivalCharacter style. Replace SurvivalCharacter/Tools/axe.tscn."
+
+[node name="PlaceholderMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -0.02)
+mesh = SubResource("1_mesh")
+material_override = ExtResource("1_mat")

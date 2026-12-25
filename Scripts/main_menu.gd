@@ -1,9 +1,10 @@
 extends Control
 ## Main menu controller for ParadieZ: Survival Instinct.
 ## Attach this script to the root Control node in MainMenu.tscn.
+## All settings live in the GameSettings autoload so the main menu and
+## pause menu share the same values and the same config file.
 
 const GAME_SCENE_PATH: String = "res://main.tscn"
-const SETTINGS_FILE: String = "user://paradiez_settings.cfg"
 
 @onready var main_screen: Control = %MainScreen
 @onready var play_screen: Control = %PlayScreen
@@ -74,30 +75,17 @@ const SETTINGS_FILE: String = "user://paradiez_settings.cfg"
 @onready var btn_apply: Button = %BtnApply
 @onready var btn_save: Button = %BtnSave
 
-var _config := ConfigFile.new()
 var _btn_continue: Button = null
-var _invert_y: bool = false
 var _current_settings_tab: String = "gameplay"
-var _settings_data: Dictionary = {}
 
-const SKIN_TONES: Array[Color] = [
-	Color(0.96, 0.76, 0.61),
-	Color(0.78, 0.53, 0.37),
-	Color(0.48, 0.30, 0.22),
-	Color(0.25, 0.17, 0.14)
-]
-const RESOLUTIONS: Array[Vector2i] = [
-	Vector2i(1280, 720),
-	Vector2i(1600, 900),
-	Vector2i(1920, 1080),
-	Vector2i(2560, 1440),
-	Vector2i(3840, 2160)
-]
-const FPS_LIMITS: Array[int] = [30, 60, 90, 120, 144, 165, 240, 360, 0]
-const MSAA_VALUES: Array[int] = [0, 2, 4, 8]
-const SHADOW_LABELS: Array[String] = ["Low", "Medium", "High", "Ultra"]
+# Gameplay controls added at runtime so both menus show the same options.
+var _smoothing_check: CheckBox
+var _smoothness_slider: HSlider
+var _smoothness_value: Label
+
 
 func _ready() -> void:
+	_build_gameplay_extras()
 	_connect_menu_buttons()
 	_setup_continue_button()
 	_connect_character_controls()
@@ -105,13 +93,13 @@ func _ready() -> void:
 	_setup_character_options()
 	_setup_settings_options()
 	_build_controls_list()
-	_load_settings()
+	_refresh_ui_from_settings()
 	_show_screen("main")
 	_show_settings_tab("gameplay")
 	_update_character_preview()
 	_update_setting_labels()
-	_apply_audio_settings()
-	_apply_video_settings()
+	GameSettings.apply_all()
+
 
 func _connect_menu_buttons() -> void:
 	btn_play.pressed.connect(_on_play_pressed)
@@ -120,6 +108,7 @@ func _connect_menu_buttons() -> void:
 	btn_play_back.pressed.connect(_on_back_to_main_pressed)
 	btn_create.pressed.connect(_on_enter_zone_pressed)
 	btn_settings_back.pressed.connect(_on_back_to_main_pressed)
+
 
 func _setup_continue_button() -> void:
 	if _btn_continue != null:
@@ -138,12 +127,52 @@ func _setup_continue_button() -> void:
 	_btn_continue.pressed.connect(_on_continue_pressed)
 
 
+func _build_gameplay_extras() -> void:
+	var hint := panel_gameplay.get_node_or_null("GameplayHint")
+
+	_smoothing_check = CheckBox.new()
+	_smoothing_check.name = "SmoothingCheck"
+	_smoothing_check.text = "Mouse smoothing"
+	_smoothing_check.add_theme_color_override("font_color", Color(0.806, 0.749, 0.653, 1))
+	panel_gameplay.add_child(_smoothing_check)
+	if hint:
+		panel_gameplay.move_child(_smoothing_check, hint.get_index())
+
+	var row := HBoxContainer.new()
+	row.name = "SmoothnessRow"
+	row.add_theme_constant_override("separation", 16)
+	panel_gameplay.add_child(row)
+	if hint:
+		panel_gameplay.move_child(row, hint.get_index())
+
+	var label := Label.new()
+	label.text = "Smoothing strength"
+	label.custom_minimum_size = Vector2(240, 0)
+	label.add_theme_color_override("font_color", Color(0.806, 0.749, 0.653, 1))
+	row.add_child(label)
+
+	_smoothness_slider = HSlider.new()
+	_smoothness_slider.min_value = 0.0
+	_smoothness_slider.max_value = 1.0
+	_smoothness_slider.step = 0.01
+	_smoothness_slider.custom_minimum_size = Vector2(340, 0)
+	_smoothness_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_smoothness_slider)
+
+	_smoothness_value = Label.new()
+	_smoothness_value.custom_minimum_size = Vector2(80, 0)
+	_smoothness_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_smoothness_value.add_theme_color_override("font_color", Color(0.66, 0.567, 0.702, 1))
+	row.add_child(_smoothness_value)
+
+
 func _connect_character_controls() -> void:
 	player_name_edit.text_changed.connect(_on_character_changed)
 	skin_tone_option.item_selected.connect(_on_skin_tone_selected)
 	body_color_picker.color_changed.connect(_on_character_color_changed)
 	accent_color_picker.color_changed.connect(_on_character_color_changed)
 	visor_color_picker.color_changed.connect(_on_character_color_changed)
+
 
 func _connect_settings_controls() -> void:
 	tab_gameplay.pressed.connect(func(): _show_settings_tab("gameplay"))
@@ -152,7 +181,9 @@ func _connect_settings_controls() -> void:
 	tab_controls.pressed.connect(func(): _show_settings_tab("controls"))
 
 	sensitivity_slider.value_changed.connect(_on_sensitivity_changed)
-	invert_y_check.toggled.connect(func(value: bool): _invert_y = value; _mark_settings_changed())
+	invert_y_check.toggled.connect(_on_invert_y_toggled)
+	_smoothing_check.toggled.connect(_on_smoothing_toggled)
+	_smoothness_slider.value_changed.connect(_on_smoothness_changed)
 	fullscreen_check.toggled.connect(_on_fullscreen_toggled)
 	borderless_check.toggled.connect(_on_borderless_toggled)
 	vsync_check.toggled.connect(_on_vsync_toggled)
@@ -174,44 +205,35 @@ func _connect_settings_controls() -> void:
 	btn_apply.pressed.connect(_on_apply_pressed)
 	btn_save.pressed.connect(_on_save_pressed)
 
+
 func _setup_character_options() -> void:
 	skin_tone_option.clear()
-	var names: Array[String] = ["Light", "Tan", "Brown", "Dark"]
-	for i in names.size():
-		skin_tone_option.add_item(names[i], i)
-	skin_tone_option.select(0)
+	for i in GameSettings.SKIN_TONE_LABELS.size():
+		skin_tone_option.add_item(GameSettings.SKIN_TONE_LABELS[i], i)
+
 
 func _setup_settings_options() -> void:
 	resolution_option.clear()
-	for resolution_size in RESOLUTIONS:
+	for resolution_size in GameSettings.RESOLUTIONS:
 		resolution_option.add_item("%d x %d" % [resolution_size.x, resolution_size.y])
 	fps_limit_option.clear()
-	for limit in FPS_LIMITS:
-		fps_limit_option.add_item("Unlimited" if limit == 0 else "%d FPS" % limit)
+	for i in GameSettings.FPS_LIMIT_LABELS.size():
+		fps_limit_option.add_item(GameSettings.FPS_LIMIT_LABELS[i])
 	quality_option.clear()
-	for label in ["Low", "Medium", "High", "Ultra"]:
+	for label in GameSettings.QUALITY_LABELS:
 		quality_option.add_item(label)
 	msaa_option.clear()
-	for value in MSAA_VALUES:
-		msaa_option.add_item("Disabled" if value == 0 else "MSAA x%d" % value)
+	for label in GameSettings.MSAA_LABELS:
+		msaa_option.add_item("Disabled" if label == "Off" else "MSAA x%s" % label)
 	shadow_option.clear()
-	for label in SHADOW_LABELS:
+	for label in GameSettings.SHADOW_LABELS:
 		shadow_option.add_item(label)
+
 
 func _build_controls_list() -> void:
 	for child in controls_list.get_children():
 		child.queue_free()
-	var bindings: Array[Array] = [
-		["Move", "W / A / S / D"],
-		["Look", "Mouse"],
-		["Jump", "Space"],
-		["Sprint", "Shift"],
-		["Crouch", "Ctrl"],
-		["Interact", "E"],
-		["Inventory", "Tab"],
-		["Pause", "Esc"]
-	]
-	for binding in bindings:
+	for binding in GameSettings.CONTROLS:
 		var row := HBoxContainer.new()
 		var action_label := Label.new()
 		action_label.text = str(binding[0])
@@ -223,6 +245,7 @@ func _build_controls_list() -> void:
 		row.add_child(action_label)
 		row.add_child(key_label)
 		controls_list.add_child(row)
+
 
 func _show_screen(screen_name: String) -> void:
 	main_screen.visible = screen_name == "main"
@@ -244,18 +267,30 @@ func _on_continue_pressed() -> void:
 	_save_settings()
 	_transition_to_game()
 
+
 func _on_play_pressed() -> void:
+	_sync_character_ui()
 	_show_screen("play")
 	player_name_edit.grab_focus()
 
+
 func _on_settings_pressed() -> void:
+	_refresh_ui_from_settings()
+	_update_setting_labels()
 	_show_screen("settings")
 
+
 func _on_quit_pressed() -> void:
+	GameSettings.save_settings()
 	get_tree().quit()
 
+
 func _on_back_to_main_pressed() -> void:
+	if settings_screen.visible:
+		_save_settings()
+		GameSettings.apply_all()
 	_show_screen("main")
+
 
 func _on_enter_zone_pressed() -> void:
 	var survivor_name := player_name_edit.text.strip_edges()
@@ -277,10 +312,16 @@ func _on_enter_zone_pressed() -> void:
 		"visor_color": visor_color_picker.color
 	}
 	get_tree().set_meta("paradiez_character", character_data)
+	GameSettings.player_name = survivor_name
+	GameSettings.skin_tone_index = skin_tone_option.selected
+	GameSettings.body_color = body_color_picker.color
+	GameSettings.accent_color = accent_color_picker.color
+	GameSettings.visor_color = visor_color_picker.color
 	SaveManager.pending_load = false
 	SaveManager.delete_save()
 	_save_settings()
 	_transition_to_game()
+
 
 func _transition_to_game() -> void:
 	screen_fade.visible = true
@@ -295,21 +336,28 @@ func _transition_to_game() -> void:
 			play_status.text = "Could not load the game scene."
 	)
 
+
 func _on_character_changed(_new_text: String) -> void:
 	_update_character_preview()
 
+
 func _on_skin_tone_selected(index: int) -> void:
-	if index >= 0 and index < SKIN_TONES.size():
-		preview_head.color = SKIN_TONES[index]
+	GameSettings.skin_tone_index = clampi(index, 0, GameSettings.SKIN_TONES.size() - 1)
+	_update_character_preview()
+
 
 func _on_character_color_changed(_color: Color) -> void:
+	GameSettings.body_color = body_color_picker.color
+	GameSettings.accent_color = accent_color_picker.color
+	GameSettings.visor_color = visor_color_picker.color
 	_update_character_preview()
+
 
 func _update_character_preview() -> void:
 	var display_name := player_name_edit.text.strip_edges()
 	preview_name.text = display_name if not display_name.is_empty() else "Survivor"
-	if skin_tone_option.selected >= 0 and skin_tone_option.selected < SKIN_TONES.size():
-		preview_head.color = SKIN_TONES[skin_tone_option.selected]
+	var skin_index := clampi(skin_tone_option.selected, 0, GameSettings.SKIN_TONES.size() - 1)
+	preview_head.color = GameSettings.SKIN_TONES[skin_index]
 	preview_body.color = body_color_picker.color
 	preview_left_arm.color = body_color_picker.color
 	preview_right_arm.color = body_color_picker.color
@@ -319,6 +367,15 @@ func _update_character_preview() -> void:
 	preview_left_foot.color = accent_color_picker.color.darkened(0.25)
 	preview_right_foot.color = accent_color_picker.color.darkened(0.25)
 	preview_visor.color = visor_color_picker.color
+
+
+func _sync_character_ui() -> void:
+	player_name_edit.text = GameSettings.player_name
+	skin_tone_option.select(clampi(GameSettings.skin_tone_index, 0, GameSettings.SKIN_TONE_LABELS.size() - 1))
+	body_color_picker.color = GameSettings.body_color
+	accent_color_picker.color = GameSettings.accent_color
+	visor_color_picker.color = GameSettings.visor_color
+
 
 func _show_settings_tab(tab_name: String) -> void:
 	_current_settings_tab = tab_name
@@ -333,231 +390,239 @@ func _show_settings_tab(tab_name: String) -> void:
 	tab_audio.add_theme_color_override("font_color", active_color if tab_name == "audio" else inactive_color)
 	tab_controls.add_theme_color_override("font_color", active_color if tab_name == "controls" else inactive_color)
 
-func _load_settings() -> void:
-	var err := _config.load(SETTINGS_FILE)
-	if err != OK:
-		_set_default_settings()
-		return
-	sensitivity_slider.set_value_no_signal(float(_config.get_value("gameplay", "sensitivity", 0.003)))
-	_invert_y = bool(_config.get_value("gameplay", "invert_y", false))
-	invert_y_check.set_pressed_no_signal(_invert_y)
 
-	fullscreen_check.set_pressed_no_signal(bool(_config.get_value("video", "fullscreen", false)))
-	borderless_check.set_pressed_no_signal(bool(_config.get_value("video", "borderless", false)))
-	vsync_check.set_pressed_no_signal(bool(_config.get_value("video", "vsync", true)))
-	_select_option_by_value(resolution_option, RESOLUTIONS, _config.get_value("video", "resolution", Vector2i(1920, 1080)))
-	_select_option_by_value(fps_limit_option, FPS_LIMITS, int(_config.get_value("video", "fps_limit", 144)))
-	quality_option.select(clampi(int(_config.get_value("video", "quality", 2)), 0, 3))
-	_select_option_by_value(msaa_option, MSAA_VALUES, int(_config.get_value("video", "msaa", 4)))
-	fxaa_check.set_pressed_no_signal(bool(_config.get_value("video", "fxaa", true)))
-	ssao_check.set_pressed_no_signal(bool(_config.get_value("video", "ssao", true)))
-	shadow_option.select(clampi(int(_config.get_value("video", "shadow", 2)), 0, 3))
-	render_scale_slider.set_value_no_signal(float(_config.get_value("video", "render_scale", 1.0)))
+func _refresh_ui_from_settings() -> void:
+	sensitivity_slider.set_value_no_signal(clampf(GameSettings.mouse_sensitivity, sensitivity_slider.min_value, sensitivity_slider.max_value))
+	invert_y_check.set_pressed_no_signal(GameSettings.invert_y)
+	_smoothing_check.set_pressed_no_signal(GameSettings.mouse_smoothing_enabled)
+	_smoothness_slider.set_value_no_signal(GameSettings.mouse_smoothness)
 
-	master_slider.set_value_no_signal(float(_config.get_value("audio", "master", 1.0)))
-	music_slider.set_value_no_signal(float(_config.get_value("audio", "music", 0.8)))
-	sfx_slider.set_value_no_signal(float(_config.get_value("audio", "sfx", 0.8)))
-	ambient_slider.set_value_no_signal(float(_config.get_value("audio", "ambient", 0.8)))
+	fullscreen_check.set_pressed_no_signal(GameSettings.fullscreen)
+	borderless_check.set_pressed_no_signal(GameSettings.borderless)
+	vsync_check.set_pressed_no_signal(GameSettings.vsync)
+	resolution_option.select(clampi(GameSettings.resolution_index, 0, GameSettings.RESOLUTIONS.size() - 1))
+	fps_limit_option.select(clampi(GameSettings.fps_limit_index, 0, GameSettings.FPS_LIMITS.size() - 1))
+	quality_option.select(clampi(GameSettings.overall_quality, 0, GameSettings.QUALITY_LABELS.size() - 1))
+	msaa_option.select(clampi(GameSettings.msaa_index, 0, GameSettings.MSAA_LABELS.size() - 1))
+	fxaa_check.set_pressed_no_signal(GameSettings.fxaa_enabled)
+	ssao_check.set_pressed_no_signal(GameSettings.ssao_enabled)
+	shadow_option.select(clampi(GameSettings.shadow_quality, 0, GameSettings.SHADOW_LABELS.size() - 1))
+	render_scale_slider.set_value_no_signal(GameSettings.render_scale)
 
-func _set_default_settings() -> void:
-	sensitivity_slider.set_value_no_signal(0.003)
-	_invert_y = false
-	invert_y_check.set_pressed_no_signal(false)
-	fullscreen_check.set_pressed_no_signal(false)
-	borderless_check.set_pressed_no_signal(false)
-	vsync_check.set_pressed_no_signal(true)
-	_select_option_by_value(resolution_option, RESOLUTIONS, Vector2i(1920, 1080))
-	_select_option_by_value(fps_limit_option, FPS_LIMITS, 144)
-	quality_option.select(2)
-	_select_option_by_value(msaa_option, MSAA_VALUES, 4)
-	fxaa_check.set_pressed_no_signal(true)
-	ssao_check.set_pressed_no_signal(true)
-	shadow_option.select(2)
-	render_scale_slider.set_value_no_signal(1.0)
-	master_slider.set_value_no_signal(1.0)
-	music_slider.set_value_no_signal(0.8)
-	sfx_slider.set_value_no_signal(0.8)
-	ambient_slider.set_value_no_signal(0.8)
+	master_slider.set_value_no_signal(GameSettings.master_volume)
+	music_slider.set_value_no_signal(GameSettings.music_volume)
+	sfx_slider.set_value_no_signal(GameSettings.sfx_volume)
+	ambient_slider.set_value_no_signal(GameSettings.ambient_volume)
 
-func _select_option_by_value(option: OptionButton, values: Array, target: Variant) -> void:
-	for i in values.size():
-		if values[i] == target:
-			option.select(i)
-			return
-	option.select(0)
+	_sync_character_ui()
+
 
 func _save_settings() -> void:
-	_config.set_value("gameplay", "sensitivity", sensitivity_slider.value)
-	_config.set_value("gameplay", "invert_y", _invert_y)
-	_config.set_value("video", "fullscreen", fullscreen_check.button_pressed)
-	_config.set_value("video", "borderless", borderless_check.button_pressed)
-	_config.set_value("video", "vsync", vsync_check.button_pressed)
-	_config.set_value("video", "resolution", RESOLUTIONS[resolution_option.selected])
-	_config.set_value("video", "fps_limit", FPS_LIMITS[fps_limit_option.selected])
-	_config.set_value("video", "quality", quality_option.selected)
-	_config.set_value("video", "msaa", MSAA_VALUES[msaa_option.selected])
-	_config.set_value("video", "fxaa", fxaa_check.button_pressed)
-	_config.set_value("video", "ssao", ssao_check.button_pressed)
-	_config.set_value("video", "shadow", shadow_option.selected)
-	_config.set_value("video", "render_scale", render_scale_slider.value)
-	_config.set_value("audio", "master", master_slider.value)
-	_config.set_value("audio", "music", music_slider.value)
-	_config.set_value("audio", "sfx", sfx_slider.value)
-	_config.set_value("audio", "ambient", ambient_slider.value)
-	var err := _config.save(SETTINGS_FILE)
-	if err != OK:
-		push_error("Could not save settings. Error code: %s" % err)
+	GameSettings.mouse_sensitivity = sensitivity_slider.value
+	GameSettings.invert_y = invert_y_check.button_pressed
+	GameSettings.mouse_smoothing_enabled = _smoothing_check.button_pressed
+	GameSettings.mouse_smoothness = _smoothness_slider.value
+
+	GameSettings.fullscreen = fullscreen_check.button_pressed
+	GameSettings.borderless = borderless_check.button_pressed
+	GameSettings.vsync = vsync_check.button_pressed
+	GameSettings.resolution_index = resolution_option.selected
+	GameSettings.fps_limit_index = fps_limit_option.selected
+	GameSettings.overall_quality = quality_option.selected
+	GameSettings.msaa_index = msaa_option.selected
+	GameSettings.fxaa_enabled = fxaa_check.button_pressed
+	GameSettings.ssao_enabled = ssao_check.button_pressed
+	GameSettings.shadow_quality = shadow_option.selected
+	GameSettings.render_scale = render_scale_slider.value
+
+	GameSettings.master_volume = master_slider.value
+	GameSettings.music_volume = music_slider.value
+	GameSettings.sfx_volume = sfx_slider.value
+	GameSettings.ambient_volume = ambient_slider.value
+
+	var survivor_name := player_name_edit.text.strip_edges()
+	GameSettings.player_name = survivor_name if not survivor_name.is_empty() else "Survivor"
+	GameSettings.skin_tone_index = skin_tone_option.selected
+	GameSettings.body_color = body_color_picker.color
+	GameSettings.accent_color = accent_color_picker.color
+	GameSettings.visor_color = visor_color_picker.color
+	GameSettings.save_settings()
+
 
 func _on_save_pressed() -> void:
-	_apply_video_settings()
-	_apply_audio_settings()
 	_save_settings()
+	GameSettings.apply_all()
+	_update_setting_labels()
+	_update_character_preview()
 	settings_status.text = "Settings saved."
 
+
 func _on_apply_pressed() -> void:
-	_apply_video_settings()
-	_apply_audio_settings()
-	settings_status.text = "Settings applied. Save to keep them."
+	_save_settings()
+	GameSettings.apply_all()
+	_update_setting_labels()
+	settings_status.text = "Settings applied and saved."
+
 
 func _on_reset_pressed() -> void:
-	_set_default_settings()
+	GameSettings.reset_to_defaults()
+	GameSettings.apply_all()
+	_refresh_ui_from_settings()
 	_update_setting_labels()
-	_apply_video_settings()
-	_apply_audio_settings()
-	settings_status.text = "Defaults restored. Press Save to keep them."
+	settings_status.text = "Defaults restored."
+
 
 func _mark_settings_changed() -> void:
 	settings_status.text = "Unsaved changes"
 
+
 func _update_setting_labels() -> void:
 	sensitivity_value.text = "%.4f" % sensitivity_slider.value
+	_smoothness_value.text = "%d%%" % roundi(_smoothness_slider.value * 100.0)
 	render_scale_value.text = "%d%%" % roundi(render_scale_slider.value * 100.0)
 	master_value.text = "%d%%" % roundi(master_slider.value * 100.0)
 	music_value.text = "%d%%" % roundi(music_slider.value * 100.0)
 	sfx_value.text = "%d%%" % roundi(sfx_slider.value * 100.0)
 	ambient_value.text = "%d%%" % roundi(ambient_slider.value * 100.0)
 
+
 func _on_sensitivity_changed(value: float) -> void:
+	GameSettings.mouse_sensitivity = value
 	sensitivity_value.text = "%.4f" % value
 	_mark_settings_changed()
 
-func _on_render_scale_changed(value: float) -> void:
-	render_scale_value.text = "%d%%" % roundi(value * 100.0)
+
+func _on_invert_y_toggled(value: bool) -> void:
+	GameSettings.invert_y = value
 	_mark_settings_changed()
+
+
+func _on_smoothing_toggled(value: bool) -> void:
+	GameSettings.mouse_smoothing_enabled = value
+	_mark_settings_changed()
+
+
+func _on_smoothness_changed(value: float) -> void:
+	GameSettings.mouse_smoothness = value
+	_smoothness_value.text = "%d%%" % roundi(value * 100.0)
+	_mark_settings_changed()
+
+
+func _on_render_scale_changed(value: float) -> void:
+	GameSettings.render_scale = value
+	render_scale_value.text = "%d%%" % roundi(value * 100.0)
+	GameSettings.apply_quality()
+	_mark_settings_changed()
+
 
 func _on_master_volume_changed(value: float) -> void:
+	GameSettings.master_volume = value
 	master_value.text = "%d%%" % roundi(value * 100.0)
-	_apply_bus_volume("Master", value)
+	GameSettings.apply_audio()
 	_mark_settings_changed()
+
 
 func _on_music_volume_changed(value: float) -> void:
+	GameSettings.music_volume = value
 	music_value.text = "%d%%" % roundi(value * 100.0)
-	_apply_bus_volume("Music", value)
+	GameSettings.apply_audio()
 	_mark_settings_changed()
+
 
 func _on_sfx_volume_changed(value: float) -> void:
+	GameSettings.sfx_volume = value
 	sfx_value.text = "%d%%" % roundi(value * 100.0)
-	_apply_bus_volume("SFX", value)
+	GameSettings.apply_audio()
 	_mark_settings_changed()
+
 
 func _on_ambient_volume_changed(value: float) -> void:
+	GameSettings.ambient_volume = value
 	ambient_value.text = "%d%%" % roundi(value * 100.0)
-	_apply_bus_volume("Ambient", value)
+	GameSettings.apply_audio()
 	_mark_settings_changed()
 
-func _apply_bus_volume(bus_name: String, linear_value: float) -> void:
-	var bus_index := AudioServer.get_bus_index(bus_name)
-	if bus_index < 0:
-		return
-	AudioServer.set_bus_mute(bus_index, linear_value <= 0.001)
-	AudioServer.set_bus_volume_db(bus_index, linear_to_db(maxf(linear_value, 0.001)))
-
-func _apply_audio_settings() -> void:
-	_apply_bus_volume("Master", master_slider.value)
-	_apply_bus_volume("Music", music_slider.value)
-	_apply_bus_volume("SFX", sfx_slider.value)
-	_apply_bus_volume("Ambient", ambient_slider.value)
 
 func _on_fullscreen_toggled(enabled: bool) -> void:
+	GameSettings.fullscreen = enabled
 	if enabled:
+		GameSettings.borderless = false
 		borderless_check.set_pressed_no_signal(false)
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	else:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	GameSettings.apply_video()
 	_mark_settings_changed()
+
 
 func _on_borderless_toggled(enabled: bool) -> void:
+	GameSettings.borderless = enabled
 	if enabled:
+		GameSettings.fullscreen = false
 		fullscreen_check.set_pressed_no_signal(false)
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
-	else:
-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	GameSettings.apply_video()
 	_mark_settings_changed()
+
 
 func _on_vsync_toggled(enabled: bool) -> void:
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if enabled else DisplayServer.VSYNC_DISABLED)
+	GameSettings.vsync = enabled
+	GameSettings.apply_video()
 	_mark_settings_changed()
+
 
 func _on_resolution_selected(index: int) -> void:
-	if index >= 0 and index < RESOLUTIONS.size():
-		if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
-			DisplayServer.window_set_size(RESOLUTIONS[index])
+	GameSettings.resolution_index = clampi(index, 0, GameSettings.RESOLUTIONS.size() - 1)
+	GameSettings.apply_video()
 	_mark_settings_changed()
+
 
 func _on_fps_limit_selected(index: int) -> void:
-	if index >= 0 and index < FPS_LIMITS.size():
-		Engine.max_fps = FPS_LIMITS[index]
+	GameSettings.fps_limit_index = clampi(index, 0, GameSettings.FPS_LIMITS.size() - 1)
+	GameSettings.apply_video()
 	_mark_settings_changed()
 
-func _on_quality_selected(_index: int) -> void:
-	# Project-wide rendering quality is intentionally not forced here.
-	# Use this selection as a preset hook when the project's renderer settings are finalized.
+
+func _on_quality_selected(index: int) -> void:
+	GameSettings.apply_quality_preset(index)
+	_refresh_ui_from_settings()
+	_update_setting_labels()
 	_mark_settings_changed()
+
 
 func _on_msaa_selected(index: int) -> void:
-	var values := [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_8X]
-	get_viewport().msaa_3d = values[clampi(index, 0, values.size() - 1)]
+	GameSettings.msaa_index = clampi(index, 0, GameSettings.MSAA_LABELS.size() - 1)
+	GameSettings.apply_quality()
 	_mark_settings_changed()
+
 
 func _on_fxaa_toggled(enabled: bool) -> void:
-	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if enabled else Viewport.SCREEN_SPACE_AA_DISABLED
+	GameSettings.fxaa_enabled = enabled
+	GameSettings.apply_quality()
 	_mark_settings_changed()
+
 
 func _on_ssao_toggled(enabled: bool) -> void:
-	# SSAO is controlled by the active WorldEnvironment; this checkbox is a saved preference hook.
-	_settings_data["ssao"] = enabled
+	GameSettings.ssao_enabled = enabled
+	GameSettings.apply_quality()
 	_mark_settings_changed()
 
-func _on_shadow_selected(_index: int) -> void:
-	# Shadow quality is a saved preset hook; apply project-specific shadow settings here.
+
+func _on_shadow_selected(index: int) -> void:
+	GameSettings.shadow_quality = clampi(index, 0, GameSettings.SHADOW_LABELS.size() - 1)
+	GameSettings.apply_quality()
 	_mark_settings_changed()
 
-func _apply_video_settings() -> void:
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_check.button_pressed else DisplayServer.VSYNC_DISABLED)
-	Engine.max_fps = FPS_LIMITS[clampi(fps_limit_option.selected, 0, FPS_LIMITS.size() - 1)]
-	if fullscreen_check.button_pressed:
-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-	elif borderless_check.button_pressed:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
-	else:
-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-		DisplayServer.window_set_size(RESOLUTIONS[clampi(resolution_option.selected, 0, RESOLUTIONS.size() - 1)])
-	get_viewport().msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_8X][clampi(msaa_option.selected, 0, 3)]
-	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if fxaa_check.button_pressed else Viewport.SCREEN_SPACE_AA_DISABLED
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if settings_screen.visible or play_screen.visible:
+			if settings_screen.visible:
+				_save_settings()
+				GameSettings.apply_all()
 			_show_screen("main")
 			get_viewport().set_input_as_handled()
 
+
 func get_mouse_sensitivity() -> float:
-	return sensitivity_slider.value
+	return GameSettings.mouse_sensitivity
+
 
 func is_mouse_y_inverted() -> bool:
-	return _invert_y
+	return GameSettings.invert_y

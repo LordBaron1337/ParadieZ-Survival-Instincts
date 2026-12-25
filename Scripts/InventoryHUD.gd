@@ -68,8 +68,20 @@ func _connect_manager() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
 		_fit_console()
-	elif what == NOTIFICATION_VISIBILITY_CHANGED and visible and is_inside_tree():
-		play_open_animation()
+	elif what == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
+		_set_preview_active(visible)
+		if visible:
+			play_open_animation()
+
+
+func _set_preview_active(active: bool) -> void:
+	if character_preview == null:
+		return
+	var viewport := character_preview.get_viewport() as SubViewport
+	if viewport != null:
+		viewport.render_target_update_mode = (
+			SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED
+		)
 
 
 func _fit_console() -> void:

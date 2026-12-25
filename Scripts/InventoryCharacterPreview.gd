@@ -6,11 +6,11 @@ extends Node3D
 ## inside its own SubViewport. No item icons or flat icon planes are displayed here.
 ## Equipment changes are picked up live from InventoryManager and from the live player.
 
-const PLAYER_MODEL_PATH: String = "res://Assets/Characters/hiker-rigged.glb"
-const PLAYER_PBR_MATERIAL: String = "res://Assets/Characters/PBR/hiker_pbr.tres"
+const PLAYER_MODEL_PATH: String = "res://SurvivalCharacter/Character/survival_character.tscn"
+const PLAYER_PBR_MATERIAL: String = "res://SurvivalCharacter/Materials/survival_character_pbr.tres"
 const POLL_INTERVAL: float = 0.15
 const EXCLUDED_PLAYER_CHILDREN: Array[String] = [
-	"CollisionShape3D", "CameraPivot", "PlayerStats", "InventorySystem", "hiker_rigged"
+	"CollisionShape3D", "CameraPivot", "PlayerStats", "InventorySystem", "hiker_rigged", "SurvivalEquip"
 ]
 const EQUIPMENT_CATEGORIES: Array[String] = [
 	"Tool", "Weapon", "Equipment", "Armor", "Gear", "Clothing"
@@ -41,10 +41,6 @@ var _gear_tween: Tween = null
 
 
 func _ready() -> void:
-	var viewport := get_viewport() as SubViewport
-	if viewport != null:
-		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-
 	_build_environment()
 	_build_lights()
 	_build_plinth()
@@ -52,14 +48,15 @@ func _ready() -> void:
 	_camera = get_parent().get_node_or_null("PreviewCamera") as Camera3D
 	if _camera != null:
 		_camera.current = true
-		_camera.position = Vector3(0.95, 1.15, 2.45)
-		_camera.look_at(Vector3(0.0, 0.9, 0.0), Vector3.UP)
-		_camera.fov = 42.0
+		_camera.position = Vector3(0.9, 1.3, 3.2)
+		_camera.look_at(Vector3(0.0, 0.92, 0.0), Vector3.UP)
+		_camera.fov = 40.0
 		_camera.near = 0.1
 		_camera.far = 50.0
 
 	_rig = Node3D.new()
 	_rig.name = "CharacterTurntable"
+	_rig.rotation.y = PI
 	add_child(_rig)
 
 	_load_character()
@@ -70,7 +67,7 @@ func _process(delta: float) -> void:
 	_elapsed += delta
 	if is_instance_valid(_rig):
 		# Slow, restrained inspection turn so the silhouette stays readable.
-		_rig.rotation.y = sin(_elapsed * 0.42) * deg_to_rad(17.0)
+		_rig.rotation.y = PI + sin(_elapsed * 0.42) * deg_to_rad(17.0)
 
 	_poll_timer += delta
 	if _poll_timer >= POLL_INTERVAL:

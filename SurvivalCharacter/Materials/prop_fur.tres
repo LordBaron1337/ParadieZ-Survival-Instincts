@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "prop_fur"
+albedo_color = Color(0.740000, 0.620000, 0.450000, 1)
+metallic = 0.000000
+roughness = 0.950000

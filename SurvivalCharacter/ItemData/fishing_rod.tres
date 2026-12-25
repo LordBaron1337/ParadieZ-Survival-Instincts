@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SurvivalItemResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://SurvivalCharacter/ItemData/survival_item.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://SurvivalCharacter/Icons/icon_fishing_rod.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = "fishing_rod"
+name = "Fishing Rod"
+description = "A simple rod with line and hook. Catches fish."
+icon = ExtResource("2_icon")
+max_stack = 1
+weight = 0.8
+category = "Tool"
+equip_slot = "right_hand"
+warmth = 0.0
+protection = 0.0
+durability = 80
+storage_space = 0
+model_scene = "res://SurvivalCharacter/Tools/fishing_rod.tscn"

@@ -1,0 +1,3237 @@
+diff --git a/.gitignore b/.gitignore
+index 0af181c..7c526c3 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,3 +1,6 @@
+ # Godot 4+ specific ignores
+ .godot/
+ /android/
++
++# Local agent worktrees
++.worktrees/
+diff --git a/Entities/Player/player.gd b/Entities/Player/player.gd
+index dc72039..980997c 100644
+--- a/Entities/Player/player.gd
++++ b/Entities/Player/player.gd
+@@ -9,6 +9,9 @@ extends CharacterBody3D
+ @export_group("Bewegung")
+ @export var speed: float = 5.0
+ @export var sprint_speed: float = 8.0
++@export var crouch_speed: float = 0.95
++@export var strafe_speed: float = 0.9
++@export var walk_speed: float = 1.6
+ @export var jump_velocity: float = 4.5
+ 
+ @export_group("Kamera")
+@@ -31,6 +34,122 @@ extends CharacterBody3D
+ @export var run_blend_time: float = 0.16
+ @export var jump_blend_time: float = 0.1
+ @export var land_blend_time: float = 0.08
++@export var crouch_blend_time: float = 0.14
++@export var action_blend_time: float = 0.18
++
++
++# =============================================================
++# ANIMATIONSDATEN (Quaternius Universal Animation Library)
++# =============================================================
++
++const Retarget := preload("res://Scripts/QuaterniusAnimationHandler_final.gd")
++const BAKED_ANIM_LIBRARY := "res://Entities/Player/Animations/PlayerAnimationLibrary.res"
++
++# Locomotion / jump state -> clip name in the player AnimationPlayer.
++const STATE_CLIPS := {
++	"idle": "Idle",
++	"walk": "Walk",
++	"jog": "Jog_Fwd",
++	"sprint": "Sprint",
++	"strafe_left": "strafe_left",
++	"strafe_right": "strafe_right",
++	"crouch_down": "Crouch_Idle",
++	"crouch_idle": "Crouch_Idle",
++	"crouch_walk": "Crouch_Fwd",
++	"crouch_up": "Idle",
++	"jump_start": "Jump_Start",
++	"jump": "Jump",
++	"jump_land": "Jump_Land",
++}
++# Ground speed each locomotion clip is authored for at playback 1.0
++# (measured from the planted foot of the retargeted clip).
++const CLIP_GROUND_SPEED := {
++	"walk": 0.9,
++	"jog": 5.2,
++	"sprint": 6.3,
++	"crouch_walk": 0.55,
++	"strafe_left": 0.65,
++	"strafe_right": 0.65,
++}
++const CROUCH_TRANSITION_TIME := 0.3
++const JUMP_LAND_CANCEL_TIME := 0.55
++
++# Action keys for the remaining library clips.
++# Stances stay active until the key is pressed again or the player moves:
++#   J sit, K sword, L pistol, M spell, B fists (F attack, R aim, O alt attack, P reload).
++# Loops toggle with the same key (or end when the player moves):
++#   G dance, 1 talk, 2 torch, 3 driving, 4 push, 5 formal walk, 6 swim, T T-pose.
++# One-shots play once and return to locomotion: U interact, X pick up, H hit chest,
++#   Z hit head, Q roll, N roll (root motion clip), C kneeling fix, V death.
++const ATTACK_KEY := KEY_F
++const AIM_KEY := KEY_R
++const ALT_ATTACK_KEY := KEY_O
++const RELOAD_KEY := KEY_P
++const STANCE_KEYS := {
++	KEY_J: "sit",
++	KEY_K: "sword",
++	KEY_L: "pistol",
++	KEY_M: "spell",
++	KEY_B: "punch",
++}
++const STANCES := {
++	"sit": {
++		"enter": ["Sitting_Enter"],
++		"idle": "Sitting_Idle",
++		"move_loop": "Sitting_Talking",
++		"exit": ["Sitting_Exit"],
++		"cancel_on_move": false,
++	},
++	"sword": {
++		"enter": [],
++		"idle": "Sword_Idle",
++		"attack": ["Sword_Attack"],
++		"cancel_on_move": true,
++	},
++	"pistol": {
++		"enter": [],
++		"idle": "Pistol_Idle",
++		"attack": ["Pistol_Shoot"],
++		"aim_cycle": ["Pistol_Aim_Neutral", "Pistol_Aim_Up", "Pistol_Aim_Down", "Pistol_Idle"],
++		"cancel_on_move": true,
++	},
++	"spell": {
++		"enter": ["Spell_Simple_Enter"],
++		"idle": "Spell_Simple_Idle",
++		"attack": ["Spell_Simple_Shoot"],
++		"exit": ["Spell_Simple_Exit"],
++		"cancel_on_move": true,
++	},
++	"punch": {
++		"enter": ["Punch_Enter"],
++		"idle": "",
++		"attack": ["Punch_Jab", "Punch_Cross"],
++		"cancel_on_move": true,
++	},
++}
++const LOOP_ACTION_KEYS := {
++	KEY_G: "Dance",
++	KEY_1: "Idle_Talking",
++	KEY_2: "Idle_Torch",
++	KEY_3: "Driving",
++	KEY_4: "Push",
++	KEY_5: "Walk_Formal",
++	KEY_6: "Swim_Idle",
++	KEY_T: "A_TPose",
++}
++const LOOP_ACTION_MOVE := {
++	KEY_6: "Swim_Fwd",
++}
++const ONESHOT_ACTION_KEYS := {
++	KEY_U: {"clip": "Interact", "cancel_on_move": true},
++	KEY_X: {"clip": "PickUp_Table"},
++	KEY_H: {"clip": "Hit_Chest"},
++	KEY_Z: {"clip": "Hit_Head"},
++	KEY_Q: {"clip": "Roll"},
++	KEY_N: {"clip": "Roll_RM"},
++	KEY_C: {"clip": "Fixing_Kneeling"},
++	KEY_V: {"clip": "Death01", "hold": 0.8},
++}
+ 
+ 
+ # =============================================================
+@@ -59,12 +178,28 @@ var _camera_bob_phase: float = 0.0
+ 
+ var _anim_state: String = "idle"
+ var _was_on_floor: bool = true
++var _has_grounded: bool = false
+ var _jump_takeoff_timer: float = 0.0
+-var _airborne_time: float = 0.0
++var _crouch_wanted: bool = false
++var _crouch_timer: float = 0.0
++var _move_input: Vector2 = Vector2.ZERO
++var _crouch_cam_offset: float = 0.0
+ var _land_recover_timer: float = 0.0
+-var _landing_impact: float = 0.0
+-var _last_vertical_speed: float = 0.0
+ var _rest_poses: Dictionary = {}
++var _rest_global_basis: Dictionary = {}
++
++# Action / stance layer (library clips outside locomotion).
++var _action_phase: String = ""
++var _action_stance: String = ""
++var _action_clip: String = ""
++var _action_loop: String = ""
++var _action_move_loop: String = ""
++var _action_queue: Array = []
++var _action_cancel_move: bool = true
++var _action_hold: float = 0.0
++var _action_hold_left: float = 0.0
++var _action_step: int = 0
++var _action_aim: int = 0
+ 
+ var _interact_target: Node = null
+ var _prompt_panel: PanelContainer = null
+@@ -89,12 +224,6 @@ func _ready() -> void:
+ 	if inventory_system == null:
+ 		push_warning("InventorySystem wurde nicht als direktes Kind von Player gefunden.")
+ 
+-	# Die importierten Clips des Hiker-Modells loopen (Standard ist einmalig).
+-	if anim_player != null:
+-		for anim_name in ["walk", "run"]:
+-			if anim_player.has_animation(anim_name):
+-				anim_player.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
+-
+ 	_setup_extra_animations()
+ 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+ 
+@@ -182,9 +311,20 @@ func _input(event: InputEvent) -> void:
+ 
+ 	# SPRINGEN: ausschließlich Leertaste.
+ 	if event is InputEventKey:
+-		if event.physical_keycode == KEY_SPACE:
+-			if event.pressed and not event.echo:
++		if event.physical_keycode == KEY_SPACE and event.pressed and not event.echo:
++			if _action_stance == "sit":
++				_stance_exit()
++			elif not _action_is_active():
+ 				_jump_requested = true
++		# HOCKE: Strg schaltet die Hocke um (nur am Boden).
++		if event.physical_keycode == KEY_CTRL and event.pressed and not event.echo:
++			if _action_stance == "sit":
++				_stance_exit()
++			elif is_on_floor() and not _crouch_transition_locked() and not _action_is_active():
++				_crouch_wanted = not _crouch_wanted
++		# Aktions- und Stance-Tasten (weitere Bibliotheksclips).
++		if event.pressed and not event.echo:
++			_handle_action_key(event.physical_keycode)
+ 
+ 	# INTERACT: gather the resource node in range.
+ 	if event.is_action_pressed("interact") and not event.is_echo():
+@@ -309,29 +449,25 @@ func _physics_process(delta: float) -> void:
+ 		velocity = Vector3.ZERO
+ 		is_sprinting = false
+ 		_jump_requested = false
++		_crouch_wanted = false
+ 		_anim_state = "idle"
++		_end_action()
+ 		if anim_player != null:
+ 			anim_player.speed_scale = 1.0
+-		_play_anim("idle", idle_blend_time)
++		_play_anim(STATE_CLIPS["idle"], idle_blend_time)
+ 		move_and_slide()
+ 		return
+ 
+-	# LANDING-IMPACT erfassen (vor move_and_slide ist velocity.y noch die Fallgeschwindigkeit)
+-	if not is_on_floor():
+-		_last_vertical_speed = velocity.y
+-
+ 	# SCHWERKRAFT
+ 	if not is_on_floor():
+ 		velocity.y -= gravity * delta
+ 
+-	# SPRINGEN
+-	if _jump_requested and is_on_floor():
++	# SPRINGEN (nicht aus der Hocke heraus).
++	if _jump_requested and is_on_floor() and not _crouch_wanted and not _anim_state.begins_with("crouch") and not _action_is_active():
+ 		velocity.y = jump_velocity
+ 		_anim_state = "jump_start"
+ 		_jump_takeoff_timer = 0.14
+-		_airborne_time = 0.0
+ 		_land_recover_timer = 0.0
+-		_landing_impact = 0.0
+ 
+ 	_jump_requested = false
+ 
+@@ -343,6 +479,18 @@ func _physics_process(delta: float) -> void:
+         "move_down"
+ 	)
+ 
++	# Rohe Bewegungsrichtung merken (auch währen des Aufstehens für die Animationswahl).
++	_move_input = input_dir
++
++	# In der Hocke darf der Spieler langsam gehen. Nur während des Auf- oder
++	# Abtauchens (crouch_down / crouch_up) steht er kurz still.
++	if _anim_state == "crouch_down" or _anim_state == "crouch_up":
++		input_dir = Vector2.ZERO
++
++	# Während einer Aktion (Sitzen, Angriff, Emote ...) steht der Spieler still.
++	if _action_is_active():
++		input_dir = Vector2.ZERO
++
+ 	# RICHTUNG RELATIV ZUM SPIELER
+ 	var direction := (
+ 		transform.basis * Vector3(
+@@ -357,6 +505,8 @@ func _physics_process(delta: float) -> void:
+ 		Input.is_action_pressed("sprint")
+ 		and direction.length() > 0.1
+ 		and is_on_floor()
++		and not _crouch_wanted
++		and not _anim_state.begins_with("crouch")
+ 	)
+ 
+ 	is_sprinting = wants_sprint and stats.can_sprint()
+@@ -366,11 +516,30 @@ func _physics_process(delta: float) -> void:
+ 	if is_sprinting and not stats.can_sprint():
+ 		is_sprinting = false
+ 
+-	# GESCHWINDIGKEIT
++	# Seitliche Bewegung nutzt die eigenen Strafe-Zyklen mit passendem Tempo,
++	# damit die plantenden Füße nicht rutschen.
++	var strafe_input := (
++		not _crouch_wanted
++		and not _anim_state.begins_with("crouch")
++		and absf(_move_input.x) > 0.6
++		and absf(_move_input.x) > absf(_move_input.y) * 1.25
++	)
++	var walk_input := (
++		not _crouch_wanted
++		and not _anim_state.begins_with("crouch")
++		and Input.is_action_pressed("walk")
++		and not strafe_input
++	)
+ 	var current_speed := (
+-		sprint_speed if is_sprinting else speed
++		crouch_speed if (_crouch_wanted or _anim_state.begins_with("crouch"))
++		else (strafe_speed if (strafe_input or _anim_state.begins_with("strafe"))
++		else (sprint_speed if is_sprinting
++		else (walk_speed if walk_input else speed)))
+ 	)
+ 
++	# Abbremsen nie mit der kleinen Hock-Geschwindigkeit, damit der Spieler
++	# beim Abtauchen oder Stehenbleiben schnell und sauber zur Ruhe kommt.
++	var stop_speed := maxf(current_speed, speed)
+ 	if direction.length() > 0.0:
+ 		velocity.x = direction.x * current_speed
+ 		velocity.z = direction.z * current_speed
+@@ -378,13 +547,13 @@ func _physics_process(delta: float) -> void:
+ 		velocity.x = move_toward(
+ 			velocity.x,
+ 			0.0,
+-			current_speed
++			stop_speed
+ 		)
+ 
+ 		velocity.z = move_toward(
+ 			velocity.z,
+ 			0.0,
+-			current_speed
++			stop_speed
+ 		)
+ 
+ 	move_and_slide()
+@@ -401,6 +570,7 @@ func _setup_extra_animations() -> void:
+ 		return
+ 
+ 	_rest_poses.clear()
++	_rest_global_basis.clear()
+ 	for i in range(skeleton.get_bone_count()):
+ 		var bone_name := skeleton.get_bone_name(i)
+ 		var rest := skeleton.get_bone_rest(i)
+@@ -408,6 +578,12 @@ func _setup_extra_animations() -> void:
+ 			"pos": rest.origin,
+ 			"rot": rest.basis.get_rotation_quaternion()
+ 		}
++		var parent_idx := skeleton.get_bone_parent(i)
++		if parent_idx >= 0:
++			var parent_name := skeleton.get_bone_name(parent_idx)
++			_rest_global_basis[bone_name] = (_rest_global_basis[parent_name] as Basis) * rest.basis
++		else:
++			_rest_global_basis[bone_name] = rest.basis
+ 
+ 	# Use the same track path root as imported clips.
+ 	var skel_path := String(anim_player.root_node).trim_prefix("./")
+@@ -419,12 +595,30 @@ func _setup_extra_animations() -> void:
+ 	if rel != "":
+ 		skel_path = rel
+ 
+-	_ensure_anim("idle", _build_idle_anim(skel_path), Animation.LOOP_LINEAR)
+-	_ensure_anim("jump_start", _build_jump_start_anim(skel_path), Animation.LOOP_NONE)
+-	_ensure_anim("jump", _build_jump_air_anim(skel_path), Animation.LOOP_LINEAR)
+-	_ensure_anim("jump_land", _build_jump_land_anim(skel_path, 1.0), Animation.LOOP_NONE)
+-	_ensure_anim("jump_land_hard", _build_jump_land_anim(skel_path, 1.7), Animation.LOOP_NONE)
+-	_ensure_anim("jump_end", _build_jump_end_anim(skel_path), Animation.LOOP_NONE)
++	# 1. Retargeted Quaternius library clips (Idle, Walk, Jog_Fwd, Sprint, Crouch_*,
++	#    Jump*, Sit*, Sword*, Pistol*, Spell*, Punch*, ...). They are pre-baked to
++	#    BAKED_ANIM_LIBRARY; if that file is missing they are built once at load time
++	#    from the clips in res://Godot (see Scripts/QuaterniusAnimationHandler_final.gd).
++	var lib: AnimationLibrary = null
++	if ResourceLoader.exists(BAKED_ANIM_LIBRARY):
++		lib = load(BAKED_ANIM_LIBRARY) as AnimationLibrary
++	if lib == null or lib.get_animation_list().is_empty():
++		lib = Retarget.build_library(skeleton, skel_path)
++	if lib != null:
++		for clip_name in lib.get_animation_list():
++			var clip: Animation = lib.get_animation(clip_name)
++			_ensure_anim(clip_name, clip, clip.loop_mode)
++
++	# 2. The old hiker walk/run clips are replaced by Walk / Jog_Fwd / Sprint.
++	var default_lib := anim_player.get_animation_library("")
++	if default_lib != null:
++		for old_name in ["walk", "run"]:
++			if default_lib.has_animation(old_name):
++				default_lib.remove_animation(old_name)
++
++	# 3. The library has no side-step clip, so the strafe cycles stay procedural.
++	_ensure_anim("strafe_left", _build_strafe_anim(skel_path, -1.0), Animation.LOOP_LINEAR)
++	_ensure_anim("strafe_right", _build_strafe_anim(skel_path, 1.0), Animation.LOOP_LINEAR)
+ 
+ 
+ func _ensure_anim(anim_name: String, anim: Animation, loop_mode: int) -> void:
+@@ -473,12 +667,24 @@ func _pos_track(anim: Animation, skel_path: String, bone_name: String, keys: Arr
+ 
+ 
+ func _q(bone_name: String, euler_deg: Vector3) -> Quaternion:
+-	var offset := Quaternion.from_euler(Vector3(
++	# Rotation delta in skeleton space, applied on top of the bone rest pose.
++	# Skeleton axes: X = pitch (positive leans forward), Y = yaw (positive turns left),
++	# Z = roll (positive leans right / lifts the left arm out).
++	var idx := skeleton.find_bone(bone_name)
++	if idx < 0:
++		return _rest_rot(bone_name)
++	var rest := skeleton.get_bone_rest(idx)
++	var parent_global := Basis.IDENTITY
++	var parent_idx := skeleton.get_bone_parent(idx)
++	if parent_idx >= 0:
++		parent_global = _rest_global_basis.get(skeleton.get_bone_name(parent_idx), Basis.IDENTITY)
++	var delta := Basis.from_euler(Vector3(
+ 		deg_to_rad(euler_deg.x),
+ 		deg_to_rad(euler_deg.y),
+ 		deg_to_rad(euler_deg.z)
+ 	))
+-	return _rest_rot(bone_name) * offset
++	var local := parent_global.inverse() * delta * parent_global * rest.basis
++	return local.get_rotation_quaternion()
+ 
+ 
+ func _build_pose_anim(skel_path: String, length: float, hips_pos: Array, rot_offsets: Dictionary) -> Animation:
+@@ -500,177 +706,84 @@ func _build_pose_anim(skel_path: String, length: float, hips_pos: Array, rot_off
+ 	return a
+ 
+ 
+-func _build_idle_anim(skel_path: String) -> Animation:
+-	# AAA idle: relaxed natural stance, arms close to body, subtle breathing and weight shift.
+-	return _build_pose_anim(skel_path, 2.8, [
+-		[0.0, _rest_pos("Hips") + Vector3(0.0, -0.15, 0.0)],
+-		[0.7, _rest_pos("Hips") + Vector3(0.45, -0.45, 0.05)],
+-		[1.4, _rest_pos("Hips") + Vector3(0.0, -0.10, 0.0)],
+-		[2.1, _rest_pos("Hips") + Vector3(-0.45, -0.45, 0.05)],
+-		[2.8, _rest_pos("Hips") + Vector3(0.0, -0.15, 0.0)]
+-	], {
+-		# Breathing / posture: chest opens slightly on inhale, settles on exhale.
+-		"Spine": [[0.0, Vector3(-0.4, 0.0, -0.3)], [0.7, Vector3(-0.8, 0.5, -0.6)], [1.4, Vector3(-0.3, 0.0, 0.0)], [2.1, Vector3(-0.8, -0.5, 0.6)], [2.8, Vector3(-0.4, 0.0, 0.3)]],
+-		"Spine01": [[0.0, Vector3(0.6, 0.0, 0.0)], [0.7, Vector3(1.4, 0.6, -0.5)], [1.4, Vector3(0.5, 0.0, 0.0)], [2.1, Vector3(1.4, -0.6, 0.5)], [2.8, Vector3(0.6, 0.0, 0.0)]],
+-		"Spine02": [[0.0, Vector3(0.8, 0.0, 0.0)], [0.7, Vector3(1.8, 0.8, -0.6)], [1.4, Vector3(0.7, 0.0, 0.0)], [2.1, Vector3(1.8, -0.8, 0.6)], [2.8, Vector3(0.8, 0.0, 0.0)]],
+-		"neck": [[0.0, Vector3(-0.5, 0.0, 0.0)], [0.7, Vector3(-0.9, -0.8, 0.0)], [1.4, Vector3(-0.4, 0.0, 0.0)], [2.1, Vector3(-0.9, 0.8, 0.0)], [2.8, Vector3(-0.5, 0.0, 0.0)]],
+-		"Head": [[0.0, Vector3(-0.8, 0.0, 0.0)], [0.7, Vector3(-1.6, 1.2, 0.4)], [1.4, Vector3(-0.6, 0.0, 0.0)], [2.1, Vector3(-1.6, -1.2, -0.4)], [2.8, Vector3(-0.8, 0.0, 0.0)]],
+-
+-		# Shoulders/arms: close to torso, elbows bent, hands resting naturally by thighs.
+-		"LeftShoulder": [[0.0, Vector3(0.0, 0.0, -0.8)], [0.7, Vector3(0.4, 0.0, -1.6)], [1.4, Vector3(0.0, 0.0, -0.8)], [2.1, Vector3(-0.2, 0.0, -1.0)], [2.8, Vector3(0.0, 0.0, -0.8)]],
+-		"RightShoulder": [[0.0, Vector3(0.0, 0.0, 0.8)], [0.7, Vector3(-0.2, 0.0, 1.0)], [1.4, Vector3(0.0, 0.0, 0.8)], [2.1, Vector3(0.4, 0.0, 1.6)], [2.8, Vector3(0.0, 0.0, 0.8)]],
+-		"LeftArm": [[0.0, Vector3(2.0, 0.0, -19.0)], [0.7, Vector3(3.0, 0.0, -19.8)], [1.4, Vector3(2.2, 0.0, -19.0)], [2.1, Vector3(1.4, 0.0, -18.4)], [2.8, Vector3(2.0, 0.0, -19.0)]],
+-		"RightArm": [[0.0, Vector3(2.0, 0.0, 19.0)], [0.7, Vector3(1.4, 0.0, 18.4)], [1.4, Vector3(2.2, 0.0, 19.0)], [2.1, Vector3(3.0, 0.0, 19.8)], [2.8, Vector3(2.0, 0.0, 19.0)]],
+-		"LeftForeArm": [[0.0, Vector3(-12.0, 2.0, 0.0)], [0.7, Vector3(-13.0, 2.2, 0.0)], [1.4, Vector3(-12.2, 2.0, 0.0)], [2.1, Vector3(-11.2, 1.8, 0.0)], [2.8, Vector3(-12.0, 2.0, 0.0)]],
+-		"RightForeArm": [[0.0, Vector3(-12.0, -2.0, 0.0)], [0.7, Vector3(-11.2, -1.8, 0.0)], [1.4, Vector3(-12.2, -2.0, 0.0)], [2.1, Vector3(-13.0, -2.2, 0.0)], [2.8, Vector3(-12.0, -2.0, 0.0)]],
+-		"LeftHand": [[0.0, Vector3(0.0, 0.0, 1.5)], [0.7, Vector3(0.5, 0.0, 2.0)], [1.4, Vector3(0.0, 0.0, 1.2)], [2.1, Vector3(-0.2, 0.0, 1.0)], [2.8, Vector3(0.0, 0.0, 1.5)]],
+-		"RightHand": [[0.0, Vector3(0.0, 0.0, -1.5)], [0.7, Vector3(-0.2, 0.0, -1.0)], [1.4, Vector3(0.0, 0.0, -1.2)], [2.1, Vector3(0.5, 0.0, -2.0)], [2.8, Vector3(0.0, 0.0, -1.5)]],
+-
+-		# Subtle weight shift through hips/legs (no popping).
+-		"LeftUpLeg": [[0.0, Vector3(0.4, 0.0, 0.3)], [0.7, Vector3(1.0, 0.0, 0.8)], [1.4, Vector3(0.3, 0.0, 0.0)], [2.1, Vector3(-0.2, 0.0, -0.4)], [2.8, Vector3(0.4, 0.0, 0.3)]],
+-		"RightUpLeg": [[0.0, Vector3(0.4, 0.0, -0.3)], [0.7, Vector3(-0.2, 0.0, 0.4)], [1.4, Vector3(0.3, 0.0, 0.0)], [2.1, Vector3(1.0, 0.0, -0.8)], [2.8, Vector3(0.4, 0.0, -0.3)]],
+-		"LeftLeg": [[0.0, Vector3(-0.6, 0.0, 0.0)], [0.7, Vector3(-1.4, 0.0, 0.0)], [1.4, Vector3(-0.4, 0.0, 0.0)], [2.1, Vector3(0.2, 0.0, 0.0)], [2.8, Vector3(-0.6, 0.0, 0.0)]],
+-		"RightLeg": [[0.0, Vector3(-0.6, 0.0, 0.0)], [0.7, Vector3(0.2, 0.0, 0.0)], [1.4, Vector3(-0.4, 0.0, 0.0)], [2.1, Vector3(-1.4, 0.0, 0.0)], [2.8, Vector3(-0.6, 0.0, 0.0)]],
+-		"LeftFoot": [[0.0, Vector3(0.2, 0.0, 0.0)], [0.7, Vector3(0.4, 0.0, 0.0)], [1.4, Vector3(0.1, 0.0, 0.0)], [2.1, Vector3(-0.1, 0.0, 0.0)], [2.8, Vector3(0.2, 0.0, 0.0)]],
+-		"RightFoot": [[0.0, Vector3(0.2, 0.0, 0.0)], [0.7, Vector3(-0.1, 0.0, 0.0)], [1.4, Vector3(0.1, 0.0, 0.0)], [2.1, Vector3(0.4, 0.0, 0.0)], [2.8, Vector3(0.2, 0.0, 0.0)]]
+-	})
+-
+-
+-func _build_jump_start_anim(skel_path: String) -> Animation:
+-	# AAA takeoff: short knee load, forward lean, natural arm drive and leg extension.
+-	# Compressed to 0.16s so push-off lines up with leaving the ground.
+-	return _build_pose_anim(skel_path, 0.16, [
+-		[0.0, _rest_pos("Hips") + Vector3(0.0, -0.1, 0.0)],
+-		[0.05, _rest_pos("Hips") + Vector3(0.0, -1.8, 0.4)],
+-		[0.10, _rest_pos("Hips") + Vector3(0.0, -3.2, 0.8)],
+-		[0.16, _rest_pos("Hips") + Vector3(0.0, 0.2, 0.1)]
+-	], {
+-		"Spine": [[0.0, Vector3(0.0, 0.0, 0.0)], [0.05, Vector3(3.0, 0.0, 0.0)], [0.10, Vector3(6.0, 0.0, 0.0)], [0.16, Vector3(-1.0, 0.0, 0.0)]],
+-		"Spine01": [[0.0, Vector3.ZERO], [0.05, Vector3(2.0, 0.0, 0.0)], [0.10, Vector3(4.5, 0.0, 0.0)], [0.16, Vector3(-1.0, 0.0, 0.0)]],
+-		"Spine02": [[0.0, Vector3.ZERO], [0.05, Vector3(1.5, 0.0, 0.0)], [0.10, Vector3(3.5, 0.0, 0.0)], [0.16, Vector3(-1.0, 0.0, 0.0)]],
+-		"neck": [[0.0, Vector3.ZERO], [0.10, Vector3(1.5, 0.0, 0.0)], [0.16, Vector3(-1.0, 0.0, 0.0)]],
+-		"Head": [[0.0, Vector3(-0.5, 0.0, 0.0)], [0.05, Vector3(1.5, 0.0, 0.0)], [0.10, Vector3(3.0, 0.0, 0.0)], [0.16, Vector3(-2.5, 0.0, 0.0)]],
+-
+-		# Arms: minimal backswing, then drive forward/up for momentum (never behind back).
+-		"LeftShoulder": [[0.0, Vector3(0.0, 0.0, -0.8)], [0.05, Vector3(0.3, 0.0, -1.0)], [0.10, Vector3(0.8, 0.0, -1.6)], [0.16, Vector3(-0.6, 0.0, -1.0)]],
+-		"RightShoulder": [[0.0, Vector3(0.0, 0.0, 0.8)], [0.05, Vector3(0.3, 0.0, 1.0)], [0.10, Vector3(0.8, 0.0, 1.6)], [0.16, Vector3(-0.6, 0.0, 1.0)]],
+-		"LeftArm": [[0.0, Vector3(2.0, 0.0, -19.0)], [0.05, Vector3(-2.0, 0.0, -18.0)], [0.10, Vector3(-6.0, 0.0, -17.0)], [0.16, Vector3(22.0, 0.0, -14.0)]],
+-		"RightArm": [[0.0, Vector3(2.0, 0.0, 19.0)], [0.05, Vector3(-2.0, 0.0, 18.0)], [0.10, Vector3(-6.0, 0.0, 17.0)], [0.16, Vector3(22.0, 0.0, 14.0)]],
+-		"LeftForeArm": [[0.0, Vector3(-12.0, 2.0, 0.0)], [0.05, Vector3(-10.0, 2.0, 0.0)], [0.10, Vector3(-14.0, 2.0, 0.0)], [0.16, Vector3(-16.0, 2.0, 0.0)]],
+-		"RightForeArm": [[0.0, Vector3(-12.0, -2.0, 0.0)], [0.05, Vector3(-10.0, -2.0, 0.0)], [0.10, Vector3(-14.0, -2.0, 0.0)], [0.16, Vector3(-16.0, -2.0, 0.0)]],
+-		"LeftHand": [[0.0, Vector3(0.0, 0.0, 1.5)], [0.10, Vector3(0.0, 0.0, 2.0)], [0.16, Vector3(0.0, 0.0, 3.0)]],
+-		"RightHand": [[0.0, Vector3(0.0, 0.0, -1.5)], [0.10, Vector3(0.0, 0.0, -2.0)], [0.16, Vector3(0.0, 0.0, -3.0)]],
+-
+-		# Legs: load then coordinated extension through the toes.
+-		"LeftUpLeg": [[0.0, Vector3(0.4, 0.0, 0.2)], [0.05, Vector3(-8.0, 0.0, 0.6)], [0.10, Vector3(-16.0, 0.0, 1.0)], [0.16, Vector3(6.0, 0.0, 0.6)]],
+-		"RightUpLeg": [[0.0, Vector3(0.4, 0.0, -0.2)], [0.05, Vector3(-8.0, 0.0, -0.6)], [0.10, Vector3(-16.0, 0.0, -1.0)], [0.16, Vector3(6.0, 0.0, -0.6)]],
+-		"LeftLeg": [[0.0, Vector3(-0.6, 0.0, 0.0)], [0.05, Vector3(10.0, 0.0, 0.0)], [0.10, Vector3(22.0, 0.0, 0.0)], [0.16, Vector3(4.0, 0.0, 0.0)]],
+-		"RightLeg": [[0.0, Vector3(-0.6, 0.0, 0.0)], [0.05, Vector3(10.0, 0.0, 0.0)], [0.10, Vector3(22.0, 0.0, 0.0)], [0.16, Vector3(4.0, 0.0, 0.0)]],
+-		"LeftFoot": [[0.0, Vector3(0.2, 0.0, 0.0)], [0.05, Vector3(-3.0, 0.0, 0.0)], [0.10, Vector3(-8.0, 0.0, 0.0)], [0.16, Vector3(-10.0, 0.0, 0.0)]],
+-		"RightFoot": [[0.0, Vector3(0.2, 0.0, 0.0)], [0.05, Vector3(-3.0, 0.0, 0.0)], [0.10, Vector3(-8.0, 0.0, 0.0)], [0.16, Vector3(-10.0, 0.0, 0.0)]]
+-	})
+-
+-
+-func _build_jump_air_anim(skel_path: String) -> Animation:
+-	# AAA airborne: stable athletic pose, arms raised naturally (not behind), slight hang-time motion.
+-	return _build_pose_anim(skel_path, 0.9, [
+-		[0.0, _rest_pos("Hips") + Vector3(0.0, 0.4, -0.1)],
+-		[0.225, _rest_pos("Hips") + Vector3(0.0, 0.9, -0.2)],
+-		[0.45, _rest_pos("Hips") + Vector3(0.0, 0.5, -0.1)],
+-		[0.675, _rest_pos("Hips") + Vector3(0.0, 0.8, -0.2)],
+-		[0.9, _rest_pos("Hips") + Vector3(0.0, 0.4, -0.1)]
+-	], {
+-		"Spine": [[0.0, Vector3(-2.5, 0.0, 0.0)], [0.225, Vector3(-4.0, 0.3, -0.3)], [0.45, Vector3(-2.0, 0.0, 0.0)], [0.675, Vector3(-3.5, -0.3, 0.3)], [0.9, Vector3(-2.5, 0.0, 0.0)]],
+-		"Spine01": [[0.0, Vector3(-1.5, 0.0, 0.0)], [0.225, Vector3(-2.5, 0.3, -0.2)], [0.45, Vector3(-1.0, 0.0, 0.0)], [0.675, Vector3(-2.2, -0.3, 0.2)], [0.9, Vector3(-1.5, 0.0, 0.0)]],
+-		"Spine02": [[0.0, Vector3(-1.0, 0.0, 0.0)], [0.225, Vector3(-1.8, 0.4, -0.3)], [0.45, Vector3(-0.8, 0.0, 0.0)], [0.675, Vector3(-1.6, -0.4, 0.3)], [0.9, Vector3(-1.0, 0.0, 0.0)]],
+-		"neck": [[0.0, Vector3(-1.0, 0.0, 0.0)], [0.45, Vector3(-0.5, 0.0, 0.0)], [0.9, Vector3(-1.0, 0.0, 0.0)]],
+-		"Head": [[0.0, Vector3(-2.5, 0.0, 0.0)], [0.225, Vector3(-3.5, 0.6, 0.0)], [0.45, Vector3(-2.0, 0.0, 0.0)], [0.675, Vector3(-3.2, -0.6, 0.0)], [0.9, Vector3(-2.5, 0.0, 0.0)]],
+-
+-		# Arms: lifted for balance, elbows bent, never behind torso.
+-		"LeftShoulder": [[0.0, Vector3(0.0, 0.0, -1.2)], [0.45, Vector3(0.0, 0.0, -1.8)], [0.9, Vector3(0.0, 0.0, -1.2)]],
+-		"RightShoulder": [[0.0, Vector3(0.0, 0.0, 1.2)], [0.45, Vector3(0.0, 0.0, 1.8)], [0.9, Vector3(0.0, 0.0, 1.2)]],
+-		"LeftArm": [[0.0, Vector3(16.0, 0.0, -14.0)], [0.225, Vector3(20.0, 0.0, -15.0)], [0.45, Vector3(14.0, 0.0, -13.0)], [0.675, Vector3(18.0, 0.0, -14.0)], [0.9, Vector3(16.0, 0.0, -14.0)]],
+-		"RightArm": [[0.0, Vector3(16.0, 0.0, 14.0)], [0.225, Vector3(20.0, 0.0, 15.0)], [0.45, Vector3(14.0, 0.0, 13.0)], [0.675, Vector3(18.0, 0.0, 14.0)], [0.9, Vector3(16.0, 0.0, 14.0)]],
+-		"LeftForeArm": [[0.0, Vector3(-18.0, 1.5, 0.0)], [0.45, Vector3(-22.0, 1.5, 0.0)], [0.9, Vector3(-18.0, 1.5, 0.0)]],
+-		"RightForeArm": [[0.0, Vector3(-18.0, -1.5, 0.0)], [0.45, Vector3(-22.0, -1.5, 0.0)], [0.9, Vector3(-18.0, -1.5, 0.0)]],
+-		"LeftHand": [[0.0, Vector3(0.0, 0.0, 2.0)], [0.45, Vector3(0.0, 0.0, 1.0)], [0.9, Vector3(0.0, 0.0, 2.0)]],
+-		"RightHand": [[0.0, Vector3(0.0, 0.0, -2.0)], [0.45, Vector3(0.0, 0.0, -1.0)], [0.9, Vector3(0.0, 0.0, -2.0)]],
+-
+-		# Legs: one slightly forward, one slightly back for natural airborne balance.
+-		"LeftUpLeg": [[0.0, Vector3(-8.0, 0.0, 1.0)], [0.225, Vector3(-12.0, 0.0, 1.5)], [0.45, Vector3(-7.0, 0.0, 1.0)], [0.675, Vector3(-10.0, 0.0, 1.2)], [0.9, Vector3(-8.0, 0.0, 1.0)]],
+-		"RightUpLeg": [[0.0, Vector3(-4.0, 0.0, -1.0)], [0.225, Vector3(-7.0, 0.0, -1.5)], [0.45, Vector3(-3.0, 0.0, -1.0)], [0.675, Vector3(-6.0, 0.0, -1.2)], [0.9, Vector3(-4.0, 0.0, -1.0)]],
+-		"LeftLeg": [[0.0, Vector3(14.0, 0.0, 0.0)], [0.225, Vector3(20.0, 0.0, 0.0)], [0.45, Vector3(12.0, 0.0, 0.0)], [0.675, Vector3(18.0, 0.0, 0.0)], [0.9, Vector3(14.0, 0.0, 0.0)]],
+-		"RightLeg": [[0.0, Vector3(10.0, 0.0, 0.0)], [0.225, Vector3(14.0, 0.0, 0.0)], [0.45, Vector3(8.0, 0.0, 0.0)], [0.675, Vector3(12.0, 0.0, 0.0)], [0.9, Vector3(10.0, 0.0, 0.0)]],
+-		"LeftFoot": [[0.0, Vector3(6.0, 0.0, 0.0)], [0.45, Vector3(9.0, 0.0, 0.0)], [0.9, Vector3(6.0, 0.0, 0.0)]],
+-		"RightFoot": [[0.0, Vector3(4.0, 0.0, 0.0)], [0.45, Vector3(7.0, 0.0, 0.0)], [0.9, Vector3(4.0, 0.0, 0.0)]]
+-	})
+-
+-
+-func _build_jump_land_anim(skel_path: String, impact: float = 1.0) -> Animation:
+-	# AAA landing: foot contact, knee flex to absorb impact, forward weight catch, balance arms.
+-	# impact scales compression for soft vs hard landings.
+-	var drop := -3.4 * impact
+-	var knee := 30.0 * impact
+-	var forward := 10.0 * impact
+-	return _build_pose_anim(skel_path, 0.26 + 0.06 * impact, [
+-		[0.0, _rest_pos("Hips") + Vector3(0.0, -0.4, 0.1)],
+-		[0.06, _rest_pos("Hips") + Vector3(0.0, drop, 0.7 * impact)],
+-		[0.14, _rest_pos("Hips") + Vector3(0.0, drop * 0.62, 0.4 * impact)],
+-		[0.26 + 0.06 * impact, _rest_pos("Hips") + Vector3(0.0, -0.5, 0.05)]
+-	], {
+-		"Spine": [[0.0, Vector3(1.0, 0.0, 0.0)], [0.06, Vector3(3.5 + forward, 0.0, 0.0)], [0.14, Vector3(2.0 + forward * 0.6, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(0.5, 0.0, 0.0)]],
+-		"Spine01": [[0.0, Vector3(1.0, 0.0, 0.0)], [0.06, Vector3(2.5 + forward * 0.8, 0.0, 0.0)], [0.14, Vector3(1.5 + forward * 0.5, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(0.5, 0.0, 0.0)]],
+-		"Spine02": [[0.0, Vector3(0.5, 0.0, 0.0)], [0.06, Vector3(2.0 + forward * 0.5, 0.0, 0.0)], [0.14, Vector3(1.2 + forward * 0.3, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(0.2, 0.0, 0.0)]],
+-		"neck": [[0.0, Vector3(-0.5, 0.0, 0.0)], [0.06, Vector3(2.0 * impact, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(-0.2, 0.0, 0.0)]],
+-		"Head": [[0.0, Vector3(-1.0, 0.0, 0.0)], [0.06, Vector3(2.5 * impact, 0.0, 0.0)], [0.14, Vector3(1.0 * impact, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(-0.5, 0.0, 0.0)]],
+-
+-		# Arms swing slightly forward/out to balance, elbows soft.
+-		"LeftShoulder": [[0.0, Vector3(0.0, 0.0, -1.0)], [0.06, Vector3(1.0, 0.0, -1.4 * impact)], [0.26 + 0.06 * impact, Vector3(0.0, 0.0, -0.8)]],
+-		"RightShoulder": [[0.0, Vector3(0.0, 0.0, 1.0)], [0.06, Vector3(1.0, 0.0, 1.4 * impact)], [0.26 + 0.06 * impact, Vector3(0.0, 0.0, 0.8)]],
+-		"LeftArm": [[0.0, Vector3(10.0, 0.0, -15.0)], [0.06, Vector3(8.0 + 4.0 * impact, 0.0, -14.0)], [0.14, Vector3(6.0, 0.0, -15.0)], [0.26 + 0.06 * impact, Vector3(4.0, 0.0, -17.0)]],
+-		"RightArm": [[0.0, Vector3(10.0, 0.0, 15.0)], [0.06, Vector3(8.0 + 4.0 * impact, 0.0, 14.0)], [0.14, Vector3(6.0, 0.0, 15.0)], [0.26 + 0.06 * impact, Vector3(4.0, 0.0, 17.0)]],
+-		"LeftForeArm": [[0.0, Vector3(-14.0, 1.5, 0.0)], [0.06, Vector3(-10.0, 1.5, 0.0)], [0.26 + 0.06 * impact, Vector3(-12.0, 1.8, 0.0)]],
+-		"RightForeArm": [[0.0, Vector3(-14.0, -1.5, 0.0)], [0.06, Vector3(-10.0, -1.5, 0.0)], [0.26 + 0.06 * impact, Vector3(-12.0, -1.8, 0.0)]],
+-		"LeftHand": [[0.0, Vector3.ZERO], [0.06, Vector3(0.0, 0.0, 2.0)], [0.26 + 0.06 * impact, Vector3.ZERO]],
+-		"RightHand": [[0.0, Vector3.ZERO], [0.06, Vector3(0.0, 0.0, -2.0)], [0.26 + 0.06 * impact, Vector3.ZERO]],
+-
+-		# Knees absorb impact, feet settle flat.
+-		"LeftUpLeg": [[0.0, Vector3(-5.0, 0.0, 0.5)], [0.06, Vector3(-14.0 - 8.0 * impact, 0.0, 1.0)], [0.14, Vector3(-10.0 - 4.0 * impact, 0.0, 0.8)], [0.26 + 0.06 * impact, Vector3(-2.0, 0.0, 0.2)]],
+-		"RightUpLeg": [[0.0, Vector3(-5.0, 0.0, -0.5)], [0.06, Vector3(-14.0 - 8.0 * impact, 0.0, -1.0)], [0.14, Vector3(-10.0 - 4.0 * impact, 0.0, -0.8)], [0.26 + 0.06 * impact, Vector3(-2.0, 0.0, -0.2)]],
+-		"LeftLeg": [[0.0, Vector3(9.0, 0.0, 0.0)], [0.06, Vector3(18.0 + knee, 0.0, 0.0)], [0.14, Vector3(14.0 + knee * 0.6, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(2.0, 0.0, 0.0)]],
+-		"RightLeg": [[0.0, Vector3(9.0, 0.0, 0.0)], [0.06, Vector3(18.0 + knee, 0.0, 0.0)], [0.14, Vector3(14.0 + knee * 0.6, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(2.0, 0.0, 0.0)]],
+-		"LeftFoot": [[0.0, Vector3(2.0, 0.0, 0.0)], [0.06, Vector3(-6.0 * impact, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(0.5, 0.0, 0.0)]],
+-		"RightFoot": [[0.0, Vector3(2.0, 0.0, 0.0)], [0.06, Vector3(-6.0 * impact, 0.0, 0.0)], [0.26 + 0.06 * impact, Vector3(0.5, 0.0, 0.0)]]
+-	})
+-
+-
+-func _build_jump_end_anim(skel_path: String) -> Animation:
+-	# Recovery: settle weight and land exactly on the idle resting pose (no snap).
+-	return _build_pose_anim(skel_path, 0.28, [
+-		[0.0, _rest_pos("Hips") + Vector3(0.0, -1.2, 0.2)],
+-		[0.14, _rest_pos("Hips") + Vector3(0.0, -0.45, 0.05)],
+-		[0.28, _rest_pos("Hips") + Vector3(0.0, -0.15, 0.0)]
+-	], {
+-		"Spine02": [[0.0, Vector3(2.5, 0.0, 0.0)], [0.14, Vector3(1.5, 0.0, 0.0)], [0.28, Vector3(0.8, 0.0, 0.0)]],
+-		"Spine01": [[0.0, Vector3(2.0, 0.0, 0.0)], [0.14, Vector3(1.2, 0.0, 0.0)], [0.28, Vector3(0.6, 0.0, 0.0)]],
+-		"Spine": [[0.0, Vector3(3.0, 0.0, 0.0)], [0.14, Vector3(1.2, 0.0, -0.1)], [0.28, Vector3(-0.4, 0.0, -0.3)]],
+-		"neck": [[0.0, Vector3(0.5, 0.0, 0.0)], [0.14, Vector3(-0.2, 0.0, 0.0)], [0.28, Vector3(-0.5, 0.0, 0.0)]],
+-		"Head": [[0.0, Vector3(-1.5, 0.0, 0.0)], [0.14, Vector3(-1.0, 0.0, 0.0)], [0.28, Vector3(-0.8, 0.0, 0.0)]],
+-		"LeftShoulder": [[0.0, Vector3(0.0, 0.0, -1.0)], [0.28, Vector3(0.0, 0.0, -0.8)]],
+-		"RightShoulder": [[0.0, Vector3(0.0, 0.0, 1.0)], [0.28, Vector3(0.0, 0.0, 0.8)]],
+-		"LeftArm": [[0.0, Vector3(4.0, 0.0, -17.0)], [0.14, Vector3(3.0, 0.0, -18.0)], [0.28, Vector3(2.0, 0.0, -19.0)]],
+-		"RightArm": [[0.0, Vector3(4.0, 0.0, 17.0)], [0.14, Vector3(3.0, 0.0, 18.0)], [0.28, Vector3(2.0, 0.0, 19.0)]],
+-		"LeftForeArm": [[0.0, Vector3(-10.0, 1.8, 0.0)], [0.14, Vector3(-11.0, 1.9, 0.0)], [0.28, Vector3(-12.0, 2.0, 0.0)]],
+-		"RightForeArm": [[0.0, Vector3(-10.0, -1.8, 0.0)], [0.14, Vector3(-11.0, -1.9, 0.0)], [0.28, Vector3(-12.0, -2.0, 0.0)]],
+-		"LeftHand": [[0.0, Vector3.ZERO], [0.28, Vector3(0.0, 0.0, 1.5)]],
+-		"RightHand": [[0.0, Vector3.ZERO], [0.28, Vector3(0.0, 0.0, -1.5)]],
+-		"LeftUpLeg": [[0.0, Vector3(-2.0, 0.0, 0.2)], [0.14, Vector3(0.0, 0.0, 0.3)], [0.28, Vector3(0.4, 0.0, 0.3)]],
+-		"RightUpLeg": [[0.0, Vector3(-2.0, 0.0, -0.2)], [0.14, Vector3(0.0, 0.0, -0.3)], [0.28, Vector3(0.4, 0.0, -0.3)]],
+-		"LeftLeg": [[0.0, Vector3(2.0, 0.0, 0.0)], [0.14, Vector3(-0.2, 0.0, 0.0)], [0.28, Vector3(-0.6, 0.0, 0.0)]],
+-		"RightLeg": [[0.0, Vector3(2.0, 0.0, 0.0)], [0.14, Vector3(-0.2, 0.0, 0.0)], [0.28, Vector3(-0.6, 0.0, 0.0)]],
+-		"LeftFoot": [[0.0, Vector3(0.5, 0.0, 0.0)], [0.14, Vector3(0.3, 0.0, 0.0)], [0.28, Vector3(0.2, 0.0, 0.0)]],
+-		"RightFoot": [[0.0, Vector3(0.5, 0.0, 0.0)], [0.14, Vector3(0.3, 0.0, 0.0)], [0.28, Vector3(0.2, 0.0, 0.0)]]
+-	})
++func _mirror_pose(rot_offsets: Dictionary) -> Dictionary:
++	# Mirror a pose across the body: swap left and right bones, flip yaw and roll.
++	var out := {}
++	for bn in rot_offsets.keys():
++		var out_name: String = bn
++		if out_name.begins_with("Left"):
++			out_name = "Right" + out_name.substr(4)
++		elif out_name.begins_with("Right"):
++			out_name = "Left" + out_name.substr(5)
++		var keys: Array = []
++		for k in rot_offsets[bn]:
++			var v: Vector3 = k[1]
++			keys.append([float(k[0]), Vector3(v.x, -v.y, -v.z)])
++		out[out_name] = keys
++	return out
++
++
++func _build_strafe_anim(skel_path: String, side: float) -> Animation:
++	# Side step cycle, 0.68s loop (two steps of 0.34s). side -1 = strafe left (-X), +1 = right.
++	# (The model faces -Z, so its left side is local -X.)
++	# Root-motion design: the planted foot drifts back by 22 cm during its 0.34s stance,
++	# which matches a sideways speed of 0.65 m/s at playback 1.0 (see strafe_speed and the
++	# playback scaling). So the planted foot stays on the ground without sliding.
++	# Feet stay on their own side of the body (each foot moves between 10 cm and 32 cm
++	# from the center line), so the legs never cross. Hips sway toward the stance leg and
++	# dip on each plant, feet stay flat with heel peel at push-off and toes up before
++	# landing, and the torso and head stay turned slightly into travel.
++	# The left version is mirrored for the right one so both sides match.
++	var t0 := 0.0
++	var t1 := 0.085
++	var t2 := 0.17
++	var t3 := 0.255
++	var t4 := 0.34
++	var t5 := 0.425
++	var t6 := 0.51
++	var t7 := 0.595
++	var t8 := 0.68
++	var length := 0.68
++	var hips_left: Array = [
++		[t0, Vector3(2.0, -1.5, 0.0)],
++		[t1, Vector3(3.5, -2.0, 0.0)],
++		[t2, Vector3(4.0, -3.1, 0.0)],
++		[t3, Vector3(3.0, -4.2, 0.0)],
++		[t4, Vector3(2.0, -4.4, 0.0)],
++		[t5, Vector3(3.5, -2.7, 0.0)],
++		[t6, Vector3(4.0, -2.2, 0.0)],
++		[t7, Vector3(3.0, -2.1, 0.0)],
++		[t8, Vector3(2.0, -1.5, 0.0)]
++	]
++	var hips_pos: Array = []
++	for k in hips_left:
++		var v: Vector3 = k[1]
++		hips_pos.append([float(k[0]), _rest_pos("Hips") + Vector3(v.x * side, v.y, v.z)])
++	var r := {
++		"Hips": [[t0, Vector3(2.5, 4.0, -2.0)], [t1, Vector3(2.5, 4.0, -1.2)], [t2, Vector3(2.5, 4.0, -0.6)], [t3, Vector3(2.5, 4.0, -1.2)], [t4, Vector3(2.5, 4.0, -2.0)], [t5, Vector3(2.5, 4.0, -1.2)], [t6, Vector3(2.5, 4.0, -0.6)], [t7, Vector3(2.5, 4.0, -1.2)], [t8, Vector3(2.5, 4.0, -2.0)]],
++		"Spine": [[t0, Vector3(2.0, -1.5, -1.5)], [t1, Vector3(1.8, -1.5, -1.8)], [t2, Vector3(1.5, -1.5, -2.5)], [t3, Vector3(1.8, -1.5, -1.8)], [t4, Vector3(2.0, -1.5, -1.5)], [t5, Vector3(1.8, -1.5, -1.8)], [t6, Vector3(1.5, -1.5, -2.5)], [t7, Vector3(1.8, -1.5, -1.8)], [t8, Vector3(2.0, -1.5, -1.5)]],
++		"Spine01": [[t0, Vector3(1.0, -1.0, -0.8)], [t1, Vector3(0.9, -1.0, -1.0)], [t2, Vector3(0.8, -1.0, -1.3)], [t3, Vector3(0.9, -1.0, -1.0)], [t4, Vector3(1.0, -1.0, -0.8)], [t5, Vector3(0.9, -1.0, -1.0)], [t6, Vector3(0.8, -1.0, -1.3)], [t7, Vector3(0.9, -1.0, -1.0)], [t8, Vector3(1.0, -1.0, -0.8)]],
++		"Spine02": [[t0, Vector3(-0.2, -0.6, -0.4)], [t1, Vector3(-0.3, -0.6, -0.5)], [t2, Vector3(-0.4, -0.6, -0.6)], [t3, Vector3(-0.3, -0.6, -0.5)], [t4, Vector3(-0.2, -0.6, -0.4)], [t5, Vector3(-0.3, -0.6, -0.5)], [t6, Vector3(-0.4, -0.6, -0.6)], [t7, Vector3(-0.3, -0.6, -0.5)], [t8, Vector3(-0.2, -0.6, -0.4)]],
++		"neck": [[t0, Vector3(0.5, -1.0, 0.5)], [t1, Vector3(0.5, -0.9, 0.55)], [t2, Vector3(0.5, -0.8, 0.6)], [t3, Vector3(0.5, -0.9, 0.55)], [t4, Vector3(0.5, -1.0, 0.5)], [t5, Vector3(0.5, -0.9, 0.55)], [t6, Vector3(0.5, -0.8, 0.6)], [t7, Vector3(0.5, -0.9, 0.55)], [t8, Vector3(0.5, -1.0, 0.5)]],
++		"Head": [[t0, Vector3(1.0, -2.0, -0.3)], [t1, Vector3(1.0, -1.8, -0.25)], [t2, Vector3(1.0, -1.6, -0.2)], [t3, Vector3(1.0, -1.8, -0.25)], [t4, Vector3(1.0, -2.0, -0.3)], [t5, Vector3(1.0, -1.8, -0.25)], [t6, Vector3(1.0, -1.6, -0.2)], [t7, Vector3(1.0, -1.8, -0.25)], [t8, Vector3(1.0, -2.0, -0.3)]],
++		"LeftShoulder": [[t0, Vector3(0.0, 0.0, 0.6)], [t1, Vector3(0.0, 0.0, 0.8)], [t2, Vector3(0.0, 0.0, 1.0)], [t3, Vector3(0.0, 0.0, 0.8)], [t4, Vector3(0.0, 0.0, 0.6)], [t5, Vector3(0.0, 0.0, 0.8)], [t6, Vector3(0.0, 0.0, 1.0)], [t7, Vector3(0.0, 0.0, 0.8)], [t8, Vector3(0.0, 0.0, 0.6)]],
++		"RightShoulder": [[t0, Vector3(0.0, 0.0, -0.6)], [t1, Vector3(0.0, 0.0, -0.4)], [t2, Vector3(0.0, 0.0, -0.2)], [t3, Vector3(0.0, 0.0, -0.4)], [t4, Vector3(0.0, 0.0, -0.6)], [t5, Vector3(0.0, 0.0, -0.4)], [t6, Vector3(0.0, 0.0, -0.2)], [t7, Vector3(0.0, 0.0, -0.4)], [t8, Vector3(0.0, 0.0, -0.6)]],
++		"LeftArm": [[t0, Vector3(2.0, 0.0, -11.0)], [t1, Vector3(0.5, 0.0, -9.5)], [t2, Vector3(-1.0, 0.0, -9.0)], [t3, Vector3(0.0, 0.0, -10.0)], [t4, Vector3(1.5, 0.0, -11.5)], [t5, Vector3(0.5, 0.0, -10.0)], [t6, Vector3(-1.0, 0.0, -9.5)], [t7, Vector3(0.0, 0.0, -10.5)], [t8, Vector3(2.0, 0.0, -11.0)]],
++		"RightArm": [[t0, Vector3(-2.0, 0.0, 14.0)], [t1, Vector3(-0.5, 0.0, 12.5)], [t2, Vector3(1.0, 0.0, 12.0)], [t3, Vector3(0.0, 0.0, 13.0)], [t4, Vector3(-1.5, 0.0, 14.5)], [t5, Vector3(-0.5, 0.0, 13.0)], [t6, Vector3(1.0, 0.0, 12.5)], [t7, Vector3(0.0, 0.0, 13.5)], [t8, Vector3(-2.0, 0.0, 14.0)]],
++		"LeftForeArm": [[t0, Vector3(-24.0, 0.0, 0.0)], [t1, Vector3(-27.0, 0.0, 0.0)], [t2, Vector3(-30.0, 0.0, 0.0)], [t3, Vector3(-27.0, 0.0, 0.0)], [t4, Vector3(-24.0, 0.0, 0.0)], [t5, Vector3(-27.0, 0.0, 0.0)], [t6, Vector3(-30.0, 0.0, 0.0)], [t7, Vector3(-27.0, 0.0, 0.0)], [t8, Vector3(-24.0, 0.0, 0.0)]],
++		"RightForeArm": [[t0, Vector3(-20.0, 0.0, 0.0)], [t1, Vector3(-23.0, 0.0, 0.0)], [t2, Vector3(-26.0, 0.0, 0.0)], [t3, Vector3(-23.0, 0.0, 0.0)], [t4, Vector3(-20.0, 0.0, 0.0)], [t5, Vector3(-23.0, 0.0, 0.0)], [t6, Vector3(-26.0, 0.0, 0.0)], [t7, Vector3(-23.0, 0.0, 0.0)], [t8, Vector3(-20.0, 0.0, 0.0)]],
++		"LeftHand": [[t0, Vector3(1.0, 0.0, 0.0)], [t1, Vector3(0.5, 0.0, 0.15)], [t2, Vector3(0.0, 0.0, 0.3)], [t3, Vector3(0.5, 0.0, 0.15)], [t4, Vector3(1.0, 0.0, 0.0)], [t5, Vector3(0.5, 0.0, 0.15)], [t6, Vector3(0.0, 0.0, 0.3)], [t7, Vector3(0.5, 0.0, 0.15)], [t8, Vector3(1.0, 0.0, 0.0)]],
++		"RightHand": [[t0, Vector3(1.0, 0.0, 0.0)], [t1, Vector3(1.2, 0.0, -0.15)], [t2, Vector3(1.4, 0.0, -0.3)], [t3, Vector3(1.2, 0.0, -0.15)], [t4, Vector3(1.0, 0.0, 0.0)], [t5, Vector3(1.2, 0.0, -0.15)], [t6, Vector3(1.4, 0.0, -0.3)], [t7, Vector3(1.2, 0.0, -0.15)], [t8, Vector3(1.0, 0.0, 0.0)]],
++		"LeftUpLeg": [[t0, Vector3(-2.0, 0.0, -5.5)], [t1, Vector3(-8.0, 0.0, -4.0)], [t2, Vector3(-14.0, 0.0, -0.4)], [t3, Vector3(-8.0, 0.0, 6.3)], [t4, Vector3(0.0, 0.0, 12.1)], [t5, Vector3(-2.0, 0.0, 5.2)], [t6, Vector3(-2.0, 0.0, -0.6)], [t7, Vector3(-2.0, 0.0, -3.3)], [t8, Vector3(-2.0, 0.0, -5.5)]],
++		"RightUpLeg": [[t0, Vector3(0.0, 0.0, 6.5)], [t1, Vector3(-2.0, 0.0, 0.3)], [t2, Vector3(-2.0, 0.0, -4.6)], [t3, Vector3(-3.0, 0.0, -7.9)], [t4, Vector3(-8.0, 0.0, -11.6)], [t5, Vector3(-8.0, 0.0, -8.9)], [t6, Vector3(-14.0, 0.0, -5.6)], [t7, Vector3(-8.0, 0.0, 1.2)], [t8, Vector3(0.0, 0.0, 6.5)]],
++		"LeftLeg": [[t0, Vector3(14.0, 0.0, 0.0)], [t1, Vector3(26.0, 0.0, 0.0)], [t2, Vector3(44.0, 0.0, 0.0)], [t3, Vector3(28.0, 0.0, 0.0)], [t4, Vector3(8.0, 0.0, 0.0)], [t5, Vector3(9.0, 0.0, 0.0)], [t6, Vector3(10.0, 0.0, 0.0)], [t7, Vector3(11.0, 0.0, 0.0)], [t8, Vector3(14.0, 0.0, 0.0)]],
++		"RightLeg": [[t0, Vector3(6.0, 0.0, 0.0)], [t1, Vector3(8.0, 0.0, 0.0)], [t2, Vector3(10.0, 0.0, 0.0)], [t3, Vector3(10.0, 0.0, 0.0)], [t4, Vector3(24.0, 0.0, 0.0)], [t5, Vector3(26.0, 0.0, 0.0)], [t6, Vector3(44.0, 0.0, 0.0)], [t7, Vector3(28.0, 0.0, 0.0)], [t8, Vector3(6.0, 0.0, 0.0)]],
++		"LeftFoot": [[t0, Vector3(6.0, 0.0, 7.5)], [t1, Vector3(4.0, 0.0, 5.2)], [t2, Vector3(0.0, 0.0, 1.0)], [t3, Vector3(-5.0, 0.0, -5.1)], [t4, Vector3(-2.0, 0.0, -10.1)], [t5, Vector3(-2.0, 0.0, -4.0)], [t6, Vector3(-2.0, 0.0, 1.2)], [t7, Vector3(5.0, 0.0, 4.5)], [t8, Vector3(6.0, 0.0, 7.5)]],
++		"RightFoot": [[t0, Vector3(-2.0, 0.0, -4.5)], [t1, Vector3(-2.0, 0.0, 0.9)], [t2, Vector3(-2.0, 0.0, 5.2)], [t3, Vector3(5.0, 0.0, 9.1)], [t4, Vector3(6.0, 0.0, 13.6)], [t5, Vector3(4.0, 0.0, 10.1)], [t6, Vector3(0.0, 0.0, 6.2)], [t7, Vector3(-5.0, 0.0, 0.0)], [t8, Vector3(-2.0, 0.0, -4.5)]]
++	}
++	if side < 0.0:
++		r = _mirror_pose(r)
++	return _build_pose_anim(skel_path, length, hips_pos, r)
+ 
+ 
+ func _play_anim(anim_name: String, blend: float = -1.0) -> void:
+@@ -685,9 +798,17 @@ func _set_anim_state(new_state: String) -> void:
+ 	if _anim_state == new_state:
+ 		return
+ 	_anim_state = new_state
+-	if new_state == "jump_land" or new_state == "jump_end":
+-		var clip := _landing_clip() if new_state == "jump_land" else "jump_end"
+-		_land_recover_timer = anim_player.get_animation(clip).length if anim_player.has_animation(clip) else 0.28
++	if new_state == "jump_land":
++		var clip: String = STATE_CLIPS["jump_land"]
++		_land_recover_timer = anim_player.get_animation(clip).length if anim_player.has_animation(clip) else 1.2
++	if new_state == "crouch_down" or new_state == "crouch_up":
++		_crouch_timer = CROUCH_TRANSITION_TIME
++
++
++func _crouch_transition_locked() -> bool:
++	# Ignore crouch toggles during the short sit-down / stand-up transitions,
++	# so a transition always finishes on its target pose.
++	return _anim_state == "crouch_down" or _anim_state == "crouch_up"
+ 
+ 
+ func _animate() -> void:
+@@ -698,31 +819,41 @@ func _animate() -> void:
+ 	var moving := ground_speed > 0.65
+ 	var delta := get_physics_process_delta_time()
+ 
++	# Library action / stance clips own the body while they run.
++	if _action_update(delta, _move_input.length() > 0.15):
++		return
++
+ 	# Jump/fall state transitions driven by physics time (robust across clip switches).
+ 	if not is_on_floor():
+-		_airborne_time += delta
+ 		_land_recover_timer = 0.0
+ 		if _anim_state == "jump_start":
+ 			_jump_takeoff_timer -= delta
+ 			if _jump_takeoff_timer <= 0.0:
+ 				_set_anim_state("jump")
+-		elif _anim_state != "jump":
++		elif _anim_state != "jump" and _anim_state != "jump_start" and _anim_state != "jump_land" and _has_grounded:
++			# Walked off a ledge without jumping: continue with the airborne loop.
+ 			_set_anim_state("jump")
+-		_was_on_floor = false
++		if _has_grounded:
++			_was_on_floor = false
+ 	else:
++		_has_grounded = true
+ 		if not _was_on_floor:
+-			# Landed: impact intensity comes from fall speed for soft/hard landings.
+-			_landing_impact = clampf((-_last_vertical_speed - 3.5) / 5.0, 0.65, 1.55)
+-			_airborne_time = 0.0
++			# Landed: Jump_Land absorbs the fall, then the state recovers.
+ 			_jump_takeoff_timer = 0.0
+ 			_set_anim_state("jump_land")
+ 		_was_on_floor = true
+ 
+ 		match _anim_state:
+-			"jump_land", "jump_end":
++			"jump_land":
+ 				_land_recover_timer -= delta
+-				if _land_recover_timer <= 0.0:
+-					_set_anim_state("jump_end" if _anim_state == "jump_land" else _locomotion_state(moving))
++				var land_clip: String = STATE_CLIPS["jump_land"]
++				var land_len: float = anim_player.get_animation(land_clip).length if anim_player.has_animation(land_clip) else 1.2
++				# Keep moving after landing: leave the absorb phase early.
++				if _land_recover_timer <= 0.0 or (moving and _land_recover_timer <= land_len - JUMP_LAND_CANCEL_TIME):
++					if _crouch_wanted:
++						_set_anim_state("crouch_down")
++					else:
++						_set_anim_state(_locomotion_state(moving))
+ 			"jump_start":
+ 				_jump_takeoff_timer -= delta
+ 				if _jump_takeoff_timer <= 0.0:
+@@ -730,29 +861,70 @@ func _animate() -> void:
+ 			"jump":
+ 				# Fallback if floor contact was detected late.
+ 				_set_anim_state("jump_land")
++			"crouch_down":
++				_crouch_timer -= delta
++				if _crouch_timer <= 0.0:
++					if not _crouch_wanted:
++						_set_anim_state("crouch_up")
++					else:
++						_set_anim_state("crouch_walk" if moving else "crouch_idle")
++			"crouch_idle":
++				if not _crouch_wanted:
++					_set_anim_state("crouch_up")
++				elif moving:
++					_set_anim_state("crouch_walk")
++			"crouch_walk":
++				if not _crouch_wanted:
++					_set_anim_state("crouch_up")
++				elif not moving:
++					_set_anim_state("crouch_idle")
++			"crouch_up":
++				_crouch_timer -= delta
++				if _crouch_timer <= 0.0:
++					if _crouch_wanted:
++						_set_anim_state("crouch_down")
++					else:
++						var has_input := _move_input.length() > 0.1
++						if has_input:
++							# Sprint wieder erlauben, sobald der Spieler steht.
++							is_sprinting = Input.is_action_pressed("sprint") and stats.can_sprint()
++						_set_anim_state(_locomotion_state(moving or has_input))
+ 			_:
+-				_set_anim_state(_locomotion_state(moving))
++				if _crouch_wanted:
++					_set_anim_state("crouch_down")
++				else:
++					_set_anim_state(_locomotion_state(moving))
+ 
+-	# Smooth locomotion playback speed for natural idle -> walk -> run -> sprint transitions.
++	# Smooth locomotion playback speed for natural idle -> walk -> jog -> sprint transitions.
+ 	_update_playback_speed(delta, ground_speed)
+ 
+ 	# Select animation for current state.
+ 	match _anim_state:
+ 		"jump_start":
+-			_play_anim("jump_start", jump_blend_time)
++			_play_anim(STATE_CLIPS["jump_start"], jump_blend_time)
+ 		"jump":
+-			_play_anim("jump", 0.16)
++			_play_anim(STATE_CLIPS["jump"], 0.18)
+ 		"jump_land":
+-			_play_anim(_landing_clip(), land_blend_time)
+-		"jump_end":
+-			_play_anim("jump_end", 0.18)
+-		"run":
+-			_play_anim("run", run_blend_time)
++			_play_anim(STATE_CLIPS["jump_land"], land_blend_time)
++		"crouch_down":
++			_play_anim(STATE_CLIPS["crouch_down"], CROUCH_TRANSITION_TIME)
++		"crouch_idle":
++			_play_anim(STATE_CLIPS["crouch_idle"], 0.18)
++		"crouch_up":
++			_play_anim(STATE_CLIPS["crouch_up"], CROUCH_TRANSITION_TIME)
++		"crouch_walk":
++			_play_anim(STATE_CLIPS["crouch_walk"], 0.18)
++		"sprint":
++			_play_anim(STATE_CLIPS["sprint"], 0.22)
++		"strafe_left", "strafe_right":
++			_play_anim(STATE_CLIPS[_anim_state], 0.20)
++		"jog":
++			_play_anim(STATE_CLIPS["jog"], run_blend_time)
+ 		"walk":
+-			_play_anim("walk", walk_blend_time)
++			_play_anim(STATE_CLIPS["walk"], walk_blend_time)
+ 		_:
+-			if anim_player.has_animation("idle"):
+-				_play_anim("idle", idle_blend_time)
++			if anim_player.has_animation(STATE_CLIPS["idle"]):
++				_play_anim(STATE_CLIPS["idle"], idle_blend_time)
+ 			elif anim_player.is_playing():
+ 				anim_player.stop()
+ 				if skeleton != null:
+@@ -763,22 +935,275 @@ func _update_playback_speed(delta: float, ground_speed: float) -> void:
+ 	if anim_player == null:
+ 		return
+ 	var target := 1.0
+-	match _anim_state:
+-		"walk":
+-			target = clampf(ground_speed / maxf(speed, 0.01), 0.85, 1.05)
+-		"run":
+-			target = clampf(ground_speed / maxf(sprint_speed * 0.72, 0.01), 0.95, 1.28)
++	if CLIP_GROUND_SPEED.has(_anim_state):
++		# Scale the clip so the planted foot matches the real ground speed (no sliding).
++		var natural: float = CLIP_GROUND_SPEED[_anim_state]
++		match _anim_state:
++			"walk":
++				target = clampf(ground_speed / natural, 0.85, 1.9)
++			"jog":
++				target = clampf(ground_speed / natural, 0.9, 1.35)
++			"sprint":
++				target = clampf(ground_speed / natural, 0.95, 1.45)
++			"crouch_walk":
++				target = clampf(ground_speed / natural, 0.85, 1.9)
++			_:
++				target = clampf(ground_speed / natural, 0.85, 1.6)
+ 	anim_player.speed_scale = lerpf(anim_player.speed_scale, target, clampf(delta * 8.0, 0.0, 1.0))
+ 
+ 
+ func _locomotion_state(moving: bool) -> String:
+ 	if not moving:
+ 		return "idle"
+-	return "run" if is_sprinting else "walk"
++	if is_sprinting:
++		return "sprint"
++	# Clear side input: use the dedicated strafe cycles.
++	if absf(_move_input.x) > 0.6 and absf(_move_input.x) > absf(_move_input.y) * 1.25:
++		return "strafe_left" if _move_input.x < 0.0 else "strafe_right"
++	if Input.is_action_pressed("walk"):
++		return "walk"
++	return "jog"
++
++
++# =============================================================
++# ACTIONS / STANCES (library clips outside locomotion)
++# =============================================================
++
++func _action_is_active() -> bool:
++	return _action_phase != ""
++
++
++func _handle_action_key(key: int) -> void:
++	if anim_player == null or skeleton == null:
++		return
+ 
++	# Stance keys toggle sit / sword / pistol / spell / fists.
++	if STANCE_KEYS.has(key):
++		var stance: String = STANCE_KEYS[key]
++		if _action_stance == stance:
++			_stance_exit()
++		elif _action_phase == "":
++			if is_on_floor():
++				_stance_enter(stance)
++		elif _action_stance != "":
++			_end_action()
++			if is_on_floor():
++				_stance_enter(stance)
++		return
++
++	# Context attack: F. Punches alternate Jab / Cross while the fists stance is active.
++	if key == ATTACK_KEY:
++		if _action_stance != "" and _action_phase == "rest":
++			_stance_attack()
++		elif _action_phase == "" and is_on_floor():
++			_start_oneshot("Punch_Jab", false)
++		return
++
++	# Pistol aim cycle: R steps through Idle / Neutral / Up / Down.
++	if key == AIM_KEY:
++		if _action_stance == "pistol" and _action_phase == "rest":
++			_stance_pistol_aim()
++		return
++
++	# Root-motion sword attack variant: O.
++	if key == ALT_ATTACK_KEY:
++		if _action_stance == "sword" and _action_phase == "rest":
++			_stance_play("Sword_Attack_RM")
++		elif _action_phase == "" and is_on_floor():
++			_start_oneshot("Sword_Attack_RM", false)
++		return
++
++	# Pistol reload: P.
++	if key == RELOAD_KEY:
++		if _action_stance == "pistol" and _action_phase == "rest":
++			_stance_play("Pistol_Reload")
++		elif _action_phase == "" and is_on_floor():
++			_start_oneshot("Pistol_Reload", false)
++		return
++
++	# One-shot actions.
++	if ONESHOT_ACTION_KEYS.has(key):
++		if _action_phase == "" and is_on_floor():
++			var def: Dictionary = ONESHOT_ACTION_KEYS[key]
++			_start_oneshot(String(def["clip"]), bool(def.get("cancel_on_move", false)), float(def.get("hold", 0.0)))
++		return
++
++	# Loop actions: press again (or move) to end them.
++	if LOOP_ACTION_KEYS.has(key):
++		var clip: String = LOOP_ACTION_KEYS[key]
++		if _action_phase == "rest" and _action_stance == "" and _action_loop == clip:
++			_end_action()
++			return
++		if _action_phase == "" and is_on_floor():
++			_start_loop(clip, String(LOOP_ACTION_MOVE.get(key, "")), not LOOP_ACTION_MOVE.has(key))
++
++
++func _stance_enter(stance: String) -> void:
++	var def: Dictionary = STANCES[stance]
++	_reset_action()
++	_action_stance = stance
++	_action_loop = String(def.get("idle", ""))
++	_action_move_loop = String(def.get("move_loop", ""))
++	_action_cancel_move = bool(def.get("cancel_on_move", true))
++	_action_queue = (def.get("enter", []) as Array).duplicate()
++	_anim_state = "action"
++	_crouch_wanted = false
++	is_sprinting = false
++	if not _action_queue.is_empty():
++		_action_phase = "queue"
++		_action_play(_action_queue.pop_front())
++	else:
++		_action_phase = "rest"
++		_action_rest(false)
++
++
++func _stance_exit() -> void:
++	if _action_stance == "":
++		return
++	var def: Dictionary = STANCES[_action_stance]
++	_action_stance = ""
++	_action_loop = ""
++	_action_move_loop = ""
++	_action_cancel_move = false
++	_action_clip = ""
++	_action_queue = (def.get("exit", []) as Array).duplicate()
++	if _action_queue.is_empty():
++		_end_action()
++	else:
++		_action_phase = "exit"
++		_action_play(_action_queue.pop_front())
++
++
++func _stance_play(clip: String) -> void:
++	# One-shot inside a stance (attack, reload, alt attack); returns to the stance rest.
++	_action_queue = [clip]
++	_action_phase = "queue"
++	_action_play(_action_queue.pop_front())
++
++
++func _stance_attack() -> void:
++	var def: Dictionary = STANCES[_action_stance]
++	var attacks: Array = def.get("attack", [])
++	if attacks.is_empty():
++		return
++	var clip: String = attacks[_action_step % attacks.size()]
++	_action_step += 1
++	_stance_play(clip)
++
++
++func _stance_pistol_aim() -> void:
++	var cycle: Array = STANCES["pistol"].get("aim_cycle", [])
++	if cycle.is_empty():
++		return
++	_action_loop = String(cycle[_action_aim % cycle.size()])
++	_action_aim += 1
++
++
++func _start_oneshot(clip: String, cancel_on_move: bool, hold: float = 0.0) -> void:
++	_reset_action()
++	_action_cancel_move = cancel_on_move
++	_action_hold = hold
++	_action_queue = [clip]
++	_action_phase = "queue"
++	_anim_state = "action"
++	_crouch_wanted = false
++	is_sprinting = false
++	_action_play(_action_queue.pop_front())
++
++
++func _start_loop(clip: String, move_loop: String, cancel_on_move: bool) -> void:
++	_reset_action()
++	_action_loop = clip
++	_action_move_loop = move_loop
++	_action_cancel_move = cancel_on_move
++	_action_phase = "rest"
++	_anim_state = "action"
++	_crouch_wanted = false
++	is_sprinting = false
++	_action_rest(false)
++
++
++func _reset_action() -> void:
++	_action_phase = ""
++	_action_stance = ""
++	_action_clip = ""
++	_action_loop = ""
++	_action_move_loop = ""
++	_action_queue = []
++	_action_cancel_move = true
++	_action_hold = 0.0
++	_action_hold_left = 0.0
++	_action_step = 0
++	_action_aim = 0
++
++
++func _end_action() -> void:
++	_reset_action()
++
++
++func _action_play(clip: String) -> void:
++	_action_clip = clip
++	if anim_player != null and anim_player.has_animation(clip):
++		anim_player.speed_scale = 1.0
++		anim_player.play(clip, action_blend_time)
++
++
++func _action_update(delta: float, moving: bool) -> bool:
++	if _action_phase == "":
++		return false
++	if not is_on_floor():
++		# Walking off a ledge ends any action; the normal jump/air state takes over.
++		_end_action()
++		return false
++	match _action_phase:
++		"queue", "exit":
++			# One-shots like Interact end early when the player starts to move.
++			if moving and _action_cancel_move and _action_stance == "":
++				_end_action()
++				return false
++			if _action_clip != "" and anim_player.current_animation == _action_clip and anim_player.is_playing():
++				return true
++			_action_clip = ""
++			if not _action_queue.is_empty():
++				_action_play(_action_queue.pop_front())
++				return true
++			if _action_phase == "exit":
++				_end_action()
++				return false
++			if _action_loop != "" or _action_stance != "":
++				_action_phase = "rest"
++				return _action_rest(moving)
++			if _action_hold > 0.0:
++				_action_phase = "hold"
++				_action_hold_left = _action_hold
++				return true
++			_end_action()
++			return false
++		"hold":
++			_action_hold_left -= delta
++			if _action_hold_left <= 0.0:
++				_end_action()
++				return false
++			return true
++		"rest":
++			return _action_rest(moving)
++	return false
++
++
++func _action_rest(moving: bool) -> bool:
++	if moving and _action_cancel_move:
++		_end_action()
++		return false
++	var clip := _action_loop
++	if _action_move_loop != "" and moving:
++		clip = _action_move_loop
++	if clip == "":
++		# Stance without an idle loop (fists): keep holding the last pose (guard).
++		return true
++	if _action_clip != clip:
++		_action_play(clip)
++	return true
+ 
+-func _landing_clip() -> String:
+-	return "jump_land_hard" if _landing_impact >= 1.15 else "jump_land"
+ 
+ # =============================================================
+ # THIRD-PERSON CAMERA BOB
+@@ -877,6 +1302,10 @@ func _try_interact() -> void:
+ 	_update_interact_target()
+ 	_prompt_panel.visible = true
+ 
++	# Interact clip when standing still; moving cancels it.
++	if is_on_floor() and not _action_is_active() and _move_input.length() < 0.2:
++		_start_oneshot("Interact", true)
++
+ 
+ func _update_camera_bob(delta: float) -> void:
+ 
+@@ -900,6 +1329,11 @@ func _update_camera_bob(delta: float) -> void:
+ 	else:
+ 		_camera_bob_phase = 0.0
+ 
++	# Lower the camera with the body in the crouch (smooth, no snap).
++	var crouch_target := -0.34 if (_crouch_wanted or _anim_state.begins_with("crouch")) else 0.0
++	var crouch_blend := 1.0 - exp(-9.0 * delta)
++	_crouch_cam_offset = lerpf(_crouch_cam_offset, crouch_target, crouch_blend)
++
+ 	var current_offset := pivot.position.y - _camera_pivot_base_position.y
+ 	var blend := 1.0 - exp(-12.0 * delta)
+-	pivot.position.y = _camera_pivot_base_position.y + lerpf(current_offset, target_offset, blend)
++	pivot.position.y = _camera_pivot_base_position.y + lerpf(current_offset, target_offset + _crouch_cam_offset, blend)
+diff --git a/Scenes/UI/InventoryUI.tscn b/Scenes/UI/InventoryUI.tscn
+index 9f06989..0a27823 100644
+--- a/Scenes/UI/InventoryUI.tscn
++++ b/Scenes/UI/InventoryUI.tscn
+@@ -124,7 +124,7 @@ theme_override_constants/separation = 16
+ layout_mode = 2
+ size_flags_horizontal = 3
+ theme_type_variation = &"FieldTitle"
+-text = "Field pack"
++text = "Inventory"
+ vertical_alignment = 1
+ 
+ [node name="WeightColumn" type="VBoxContainer" parent="ConsoleCenter/Console/MainContainer/HeaderPanel"]
+@@ -181,13 +181,15 @@ stretch = true
+ 
+ [node name="PreviewSubViewport" type="SubViewport" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/PreviewPanel/PreviewContainer"]
+ size = Vector2(300, 176)
++render_target_update_mode = 0
+ handle_input_locally = false
+ transparent = false
++own_world_3d = true
+ 
+ [node name="PreviewCamera" type="Camera3D" parent="ConsoleCenter/Console/MainContainer/ContentTabs/Backpack/LeftPanel/PreviewPanel/PreviewContainer/PreviewSubViewport"]
+-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 2.75)
++transform = Transform3D(0.96265095, -0.03074996, 0.26899374, 0, 0.99352944, 0.1135751, -0.2707456, -0.10933318, 0.9564221, 0.9, 1.3, 3.2)
+ current = true
+-fov = 42.0
++fov = 40.0
+ near = 0.1
+ far = 100.0
+ 
+diff --git a/Scripts/InventoryCharacterPreview.gd b/Scripts/InventoryCharacterPreview.gd
+index 2f90351..131efc9 100644
+--- a/Scripts/InventoryCharacterPreview.gd
++++ b/Scripts/InventoryCharacterPreview.gd
+@@ -41,10 +41,6 @@ var _gear_tween: Tween = null
+ 
+ 
+ func _ready() -> void:
+-	var viewport := get_viewport() as SubViewport
+-	if viewport != null:
+-		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+-
+ 	_build_environment()
+ 	_build_lights()
+ 	_build_plinth()
+@@ -52,14 +48,15 @@ func _ready() -> void:
+ 	_camera = get_parent().get_node_or_null("PreviewCamera") as Camera3D
+ 	if _camera != null:
+ 		_camera.current = true
+-		_camera.position = Vector3(0.95, 1.15, 2.45)
+-		_camera.look_at(Vector3(0.0, 0.9, 0.0), Vector3.UP)
+-		_camera.fov = 42.0
++		_camera.position = Vector3(0.9, 1.3, 3.2)
++		_camera.look_at(Vector3(0.0, 0.92, 0.0), Vector3.UP)
++		_camera.fov = 40.0
+ 		_camera.near = 0.1
+ 		_camera.far = 50.0
+ 
+ 	_rig = Node3D.new()
+ 	_rig.name = "CharacterTurntable"
++	_rig.rotation.y = PI
+ 	add_child(_rig)
+ 
+ 	_load_character()
+@@ -70,7 +67,7 @@ func _process(delta: float) -> void:
+ 	_elapsed += delta
+ 	if is_instance_valid(_rig):
+ 		# Slow, restrained inspection turn so the silhouette stays readable.
+-		_rig.rotation.y = sin(_elapsed * 0.42) * deg_to_rad(17.0)
++		_rig.rotation.y = PI + sin(_elapsed * 0.42) * deg_to_rad(17.0)
+ 
+ 	_poll_timer += delta
+ 	if _poll_timer >= POLL_INTERVAL:
+diff --git a/Scripts/InventoryHUD.gd b/Scripts/InventoryHUD.gd
+index ffdea9d..d677a48 100644
+--- a/Scripts/InventoryHUD.gd
++++ b/Scripts/InventoryHUD.gd
+@@ -68,8 +68,20 @@ func _connect_manager() -> void:
+ func _notification(what: int) -> void:
+ 	if what == NOTIFICATION_RESIZED:
+ 		_fit_console()
+-	elif what == NOTIFICATION_VISIBILITY_CHANGED and visible and is_inside_tree():
+-		play_open_animation()
++	elif what == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
++		_set_preview_active(visible)
++		if visible:
++			play_open_animation()
++
++
++func _set_preview_active(active: bool) -> void:
++	if character_preview == null:
++		return
++	var viewport := character_preview.get_viewport() as SubViewport
++	if viewport != null:
++		viewport.render_target_update_mode = (
++			SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED
++		)
+ 
+ 
+ func _fit_console() -> void:
+diff --git a/Scripts/QuaterniusAnimationHandler_final.gd b/Scripts/QuaterniusAnimationHandler_final.gd
+index c254434..4b7d76b 100644
+--- a/Scripts/QuaterniusAnimationHandler_final.gd
++++ b/Scripts/QuaterniusAnimationHandler_final.gd
+@@ -1,338 +1,375 @@
+-extends Node
+-
+-# Enhanced Quaternius Universal Animation Library Integration Script
+-# This handles retargeting animations from the standard library to the Hiker character
+-# Final version with proper skeletal retargeting implementation
+-
+-# References to target components
+-@onready var target_skeleton: Skeleton3D = null
+-@onready var animation_player: AnimationPlayer = null
+-
+-# Animation library and mapping
+-var animation_library: Resource
+-var bone_mapping := {}
+-var is_initialized := false
+-var available_animations := []
+-
+-# Animation state tracking
+-var current_animation_name: String = ""
+-var animation_blend_time: float = 0.2
+-
+-# Humanoid bone mapping - maps source skeleton bones to target skeleton bones
+-# This is a simplified mapping based on standard humanoid skeletons
+-var bone_map := {
+-	# Spine and torso
+-	"spine": "spine",
+-	"spine.001": "spine.001", 
+-	"spine.002": "spine.002",
+-	"spine.003": "spine.003",
+-	"spine.004": "spine.004",
+-	"spine.005": "spine.005",
+-	
+-	# Head and neck
+-	"neck": "neck",
+-	"head": "head",
+-	
+-	# Arms
+-	"shoulder.L": "shoulder.L",
+-	"shoulder.R": "shoulder.R",
+-	"upper_arm.L": "upper_arm.L",
+-	"upper_arm.R": "upper_arm.R",
+-	"forearm.L": "forearm.L",
+-	"forearm.R": "forearm.R",
+-	"hand.L": "hand.L",
+-	"hand.R": "hand.R",
+-	
+-	# Fingers (left)
+-	"f_index.01.L": "f_index.01.L",
+-	"f_index.02.L": "f_index.02.L",
+-	"f_index.03.L": "f_index.03.L",
+-	"f_middle.01.L": "f_middle.01.L",
+-	"f_middle.02.L": "f_middle.02.L",
+-	"f_middle.03.L": "f_middle.03.L",
+-	"f_ring.01.L": "f_ring.01.L",
+-	"f_ring.02.L": "f_ring.02.L",
+-	"f_ring.03.L": "f_ring.03.L",
+-	"f_pinky.01.L": "f_pinky.01.L",
+-	"f_pinky.02.L": "f_pinky.02.L",
+-	"f_pinky.03.L": "f_pinky.03.L",
+-	"thumb.01.L": "thumb.01.L",
+-	"thumb.02.L": "thumb.02.L",
+-	"thumb.03.L": "thumb.03.L",
+-	
+-	# Fingers (right)
+-	"f_index.01.R": "f_index.01.R",
+-	"f_index.02.R": "f_index.02.R",
+-	"f_index.03.R": "f_index.03.R",
+-	"f_middle.01.R": "f_middle.01.R",
+-	"f_middle.02.R": "f_middle.02.R",
+-	"f_middle.03.R": "f_middle.03.R",
+-	"f_ring.01.R": "f_ring.01.R",
+-	"f_ring.02.R": "f_ring.02.R",
+-	"f_ring.03.R": "f_ring.03.R",
+-	"f_pinky.01.R": "f_pinky.01.R",
+-	"f_pinky.02.R": "f_pinky.02.R",
+-	"f_pinky.03.R": "f_pinky.03.R",
+-	"thumb.01.R": "thumb.01.R",
+-	"thumb.02.R": "thumb.02.R",
+-	"thumb.03.R": "thumb.03.R",
+-	
+-	# Legs
+-	"pelvis.L": "pelvis.L",
+-	"pelvis.R": "pelvis.R",
+-	"thigh.L": "thigh.L",
+-	"thigh.R": "thigh.R",
+-	"shin.L": "shin.L",
+-	"shin.R": "shin.R",
+-	"foot.L": "foot.L",
+-	"foot.R": "foot.R",
+-	"toe.L": "toe.L",
+-	"toe.R": "toe.R",
+-	"heel.02.L": "heel.02.L",
+-	"heel.02.R": "heel.02.R"
+-}
++extends RefCounted
++
++# Retargets the Quaternius Universal Animation Library clips (res://Godot/*.res)
++# from the library mannequin rig (DEF-* bones) onto the hiker skeleton.
++#
++# Bone mapping: source bone name -> target bone name (see BONE_MAP).
++# Rest pose: the library rig rests in a T-pose, the hiker rests in an A-pose.
++# For every mapped bone the target rest orientation is first aligned to the
++# source rest direction (shortest arc, keeps the hiker's own bone roll), then
++# the source global rotation delta is applied in world/skeleton space.
++# Hips translation is scaled by the leg length ratio so planted feet stay on the floor.
++# Finger tracks of the library have no target bones and are dropped.
++#
++# Usage:
++#   var rig := retargeter.prepare_target(skeleton)
++#   var lib := retargeter.build_library(skeleton, "Armature/Skeleton3D")
++# The baked result is saved to res://Entities/Player/Animations/PlayerAnimationLibrary.res
++# with Scripts/tools/bake_player_animations.gd (run it again after changing a clip).
++
++const SOURCE_GLB := "res://Godot/AnimationLibrary_Godot_Standard.glb"
++const SOURCE_DIR := "res://Godot"
++const SOURCE_SKEL_PATH := "Rig/Skeleton3D"
++const SAMPLE_FPS := 30.0
+ 
+-# Animation mapping for Quaternius character compatibility
+-var animation_mapping := {
+-	"PlayerIdle": "Idle",
+-	"PlayerWalk": "Walk", 
+-	"PlayerSprint": "Sprint",
+-	"PlayerJump": "Jump_Start",
+-	"Jump_Start": "Jump_Start",
+-	"Jump_Land": "Jump_Land"
++const SOURCE_HIPS := "DEF-hips"
++const SOURCE_ROOT := "root"
++
++# Library clips that should loop even if the saved clip says otherwise.
++# The last five are static one-pose clips; looping them holds the pose.
++const FORCED_LOOP := ["Sword_Idle", "Jump", "A_TPose", "Pistol_Aim_Down", "Pistol_Aim_Neutral", "Pistol_Aim_Up"]
++
++# Source bone (library rig) -> target bone (hiker rig).
++const BONE_MAP := {
++	"DEF-hips": "Hips",
++	"DEF-spine.001": "Spine02",
++	"DEF-spine.002": "Spine01",
++	"DEF-spine.003": "Spine",
++	"DEF-neck": "neck",
++	"DEF-head": "Head",
++	"DEF-shoulder.L": "LeftShoulder",
++	"DEF-upper_arm.L": "LeftArm",
++	"DEF-forearm.L": "LeftForeArm",
++	"DEF-hand.L": "LeftHand",
++	"DEF-shoulder.R": "RightShoulder",
++	"DEF-upper_arm.R": "RightArm",
++	"DEF-forearm.R": "RightForeArm",
++	"DEF-hand.R": "RightHand",
++	"DEF-thigh.L": "LeftUpLeg",
++	"DEF-shin.L": "LeftLeg",
++	"DEF-foot.L": "LeftFoot",
++	"DEF-toe.L": "LeftToeBase",
++	"DEF-thigh.R": "RightUpLeg",
++	"DEF-shin.R": "RightLeg",
++	"DEF-foot.R": "RightFoot",
++	"DEF-toe.R": "RightToeBase",
+ }
+ 
+-func _ready() -> void:
+-	pass
+-
+-func initialize(skeleton: Skeleton3D, anim_player: AnimationPlayer) -> void:
+-	target_skeleton = skeleton
+-	animation_player = anim_player
+-	
+-	if not target_skeleton:
+-		push_warning("No target skeleton assigned to QuaterniusAnimationHandler")
+-		return
+-		
+-	if not animation_player:
+-		push_warning("No animation player assigned to QuaterniusAnimationHandler")
+-		return
+-	
+-	# Load the animation library
+-	load_animation_library()
+-	
+-	# Create bone mapping for retargeting based on actual skeleton structure
+-	create_bone_mapping()
+-	
+-	is_initialized = true
+-	print("Quaternius Animation Handler initialized successfully")
+-	
+-	# If we couldn't load an animation library, that's okay - we can still work with basic animations
+-	if not animation_library:
+-		print("Warning: No animation library loaded. Will use fallback system.")
+-
+-func load_animation_library() -> void:
+-	# Try to load the animation library from the specified path
+-	var library_path = "res://Godot/AnimationLibrary_Godot_Standard.glb"
+-	
+-	# First check if this file exists, otherwise try alternative paths
+-	if not ResourceLoader.exists(library_path):
+-		library_path = "res://Godot/AnimationLibrary_Godot_Standard.tres"
+-		
+-	if not ResourceLoader.exists(library_path):
+-		library_path = "res://Godot/Quaternius_Animations.tres"
+-		
+-	if not ResourceLoader.exists(library_path):
+-		library_path = "res://Godot/Quaternius_Animations.glb"
+-	
+-	if ResourceLoader.exists(library_path):
+-		animation_library = ResourceLoader.load(library_path)
+-		if animation_library != null:
+-			print("Successfully loaded Quaternius animation library from: ", library_path)
+-			
+-			# Print available animations for debugging
+-			if animation_library is AnimationLibrary:
+-				var data = animation_library.get("data")
+-				if data:
+-					print("Available animations in library:")
+-					available_animations.clear()
+-					for key in data.keys():
+-						print("  - ", key)
+-						available_animations.append(key)
+-			else:
+-				print("Animation library resource is not an AnimationLibrary type")
++
++# Names of all animation clips found in the library folder (without extension).
++static func list_source_clips() -> PackedStringArray:
++	var names := PackedStringArray()
++	var dir := DirAccess.open(SOURCE_DIR)
++	if dir == null:
++		return names
++	for f in dir.get_files():
++		if f.ends_with(".res"):
++			names.append(f.get_basename())
++	names.sort()
++	return names
++
++
++# Builds the AnimationLibrary with every retargeted clip for the target skeleton.
++static func build_library(skeleton: Skeleton3D, skel_path: String) -> AnimationLibrary:
++	var tgt := prepare_target(skeleton)
++	var src := _load_source_rig()
++	var lib := AnimationLibrary.new()
++	if skeleton == null or src.is_empty():
++		return lib
++	for clip_name in list_source_clips():
++		var src_anim: Animation = load(SOURCE_DIR + "/" + clip_name + ".res")
++		if src_anim == null:
++			continue
++		var anim := retarget_clip(src_anim, clip_name, src, tgt, skel_path)
++		lib.add_animation(clip_name, anim)
++	return lib
++
++
++# Target rig data: rest poses, parent indices, and the per-bone rest alignment.
++static func prepare_target(skeleton: Skeleton3D) -> Dictionary:
++	var count := skeleton.get_bone_count()
++	var parents := []
++	var rest_local_basis := []
++	var rest_local_pos := []
++	var rest_global_basis := []
++	var rest_global_pos := []
++	var names := PackedStringArray()
++	for i in range(count):
++		names.append(skeleton.get_bone_name(i))
++		var rest := skeleton.get_bone_rest(i)
++		var p := skeleton.get_bone_parent(i)
++		parents.append(p)
++		rest_local_basis.append(rest.basis.orthonormalized())
++		rest_local_pos.append(rest.origin)
++		if p >= 0:
++			rest_global_basis.append((rest_global_basis[p] as Basis) * rest.basis.orthonormalized())
++			rest_global_pos.append((rest_global_pos[p] as Vector3) + (rest_global_basis[p] as Basis) * rest.origin)
+ 		else:
+-			push_warning("Failed to load Quaternius animation library: " + library_path)
+-	else:
+-		push_warning("Quaternius animation library not found at any of the expected paths")
+-
+-func create_bone_mapping() -> void:
+-	# Create a mapping between source and target skeleton bones
+-	if not target_skeleton:
+-		return
+-		
+-	print("Creating bone mapping for Hiker skeleton with ", target_skeleton.get_bone_count(), " bones")
+-	
+-	# Build a mapping from the actual skeleton bone names to their indices
+-	bone_mapping.clear()
+-	
+-	for i in range(target_skeleton.get_bone_count()):
+-		var target_bone_name = target_skeleton.get_bone_name(i)
+-		bone_mapping[target_bone_name] = i
+-	
+-	print("Created bone mapping with ", bone_mapping.size(), " entries")
+-
+-func play_animation(animation_name: String, blend_time: float = 0.2) -> void:
+-	if not is_initialized:
+-		push_warning("QuaterniusAnimationHandler not initialized")
+-		return
+-		
+-	if not animation_library:
+-		push_warning("No animation library loaded")
+-		return
+-		
+-	if not animation_player:
+-		push_warning("No animation player available")
+-		return
+-	
+-	# Check if we have a mapped animation name
+-	var mapped_animation_name = animation_mapping.get(animation_name, animation_name)
+-	
+-	# Check if the animation exists in the library
+-	if animation_library.has(mapped_animation_name):
+-		var animation_resource = animation_library.get(mapped_animation_name)
+-		
+-		# Validate that the animation can be played on our target skeleton
+-		if validate_animation_for_skeleton(animation_resource):
+-			# Apply retargeting to the animation before playing it
+-			var retargeted_animation = apply_retargeting(animation_resource, mapped_animation_name)
+-			
+-			# Play the animation through the AnimationPlayer
+-			if animation_player.has_animation(mapped_animation_name):
+-				# Animation already exists, just play it
+-				animation_player.play(mapped_animation_name, blend_time)
++			rest_global_basis.append(rest.basis.orthonormalized())
++			rest_global_pos.append(rest.origin)
++
++	return {
++		"names": names,
++		"count": count,
++		"parents": parents,
++		"rest_local_basis": rest_local_basis,
++		"rest_local_pos": rest_local_pos,
++		"rest_global_basis": rest_global_basis,
++		"rest_global_pos": rest_global_pos,
++	}
++
++
++# Source rig data (rest poses only, read from the library GLB).
++static func _load_source_rig() -> Dictionary:
++	var out := {}
++	if not ResourceLoader.exists(SOURCE_GLB):
++		return out
++	var scene: PackedScene = load(SOURCE_GLB)
++	if scene == null:
++		return out
++	var inst := scene.instantiate()
++	var src := inst.get_node_or_null(SOURCE_SKEL_PATH) as Skeleton3D
++	if src == null:
++		inst.free()
++		return out
++
++	var count := src.get_bone_count()
++	var parents := []
++	var rest_local_rot := []
++	var rest_local_pos := []
++	var rest_global_basis := []
++	var rest_global_pos := []
++	var name_to_idx := {}
++	for i in range(count):
++		var nm := src.get_bone_name(i)
++		name_to_idx[nm] = i
++		var rest := src.get_bone_rest(i)
++		var p := src.get_bone_parent(i)
++		parents.append(p)
++		rest_local_rot.append(rest.basis.orthonormalized().get_rotation_quaternion())
++		rest_local_pos.append(rest.origin)
++		if p >= 0:
++			rest_global_basis.append((rest_global_basis[p] as Basis) * rest.basis.orthonormalized())
++			rest_global_pos.append((rest_global_pos[p] as Vector3) + (rest_global_basis[p] as Basis) * rest.origin)
++		else:
++			rest_global_basis.append(rest.basis.orthonormalized())
++			rest_global_pos.append(rest.origin)
++	inst.free()
++
++	out = {
++		"names": name_to_idx,
++		"count": count,
++		"parents": parents,
++		"rest_local_rot": rest_local_rot,
++		"rest_local_pos": rest_local_pos,
++		"rest_global_basis": rest_global_basis,
++		"rest_global_pos": rest_global_pos,
++	}
++	return out
++
++
++# Returns the per-target-bone alignment: target rest orientation turned to the
++# source rest bone direction. Needs both rigs, so it is computed here.
++static func _build_alignment(tgt: Dictionary, src: Dictionary) -> Dictionary:
++	var result := {}
++	var tgt_names: PackedStringArray = tgt["names"]
++	var src_names: Dictionary = src["names"]
++	var tgt_rest: Array = tgt["rest_global_basis"]
++	var src_rest: Array = src["rest_global_basis"]
++	for src_name in BONE_MAP.keys():
++		if not src_names.has(src_name):
++			continue
++		var tgt_name: String = BONE_MAP[src_name]
++		var ti := tgt_names.find(tgt_name)
++		if ti < 0:
++			continue
++		var si: int = src_names[src_name]
++		var t_basis: Basis = tgt_rest[ti]
++		var s_basis: Basis = src_rest[si]
++		var arc := Quaternion(t_basis.y.normalized(), s_basis.y.normalized())
++		var aligned: Basis = Basis(arc) * t_basis
++		result[ti] = {
++			"src_idx": si,
++			"src_rest_global_inv": s_basis.inverse(),
++			"aligned_rest": aligned,
++		}
++	return result
++
++
++# Retargets one library clip. Returns a new Animation with tracks that point to
++# the target skeleton (path "<skel_path>:<Bone>").
++static func retarget_clip(src_anim: Animation, clip_name: String, src: Dictionary, tgt: Dictionary, skel_path: String) -> Animation:
++	var src_count: int = src["count"]
++	var src_parents: Array = src["parents"]
++	var src_rest_rot: Array = src["rest_local_rot"]
++	var src_rest_pos: Array = src["rest_local_pos"]
++	var src_rest_global: Array = src["rest_global_basis"]
++	var src_names: Dictionary = src["names"]
++
++	var alignment := _build_alignment(tgt, src)
++	var tgt_count: int = tgt["count"]
++	var tgt_parents: Array = tgt["parents"]
++	var tgt_rest_local: Array = tgt["rest_local_basis"]
++	var tgt_rest_pos: Array = tgt["rest_local_pos"]
++	var tgt_names: PackedStringArray = tgt["names"]
++
++	var tgt_src_of := []
++	for i in range(tgt_count):
++		tgt_src_of.append(-1)
++	for ti in alignment.keys():
++		tgt_src_of[ti] = alignment[ti]["src_idx"]
++
++	# Source track lookup: bone index -> track index.
++	var src_rot_tracks := {}
++	var src_pos_tracks := {}
++	for t in range(src_anim.get_track_count()):
++		var path := str(src_anim.track_get_path(t))
++		var colon := path.rfind(":")
++		if colon < 0:
++			continue
++		var bone_name := path.substr(colon + 1)
++		if not src_names.has(bone_name):
++			# Fingers and other bones without a target bone are dropped.
++			continue
++		var bi: int = src_names[bone_name]
++		match src_anim.track_get_type(t):
++			Animation.TYPE_ROTATION_3D:
++				src_rot_tracks[bi] = t
++			Animation.TYPE_POSITION_3D:
++				src_pos_tracks[bi] = t
++	# The root bone carries root motion; it is ignored so clips stay in place.
++	# The hiker root is the skeleton itself, the player controller moves the player.
++	var src_root_idx: int = src_names.get(SOURCE_ROOT, -1)
++	if src_root_idx >= 0:
++		src_rot_tracks.erase(src_root_idx)
++		src_pos_tracks.erase(src_root_idx)
++
++	var src_hips: int = src_names[SOURCE_HIPS]
++	var tgt_hips_name: String = BONE_MAP[SOURCE_HIPS]
++	var tgt_hips: int = tgt_names.find(tgt_hips_name)
++	var src_hips_parent: int = src_parents[src_hips]
++
++	# Hips motion scale: target leg length / source leg length.
++	var scale := _hips_scale(src, tgt)
++
++	var length: float = src_anim.length
++	var is_looping: bool = src_anim.loop_mode != Animation.LOOP_NONE or FORCED_LOOP.has(clip_name)
++	var frames: int = int(round(length * SAMPLE_FPS))
++	if frames < 1:
++		frames = 1
++
++	var rot_keys := []
++	rot_keys.resize(tgt_count)
++	for i in range(tgt_count):
++		rot_keys[i] = []
++	var hips_keys := []
++
++	# Per-frame scratch buffers.
++	var sg_basis: Array = []
++	sg_basis.resize(src_count)
++	var tg_basis: Array = []
++	tg_basis.resize(tgt_count)
++
++	for f in range(frames + 1):
++		var time := minf(float(f) / SAMPLE_FPS, length)
++		if is_looping and f == frames:
++			# Repeat the first frame so the loop closes without a pop.
++			for ti in range(tgt_count):
++				var first: Array = rot_keys[ti][0]
++				(rot_keys[ti] as Array).append([length, first[1]])
++			var first_hips: Array = hips_keys[0]
++			hips_keys.append([length, first_hips[1]])
++			continue
++		if is_looping:
++			time = float(f) / SAMPLE_FPS
++
++		# 1) Source rig: global rotation of every bone at this time.
++		for i in range(src_count):
++			var lr: Quaternion = src_rest_rot[i]
++			if src_rot_tracks.has(i):
++				lr = src_anim.rotation_track_interpolate(src_rot_tracks[i], time)
++			var p: int = src_parents[i]
++			if p >= 0:
++				sg_basis[i] = sg_basis[p] * Basis(lr)
+ 			else:
+-				# Add and play the animation
+-				animation_player.add_animation(mapped_animation_name, retargeted_animation)
+-				animation_player.play(mapped_animation_name, blend_time)
+-				
+-			current_animation_name = mapped_animation_name
+-			print("Playing animation: ", mapped_animation_name)
++				sg_basis[i] = Basis(lr)
++
++		# 2) Source hips position in skeleton space.
++		var hips_local: Vector3 = src_rest_pos[src_hips]
++		if src_pos_tracks.has(src_hips):
++			hips_local = src_anim.position_track_interpolate(src_pos_tracks[src_hips], time)
++		var hips_global: Vector3 = Vector3.ZERO
++		if src_hips_parent >= 0:
++			# Root keeps its rest transform (root motion is ignored).
++			var root_rest: Vector3 = src_rest_pos[src_hips_parent]
++			hips_global = root_rest + sg_basis[src_hips_parent] * hips_local
+ 		else:
+-			push_warning("Animation " + mapped_animation_name + " cannot be played on target skeleton")
+-	else:
+-		push_warning("Animation not found in library: " + mapped_animation_name)
+-
+-func validate_animation_for_skeleton(animation_resource: Animation) -> bool:
+-	if not animation_resource or not target_skeleton:
+-		return false
+-	
+-	# Check if the animation has tracks that can be applied to our skeleton
+-	var track_count = animation_resource.track_get_count()
+-	
+-	for i in range(track_count):
+-		var track_path = animation_resource.track_get_path(i)
+-		var bone_name = get_bone_name_from_track_path(track_path)
+-		
+-		if bone_name != "":
+-			# Check if this bone exists in our target skeleton
+-			if not bone_mapping.has(bone_name):
+-				print("Warning: Animation track references bone ", bone_name, " which doesn't exist in target skeleton")
+-				# This is a warning but not necessarily a failure - some animations might be compatible
+-				continue
+-	
+-	return true
+-
+-func get_bone_name_from_track_path(track_path: NodePath) -> String:
+-	# Extract bone name from a track path like "Skeleton3D:spine"
+-	var path_string = str(track_path)
+-	if ":" in path_string:
+-		var parts = path_string.split(":")
+-		if parts.size() > 1:
+-			return parts[1]
+-	
+-	return ""
+-
+-func apply_retargeting(source_animation: Animation, animation_name: String) -> Animation:
+-	# Create a new animation for retargeting
+-	var retargeted_animation = Animation.new()
+-	retargeted_animation.length = source_animation.length
+-	
+-	# Copy all tracks from the source animation, but with proper bone mappings
+-	var track_count = source_animation.track_get_count()
+-	
+-	for i in range(track_count):
+-		var track_path = source_animation.track_get_path(i)
+-		var track_type = source_animation.track_get_type(i)
+-		
+-		# Extract bone name from track path
+-		var bone_name = get_bone_name_from_track_path(track_path)
+-		
+-		if bone_name != "":
+-			# Check if we have a mapping for this bone
+-			var target_bone_name = bone_map.get(bone_name, bone_name)
+-			
+-			# If the target bone exists in our skeleton, create the track
+-			if bone_mapping.has(target_bone_name):
+-				# Create a new track with the correct path - using the proper hierarchy
+-				var new_track_path = NodePath("male_base_mesh/Skeleton3D:" + target_bone_name)
+-				
+-				# Add track to retargeted animation
+-				var track_index = retargeted_animation.track_add()
+-				retargeted_animation.track_set_type(track_index, track_type)
+-				retargeted_animation.track_set_path(track_index, new_track_path)
+-				
+-				# Copy the track data
+-				var key_count = source_animation.track_get_key_count(i)
+-				for j in range(key_count):
+-					var time = source_animation.track_get_key_time(i, j)
+-					var value = source_animation.track_get_key_value(i, j)
+-					var transition = source_animation.track_get_key_transition(i, j)
+-					
+-					# For rotation tracks, we might need to convert the quaternion
+-					if track_type == Animation.TYPE_ROTATION_3D:
+-						# Convert from source to target format if needed
+-						value = convert_rotation_for_target(value)
+-					
+-					retargeted_animation.track_insert_key(track_index, time, value, transition)
+-	
+-	return retargeted_animation
+-
+-func convert_rotation_for_target(source_quat: Quaternion) -> Quaternion:
+-	# This is a placeholder for rotation conversion logic
+-	# In a real implementation, this would handle coordinate system differences
+-	# between the source and target skeletons
+-	
+-	# For now, just return the original quaternion
+-	return source_quat
+-
+-func get_available_animations() -> Array[String]:
+-	return available_animations
+-
+-func set_animation_speed(speed: float) -> void:
+-	if animation_player:
+-		animation_player.set_animation_process_mode(AnimationPlayer.ANIMATION_PROCESS_MANUAL)
+-		animation_player.set_speed(speed)
+-
+-func stop_all_animations() -> void:
+-	if animation_player:
+-		animation_player.stop()
+-
+-func get_current_animation() -> String:
+-	return current_animation_name
+-
+-func is_playing(animation_name: String) -> bool:
+-	return current_animation_name == animation_name
+-
+-# Helper function to play combat animations
+-func play_combat_animation(animation_name: String, blend_time: float = 0.15) -> void:
+-	play_animation(animation_name, blend_time)
+-
+-# Helper function to play idle animations
+-func play_idle_animation(animation_name: String = "PlayerIdle", blend_time: float = 0.2) -> void:
+-	var mapped_name = animation_mapping.get(animation_name, animation_name)
+-	play_animation(mapped_name, blend_time)
+-
+-# Helper function to play movement animations
+-func play_movement_animation(animation_name: String, blend_time: float = 0.2) -> void:
+-	var mapped_name = animation_mapping.get(animation_name, animation_name)
+-	play_animation(mapped_name, blend_time)
+\ No newline at end of file
++			hips_global = hips_local
++
++		# 3) Target rig: aligned rest orientation * source delta = new global orientation.
++		for ti in range(tgt_count):
++			var p: int = tgt_parents[ti]
++			var si: int = tgt_src_of[ti]
++			if si >= 0:
++				var al: Dictionary = alignment[ti]
++				var delta: Basis = sg_basis[si] * (al["src_rest_global_inv"] as Basis)
++				tg_basis[ti] = delta * (al["aligned_rest"] as Basis)
++			else:
++				var parent_basis: Basis = tg_basis[p] if p >= 0 else Basis.IDENTITY
++				tg_basis[ti] = parent_basis * (tgt_rest_local[ti] as Basis)
++
++		# 4) Convert global orientations to local pose rotations and store keys.
++		for ti in range(tgt_count):
++			var p: int = tgt_parents[ti]
++			var local_basis: Basis = tg_basis[ti] if p < 0 else (tg_basis[p] as Basis).inverse() * (tg_basis[ti] as Basis)
++			var q: Quaternion = local_basis.get_rotation_quaternion()
++			var keys: Array = rot_keys[ti]
++			if keys.size() > 0:
++				var prev: Quaternion = keys[keys.size() - 1][1]
++				if q.dot(prev) < 0.0:
++					q = -q
++			keys.append([time, q])
++
++		var hips_pos: Vector3 = (tgt_rest_pos[tgt_hips] as Vector3) + scale * 100.0 * (hips_global - (src["rest_global_pos"][src_hips] as Vector3))
++		hips_keys.append([time, hips_pos])
++
++	# Build the Godot Animation resource.
++	var out := Animation.new()
++	out.length = length
++	out.loop_mode = Animation.LOOP_LINEAR if is_looping else Animation.LOOP_NONE
++
++	for ti in range(tgt_count):
++		var track := out.add_track(Animation.TYPE_ROTATION_3D)
++		out.track_set_path(track, NodePath("%s:%s" % [skel_path, tgt_names[ti]]))
++		out.track_set_interpolation_type(track, Animation.INTERPOLATION_LINEAR)
++		for k in rot_keys[ti]:
++			out.rotation_track_insert_key(track, float(k[0]), k[1])
++
++	var pos_track := out.add_track(Animation.TYPE_POSITION_3D)
++	out.track_set_path(pos_track, NodePath("%s:%s" % [skel_path, BONE_MAP[SOURCE_HIPS]]))
++	out.track_set_interpolation_type(pos_track, Animation.INTERPOLATION_LINEAR)
++	for k in hips_keys:
++		out.position_track_insert_key(pos_track, float(k[0]), k[1])
++
++	return out
++
++
++# Hips translation scale: hiker leg length / library leg length.
++static func _hips_scale(src: Dictionary, tgt: Dictionary) -> float:
++	var s_names: Dictionary = src["names"]
++	var s_pos: Array = src["rest_global_pos"]
++	var t_names: PackedStringArray = tgt["names"]
++	var t_pos: Array = tgt["rest_global_pos"]
++	var s_len: float = (
++		((s_pos[s_names["DEF-shin.L"]] as Vector3) - (s_pos[s_names["DEF-thigh.L"]] as Vector3)).length()
++		+ ((s_pos[s_names["DEF-foot.L"]] as Vector3) - (s_pos[s_names["DEF-shin.L"]] as Vector3)).length()
++	)
++	var t_len: float = (
++		((t_pos[t_names.find("LeftLeg")] as Vector3) - (t_pos[t_names.find("LeftUpLeg")] as Vector3)).length()
++		+ ((t_pos[t_names.find("LeftFoot")] as Vector3) - (t_pos[t_names.find("LeftLeg")] as Vector3)).length()
++	)
++	if s_len <= 0.0 or t_len <= 0.0:
++		return 1.0
++	# Source rest positions are in meters, hiker rest positions are in centimeters.
++	# Result is a dimensionless ratio (about 0.92) and the hips offset uses * 100 below.
++	return t_len / (s_len * 100.0)
+diff --git a/Scripts/game_settings.gd b/Scripts/game_settings.gd
+index 2bc15fa..6c5c465 100644
+--- a/Scripts/game_settings.gd
++++ b/Scripts/game_settings.gd
+@@ -68,6 +68,17 @@ const SETTING_KEYS: Array[String] = [
+ 	"master_volume", "music_volume", "sfx_volume", "ambient_volume",
+ ]
+ 
++const CONTROLS: Array = [
++	["Move", "W / A / S / D"],
++	["Look", "Mouse"],
++	["Jump", "Space"],
++	["Sprint", "Shift"],
++	["Crouch", "Ctrl"],
++	["Interact", "E"],
++	["Inventory", "Tab"],
++	["Pause", "Esc"],
++]
++
+ 
+ func _ready() -> void:
+ 	load_settings()
+@@ -88,6 +99,10 @@ func _to_color(value: Variant, fallback: Color) -> Color:
+ 	return fallback
+ 
+ 
++func get_skin_color() -> Color:
++	return SKIN_TONES[clampi(skin_tone_index, 0, SKIN_TONES.size() - 1)]
++
++
+ func get_resolution_label(index: int) -> String:
+ 	var idx := clampi(index, 0, RESOLUTIONS.size() - 1)
+ 	var res := RESOLUTIONS[idx]
+@@ -276,6 +291,10 @@ func apply_quality_preset(preset: int) -> void:
+ 	_apply_viewport_quality()
+ 
+ 
++func apply_quality() -> void:
++	_apply_viewport_quality()
++
++
+ func apply_audio() -> void:
+ 	_set_bus_volume("Master", master_volume)
+ 	_set_bus_volume("Music", music_volume)
+diff --git a/Scripts/main_menu.gd b/Scripts/main_menu.gd
+index 3064f2c..0acd53c 100644
+--- a/Scripts/main_menu.gd
++++ b/Scripts/main_menu.gd
+@@ -1,9 +1,10 @@
+ extends Control
+ ## Main menu controller for ParadieZ: Survival Instinct.
+ ## Attach this script to the root Control node in MainMenu.tscn.
++## All settings live in the GameSettings autoload so the main menu and
++## pause menu share the same values and the same config file.
+ 
+ const GAME_SCENE_PATH: String = "res://main.tscn"
+-const SETTINGS_FILE: String = "user://paradiez_settings.cfg"
+ 
+ @onready var main_screen: Control = %MainScreen
+ @onready var play_screen: Control = %PlayScreen
+@@ -74,30 +75,17 @@ const SETTINGS_FILE: String = "user://paradiez_settings.cfg"
+ @onready var btn_apply: Button = %BtnApply
+ @onready var btn_save: Button = %BtnSave
+ 
+-var _config := ConfigFile.new()
+ var _btn_continue: Button = null
+-var _invert_y: bool = false
+ var _current_settings_tab: String = "gameplay"
+-var _settings_data: Dictionary = {}
+-
+-const SKIN_TONES: Array[Color] = [
+-	Color(0.96, 0.76, 0.61),
+-	Color(0.78, 0.53, 0.37),
+-	Color(0.48, 0.30, 0.22),
+-	Color(0.25, 0.17, 0.14)
+-]
+-const RESOLUTIONS: Array[Vector2i] = [
+-	Vector2i(1280, 720),
+-	Vector2i(1600, 900),
+-	Vector2i(1920, 1080),
+-	Vector2i(2560, 1440),
+-	Vector2i(3840, 2160)
+-]
+-const FPS_LIMITS: Array[int] = [30, 60, 90, 120, 144, 165, 240, 360, 0]
+-const MSAA_VALUES: Array[int] = [0, 2, 4, 8]
+-const SHADOW_LABELS: Array[String] = ["Low", "Medium", "High", "Ultra"]
++
++# Gameplay controls added at runtime so both menus show the same options.
++var _smoothing_check: CheckBox
++var _smoothness_slider: HSlider
++var _smoothness_value: Label
++
+ 
+ func _ready() -> void:
++	_build_gameplay_extras()
+ 	_connect_menu_buttons()
+ 	_setup_continue_button()
+ 	_connect_character_controls()
+@@ -105,13 +93,13 @@ func _ready() -> void:
+ 	_setup_character_options()
+ 	_setup_settings_options()
+ 	_build_controls_list()
+-	_load_settings()
++	_refresh_ui_from_settings()
+ 	_show_screen("main")
+ 	_show_settings_tab("gameplay")
+ 	_update_character_preview()
+ 	_update_setting_labels()
+-	_apply_audio_settings()
+-	_apply_video_settings()
++	GameSettings.apply_all()
++
+ 
+ func _connect_menu_buttons() -> void:
+ 	btn_play.pressed.connect(_on_play_pressed)
+@@ -121,6 +109,7 @@ func _connect_menu_buttons() -> void:
+ 	btn_create.pressed.connect(_on_enter_zone_pressed)
+ 	btn_settings_back.pressed.connect(_on_back_to_main_pressed)
+ 
++
+ func _setup_continue_button() -> void:
+ 	if _btn_continue != null:
+ 		return
+@@ -138,6 +127,45 @@ func _setup_continue_button() -> void:
+ 	_btn_continue.pressed.connect(_on_continue_pressed)
+ 
+ 
++func _build_gameplay_extras() -> void:
++	var hint := panel_gameplay.get_node_or_null("GameplayHint")
++
++	_smoothing_check = CheckBox.new()
++	_smoothing_check.name = "SmoothingCheck"
++	_smoothing_check.text = "Mouse smoothing"
++	_smoothing_check.add_theme_color_override("font_color", Color(0.806, 0.749, 0.653, 1))
++	panel_gameplay.add_child(_smoothing_check)
++	if hint:
++		panel_gameplay.move_child(_smoothing_check, hint.get_index())
++
++	var row := HBoxContainer.new()
++	row.name = "SmoothnessRow"
++	row.add_theme_constant_override("separation", 16)
++	panel_gameplay.add_child(row)
++	if hint:
++		panel_gameplay.move_child(row, hint.get_index())
++
++	var label := Label.new()
++	label.text = "Smoothing strength"
++	label.custom_minimum_size = Vector2(240, 0)
++	label.add_theme_color_override("font_color", Color(0.806, 0.749, 0.653, 1))
++	row.add_child(label)
++
++	_smoothness_slider = HSlider.new()
++	_smoothness_slider.min_value = 0.0
++	_smoothness_slider.max_value = 1.0
++	_smoothness_slider.step = 0.01
++	_smoothness_slider.custom_minimum_size = Vector2(340, 0)
++	_smoothness_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
++	row.add_child(_smoothness_slider)
++
++	_smoothness_value = Label.new()
++	_smoothness_value.custom_minimum_size = Vector2(80, 0)
++	_smoothness_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
++	_smoothness_value.add_theme_color_override("font_color", Color(0.66, 0.567, 0.702, 1))
++	row.add_child(_smoothness_value)
++
++
+ func _connect_character_controls() -> void:
+ 	player_name_edit.text_changed.connect(_on_character_changed)
+ 	skin_tone_option.item_selected.connect(_on_skin_tone_selected)
+@@ -145,6 +173,7 @@ func _connect_character_controls() -> void:
+ 	accent_color_picker.color_changed.connect(_on_character_color_changed)
+ 	visor_color_picker.color_changed.connect(_on_character_color_changed)
+ 
++
+ func _connect_settings_controls() -> void:
+ 	tab_gameplay.pressed.connect(func(): _show_settings_tab("gameplay"))
+ 	tab_video.pressed.connect(func(): _show_settings_tab("video"))
+@@ -152,7 +181,9 @@ func _connect_settings_controls() -> void:
+ 	tab_controls.pressed.connect(func(): _show_settings_tab("controls"))
+ 
+ 	sensitivity_slider.value_changed.connect(_on_sensitivity_changed)
+-	invert_y_check.toggled.connect(func(value: bool): _invert_y = value; _mark_settings_changed())
++	invert_y_check.toggled.connect(_on_invert_y_toggled)
++	_smoothing_check.toggled.connect(_on_smoothing_toggled)
++	_smoothness_slider.value_changed.connect(_on_smoothness_changed)
+ 	fullscreen_check.toggled.connect(_on_fullscreen_toggled)
+ 	borderless_check.toggled.connect(_on_borderless_toggled)
+ 	vsync_check.toggled.connect(_on_vsync_toggled)
+@@ -174,44 +205,35 @@ func _connect_settings_controls() -> void:
+ 	btn_apply.pressed.connect(_on_apply_pressed)
+ 	btn_save.pressed.connect(_on_save_pressed)
+ 
++
+ func _setup_character_options() -> void:
+ 	skin_tone_option.clear()
+-	var names: Array[String] = ["Light", "Tan", "Brown", "Dark"]
+-	for i in names.size():
+-		skin_tone_option.add_item(names[i], i)
+-	skin_tone_option.select(0)
++	for i in GameSettings.SKIN_TONE_LABELS.size():
++		skin_tone_option.add_item(GameSettings.SKIN_TONE_LABELS[i], i)
++
+ 
+ func _setup_settings_options() -> void:
+ 	resolution_option.clear()
+-	for resolution_size in RESOLUTIONS:
++	for resolution_size in GameSettings.RESOLUTIONS:
+ 		resolution_option.add_item("%d x %d" % [resolution_size.x, resolution_size.y])
+ 	fps_limit_option.clear()
+-	for limit in FPS_LIMITS:
+-		fps_limit_option.add_item("Unlimited" if limit == 0 else "%d FPS" % limit)
++	for i in GameSettings.FPS_LIMIT_LABELS.size():
++		fps_limit_option.add_item(GameSettings.FPS_LIMIT_LABELS[i])
+ 	quality_option.clear()
+-	for label in ["Low", "Medium", "High", "Ultra"]:
++	for label in GameSettings.QUALITY_LABELS:
+ 		quality_option.add_item(label)
+ 	msaa_option.clear()
+-	for value in MSAA_VALUES:
+-		msaa_option.add_item("Disabled" if value == 0 else "MSAA x%d" % value)
++	for label in GameSettings.MSAA_LABELS:
++		msaa_option.add_item("Disabled" if label == "Off" else "MSAA x%s" % label)
+ 	shadow_option.clear()
+-	for label in SHADOW_LABELS:
++	for label in GameSettings.SHADOW_LABELS:
+ 		shadow_option.add_item(label)
+ 
++
+ func _build_controls_list() -> void:
+ 	for child in controls_list.get_children():
+ 		child.queue_free()
+-	var bindings: Array[Array] = [
+-		["Move", "W / A / S / D"],
+-		["Look", "Mouse"],
+-		["Jump", "Space"],
+-		["Sprint", "Shift"],
+-		["Crouch", "Ctrl"],
+-		["Interact", "E"],
+-		["Inventory", "Tab"],
+-		["Pause", "Esc"]
+-	]
+-	for binding in bindings:
++	for binding in GameSettings.CONTROLS:
+ 		var row := HBoxContainer.new()
+ 		var action_label := Label.new()
+ 		action_label.text = str(binding[0])
+@@ -224,6 +246,7 @@ func _build_controls_list() -> void:
+ 		row.add_child(key_label)
+ 		controls_list.add_child(row)
+ 
++
+ func _show_screen(screen_name: String) -> void:
+ 	main_screen.visible = screen_name == "main"
+ 	play_screen.visible = screen_name == "play"
+@@ -244,19 +267,31 @@ func _on_continue_pressed() -> void:
+ 	_save_settings()
+ 	_transition_to_game()
+ 
++
+ func _on_play_pressed() -> void:
++	_sync_character_ui()
+ 	_show_screen("play")
+ 	player_name_edit.grab_focus()
+ 
++
+ func _on_settings_pressed() -> void:
++	_refresh_ui_from_settings()
++	_update_setting_labels()
+ 	_show_screen("settings")
+ 
++
+ func _on_quit_pressed() -> void:
++	GameSettings.save_settings()
+ 	get_tree().quit()
+ 
++
+ func _on_back_to_main_pressed() -> void:
++	if settings_screen.visible:
++		_save_settings()
++		GameSettings.apply_all()
+ 	_show_screen("main")
+ 
++
+ func _on_enter_zone_pressed() -> void:
+ 	var survivor_name := player_name_edit.text.strip_edges()
+ 	if survivor_name.is_empty():
+@@ -277,11 +312,17 @@ func _on_enter_zone_pressed() -> void:
+ 		"visor_color": visor_color_picker.color
+ 	}
+ 	get_tree().set_meta("paradiez_character", character_data)
++	GameSettings.player_name = survivor_name
++	GameSettings.skin_tone_index = skin_tone_option.selected
++	GameSettings.body_color = body_color_picker.color
++	GameSettings.accent_color = accent_color_picker.color
++	GameSettings.visor_color = visor_color_picker.color
+ 	SaveManager.pending_load = false
+ 	SaveManager.delete_save()
+ 	_save_settings()
+ 	_transition_to_game()
+ 
++
+ func _transition_to_game() -> void:
+ 	screen_fade.visible = true
+ 	screen_fade.modulate.a = 0.0
+@@ -295,21 +336,28 @@ func _transition_to_game() -> void:
+ 			play_status.text = "Could not load the game scene."
+ 	)
+ 
++
+ func _on_character_changed(_new_text: String) -> void:
+ 	_update_character_preview()
+ 
++
+ func _on_skin_tone_selected(index: int) -> void:
+-	if index >= 0 and index < SKIN_TONES.size():
+-		preview_head.color = SKIN_TONES[index]
++	GameSettings.skin_tone_index = clampi(index, 0, GameSettings.SKIN_TONES.size() - 1)
++	_update_character_preview()
++
+ 
+ func _on_character_color_changed(_color: Color) -> void:
++	GameSettings.body_color = body_color_picker.color
++	GameSettings.accent_color = accent_color_picker.color
++	GameSettings.visor_color = visor_color_picker.color
+ 	_update_character_preview()
+ 
++
+ func _update_character_preview() -> void:
+ 	var display_name := player_name_edit.text.strip_edges()
+ 	preview_name.text = display_name if not display_name.is_empty() else "Survivor"
+-	if skin_tone_option.selected >= 0 and skin_tone_option.selected < SKIN_TONES.size():
+-		preview_head.color = SKIN_TONES[skin_tone_option.selected]
++	var skin_index := clampi(skin_tone_option.selected, 0, GameSettings.SKIN_TONES.size() - 1)
++	preview_head.color = GameSettings.SKIN_TONES[skin_index]
+ 	preview_body.color = body_color_picker.color
+ 	preview_left_arm.color = body_color_picker.color
+ 	preview_right_arm.color = body_color_picker.color
+@@ -320,6 +368,15 @@ func _update_character_preview() -> void:
+ 	preview_right_foot.color = accent_color_picker.color.darkened(0.25)
+ 	preview_visor.color = visor_color_picker.color
+ 
++
++func _sync_character_ui() -> void:
++	player_name_edit.text = GameSettings.player_name
++	skin_tone_option.select(clampi(GameSettings.skin_tone_index, 0, GameSettings.SKIN_TONE_LABELS.size() - 1))
++	body_color_picker.color = GameSettings.body_color
++	accent_color_picker.color = GameSettings.accent_color
++	visor_color_picker.color = GameSettings.visor_color
++
++
+ func _show_settings_tab(tab_name: String) -> void:
+ 	_current_settings_tab = tab_name
+ 	panel_gameplay.visible = tab_name == "gameplay"
+@@ -333,231 +390,239 @@ func _show_settings_tab(tab_name: String) -> void:
+ 	tab_audio.add_theme_color_override("font_color", active_color if tab_name == "audio" else inactive_color)
+ 	tab_controls.add_theme_color_override("font_color", active_color if tab_name == "controls" else inactive_color)
+ 
+-func _load_settings() -> void:
+-	var err := _config.load(SETTINGS_FILE)
+-	if err != OK:
+-		_set_default_settings()
+-		return
+-	sensitivity_slider.set_value_no_signal(float(_config.get_value("gameplay", "sensitivity", 0.003)))
+-	_invert_y = bool(_config.get_value("gameplay", "invert_y", false))
+-	invert_y_check.set_pressed_no_signal(_invert_y)
+-
+-	fullscreen_check.set_pressed_no_signal(bool(_config.get_value("video", "fullscreen", false)))
+-	borderless_check.set_pressed_no_signal(bool(_config.get_value("video", "borderless", false)))
+-	vsync_check.set_pressed_no_signal(bool(_config.get_value("video", "vsync", true)))
+-	_select_option_by_value(resolution_option, RESOLUTIONS, _config.get_value("video", "resolution", Vector2i(1920, 1080)))
+-	_select_option_by_value(fps_limit_option, FPS_LIMITS, int(_config.get_value("video", "fps_limit", 144)))
+-	quality_option.select(clampi(int(_config.get_value("video", "quality", 2)), 0, 3))
+-	_select_option_by_value(msaa_option, MSAA_VALUES, int(_config.get_value("video", "msaa", 4)))
+-	fxaa_check.set_pressed_no_signal(bool(_config.get_value("video", "fxaa", true)))
+-	ssao_check.set_pressed_no_signal(bool(_config.get_value("video", "ssao", true)))
+-	shadow_option.select(clampi(int(_config.get_value("video", "shadow", 2)), 0, 3))
+-	render_scale_slider.set_value_no_signal(float(_config.get_value("video", "render_scale", 1.0)))
+-
+-	master_slider.set_value_no_signal(float(_config.get_value("audio", "master", 1.0)))
+-	music_slider.set_value_no_signal(float(_config.get_value("audio", "music", 0.8)))
+-	sfx_slider.set_value_no_signal(float(_config.get_value("audio", "sfx", 0.8)))
+-	ambient_slider.set_value_no_signal(float(_config.get_value("audio", "ambient", 0.8)))
+-
+-func _set_default_settings() -> void:
+-	sensitivity_slider.set_value_no_signal(0.003)
+-	_invert_y = false
+-	invert_y_check.set_pressed_no_signal(false)
+-	fullscreen_check.set_pressed_no_signal(false)
+-	borderless_check.set_pressed_no_signal(false)
+-	vsync_check.set_pressed_no_signal(true)
+-	_select_option_by_value(resolution_option, RESOLUTIONS, Vector2i(1920, 1080))
+-	_select_option_by_value(fps_limit_option, FPS_LIMITS, 144)
+-	quality_option.select(2)
+-	_select_option_by_value(msaa_option, MSAA_VALUES, 4)
+-	fxaa_check.set_pressed_no_signal(true)
+-	ssao_check.set_pressed_no_signal(true)
+-	shadow_option.select(2)
+-	render_scale_slider.set_value_no_signal(1.0)
+-	master_slider.set_value_no_signal(1.0)
+-	music_slider.set_value_no_signal(0.8)
+-	sfx_slider.set_value_no_signal(0.8)
+-	ambient_slider.set_value_no_signal(0.8)
+-
+-func _select_option_by_value(option: OptionButton, values: Array, target: Variant) -> void:
+-	for i in values.size():
+-		if values[i] == target:
+-			option.select(i)
+-			return
+-	option.select(0)
++
++func _refresh_ui_from_settings() -> void:
++	sensitivity_slider.set_value_no_signal(clampf(GameSettings.mouse_sensitivity, sensitivity_slider.min_value, sensitivity_slider.max_value))
++	invert_y_check.set_pressed_no_signal(GameSettings.invert_y)
++	_smoothing_check.set_pressed_no_signal(GameSettings.mouse_smoothing_enabled)
++	_smoothness_slider.set_value_no_signal(GameSettings.mouse_smoothness)
++
++	fullscreen_check.set_pressed_no_signal(GameSettings.fullscreen)
++	borderless_check.set_pressed_no_signal(GameSettings.borderless)
++	vsync_check.set_pressed_no_signal(GameSettings.vsync)
++	resolution_option.select(clampi(GameSettings.resolution_index, 0, GameSettings.RESOLUTIONS.size() - 1))
++	fps_limit_option.select(clampi(GameSettings.fps_limit_index, 0, GameSettings.FPS_LIMITS.size() - 1))
++	quality_option.select(clampi(GameSettings.overall_quality, 0, GameSettings.QUALITY_LABELS.size() - 1))
++	msaa_option.select(clampi(GameSettings.msaa_index, 0, GameSettings.MSAA_LABELS.size() - 1))
++	fxaa_check.set_pressed_no_signal(GameSettings.fxaa_enabled)
++	ssao_check.set_pressed_no_signal(GameSettings.ssao_enabled)
++	shadow_option.select(clampi(GameSettings.shadow_quality, 0, GameSettings.SHADOW_LABELS.size() - 1))
++	render_scale_slider.set_value_no_signal(GameSettings.render_scale)
++
++	master_slider.set_value_no_signal(GameSettings.master_volume)
++	music_slider.set_value_no_signal(GameSettings.music_volume)
++	sfx_slider.set_value_no_signal(GameSettings.sfx_volume)
++	ambient_slider.set_value_no_signal(GameSettings.ambient_volume)
++
++	_sync_character_ui()
++
+ 
+ func _save_settings() -> void:
+-	_config.set_value("gameplay", "sensitivity", sensitivity_slider.value)
+-	_config.set_value("gameplay", "invert_y", _invert_y)
+-	_config.set_value("video", "fullscreen", fullscreen_check.button_pressed)
+-	_config.set_value("video", "borderless", borderless_check.button_pressed)
+-	_config.set_value("video", "vsync", vsync_check.button_pressed)
+-	_config.set_value("video", "resolution", RESOLUTIONS[resolution_option.selected])
+-	_config.set_value("video", "fps_limit", FPS_LIMITS[fps_limit_option.selected])
+-	_config.set_value("video", "quality", quality_option.selected)
+-	_config.set_value("video", "msaa", MSAA_VALUES[msaa_option.selected])
+-	_config.set_value("video", "fxaa", fxaa_check.button_pressed)
+-	_config.set_value("video", "ssao", ssao_check.button_pressed)
+-	_config.set_value("video", "shadow", shadow_option.selected)
+-	_config.set_value("video", "render_scale", render_scale_slider.value)
+-	_config.set_value("audio", "master", master_slider.value)
+-	_config.set_value("audio", "music", music_slider.value)
+-	_config.set_value("audio", "sfx", sfx_slider.value)
+-	_config.set_value("audio", "ambient", ambient_slider.value)
+-	var err := _config.save(SETTINGS_FILE)
+-	if err != OK:
+-		push_error("Could not save settings. Error code: %s" % err)
++	GameSettings.mouse_sensitivity = sensitivity_slider.value
++	GameSettings.invert_y = invert_y_check.button_pressed
++	GameSettings.mouse_smoothing_enabled = _smoothing_check.button_pressed
++	GameSettings.mouse_smoothness = _smoothness_slider.value
++
++	GameSettings.fullscreen = fullscreen_check.button_pressed
++	GameSettings.borderless = borderless_check.button_pressed
++	GameSettings.vsync = vsync_check.button_pressed
++	GameSettings.resolution_index = resolution_option.selected
++	GameSettings.fps_limit_index = fps_limit_option.selected
++	GameSettings.overall_quality = quality_option.selected
++	GameSettings.msaa_index = msaa_option.selected
++	GameSettings.fxaa_enabled = fxaa_check.button_pressed
++	GameSettings.ssao_enabled = ssao_check.button_pressed
++	GameSettings.shadow_quality = shadow_option.selected
++	GameSettings.render_scale = render_scale_slider.value
++
++	GameSettings.master_volume = master_slider.value
++	GameSettings.music_volume = music_slider.value
++	GameSettings.sfx_volume = sfx_slider.value
++	GameSettings.ambient_volume = ambient_slider.value
++
++	var survivor_name := player_name_edit.text.strip_edges()
++	GameSettings.player_name = survivor_name if not survivor_name.is_empty() else "Survivor"
++	GameSettings.skin_tone_index = skin_tone_option.selected
++	GameSettings.body_color = body_color_picker.color
++	GameSettings.accent_color = accent_color_picker.color
++	GameSettings.visor_color = visor_color_picker.color
++	GameSettings.save_settings()
++
+ 
+ func _on_save_pressed() -> void:
+-	_apply_video_settings()
+-	_apply_audio_settings()
+ 	_save_settings()
++	GameSettings.apply_all()
++	_update_setting_labels()
++	_update_character_preview()
+ 	settings_status.text = "Settings saved."
+ 
++
+ func _on_apply_pressed() -> void:
+-	_apply_video_settings()
+-	_apply_audio_settings()
+-	settings_status.text = "Settings applied. Save to keep them."
++	_save_settings()
++	GameSettings.apply_all()
++	_update_setting_labels()
++	settings_status.text = "Settings applied and saved."
++
+ 
+ func _on_reset_pressed() -> void:
+-	_set_default_settings()
++	GameSettings.reset_to_defaults()
++	GameSettings.apply_all()
++	_refresh_ui_from_settings()
+ 	_update_setting_labels()
+-	_apply_video_settings()
+-	_apply_audio_settings()
+-	settings_status.text = "Defaults restored. Press Save to keep them."
++	settings_status.text = "Defaults restored."
++
+ 
+ func _mark_settings_changed() -> void:
+ 	settings_status.text = "Unsaved changes"
+ 
++
+ func _update_setting_labels() -> void:
+ 	sensitivity_value.text = "%.4f" % sensitivity_slider.value
++	_smoothness_value.text = "%d%%" % roundi(_smoothness_slider.value * 100.0)
+ 	render_scale_value.text = "%d%%" % roundi(render_scale_slider.value * 100.0)
+ 	master_value.text = "%d%%" % roundi(master_slider.value * 100.0)
+ 	music_value.text = "%d%%" % roundi(music_slider.value * 100.0)
+ 	sfx_value.text = "%d%%" % roundi(sfx_slider.value * 100.0)
+ 	ambient_value.text = "%d%%" % roundi(ambient_slider.value * 100.0)
+ 
++
+ func _on_sensitivity_changed(value: float) -> void:
++	GameSettings.mouse_sensitivity = value
+ 	sensitivity_value.text = "%.4f" % value
+ 	_mark_settings_changed()
+ 
++
++func _on_invert_y_toggled(value: bool) -> void:
++	GameSettings.invert_y = value
++	_mark_settings_changed()
++
++
++func _on_smoothing_toggled(value: bool) -> void:
++	GameSettings.mouse_smoothing_enabled = value
++	_mark_settings_changed()
++
++
++func _on_smoothness_changed(value: float) -> void:
++	GameSettings.mouse_smoothness = value
++	_smoothness_value.text = "%d%%" % roundi(value * 100.0)
++	_mark_settings_changed()
++
++
+ func _on_render_scale_changed(value: float) -> void:
++	GameSettings.render_scale = value
+ 	render_scale_value.text = "%d%%" % roundi(value * 100.0)
++	GameSettings.apply_quality()
+ 	_mark_settings_changed()
+ 
++
+ func _on_master_volume_changed(value: float) -> void:
++	GameSettings.master_volume = value
+ 	master_value.text = "%d%%" % roundi(value * 100.0)
+-	_apply_bus_volume("Master", value)
++	GameSettings.apply_audio()
+ 	_mark_settings_changed()
+ 
++
+ func _on_music_volume_changed(value: float) -> void:
++	GameSettings.music_volume = value
+ 	music_value.text = "%d%%" % roundi(value * 100.0)
+-	_apply_bus_volume("Music", value)
++	GameSettings.apply_audio()
+ 	_mark_settings_changed()
+ 
++
+ func _on_sfx_volume_changed(value: float) -> void:
++	GameSettings.sfx_volume = value
+ 	sfx_value.text = "%d%%" % roundi(value * 100.0)
+-	_apply_bus_volume("SFX", value)
++	GameSettings.apply_audio()
+ 	_mark_settings_changed()
+ 
++
+ func _on_ambient_volume_changed(value: float) -> void:
++	GameSettings.ambient_volume = value
+ 	ambient_value.text = "%d%%" % roundi(value * 100.0)
+-	_apply_bus_volume("Ambient", value)
++	GameSettings.apply_audio()
+ 	_mark_settings_changed()
+ 
+-func _apply_bus_volume(bus_name: String, linear_value: float) -> void:
+-	var bus_index := AudioServer.get_bus_index(bus_name)
+-	if bus_index < 0:
+-		return
+-	AudioServer.set_bus_mute(bus_index, linear_value <= 0.001)
+-	AudioServer.set_bus_volume_db(bus_index, linear_to_db(maxf(linear_value, 0.001)))
+-
+-func _apply_audio_settings() -> void:
+-	_apply_bus_volume("Master", master_slider.value)
+-	_apply_bus_volume("Music", music_slider.value)
+-	_apply_bus_volume("SFX", sfx_slider.value)
+-	_apply_bus_volume("Ambient", ambient_slider.value)
+ 
+ func _on_fullscreen_toggled(enabled: bool) -> void:
++	GameSettings.fullscreen = enabled
+ 	if enabled:
++		GameSettings.borderless = false
+ 		borderless_check.set_pressed_no_signal(false)
+-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+-	else:
+-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
++	GameSettings.apply_video()
+ 	_mark_settings_changed()
+ 
++
+ func _on_borderless_toggled(enabled: bool) -> void:
++	GameSettings.borderless = enabled
+ 	if enabled:
++		GameSettings.fullscreen = false
+ 		fullscreen_check.set_pressed_no_signal(false)
+-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+-	else:
+-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
++	GameSettings.apply_video()
+ 	_mark_settings_changed()
+ 
++
+ func _on_vsync_toggled(enabled: bool) -> void:
+-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if enabled else DisplayServer.VSYNC_DISABLED)
++	GameSettings.vsync = enabled
++	GameSettings.apply_video()
+ 	_mark_settings_changed()
+ 
++
+ func _on_resolution_selected(index: int) -> void:
+-	if index >= 0 and index < RESOLUTIONS.size():
+-		if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
+-			DisplayServer.window_set_size(RESOLUTIONS[index])
++	GameSettings.resolution_index = clampi(index, 0, GameSettings.RESOLUTIONS.size() - 1)
++	GameSettings.apply_video()
+ 	_mark_settings_changed()
+ 
++
+ func _on_fps_limit_selected(index: int) -> void:
+-	if index >= 0 and index < FPS_LIMITS.size():
+-		Engine.max_fps = FPS_LIMITS[index]
++	GameSettings.fps_limit_index = clampi(index, 0, GameSettings.FPS_LIMITS.size() - 1)
++	GameSettings.apply_video()
+ 	_mark_settings_changed()
+ 
+-func _on_quality_selected(_index: int) -> void:
+-	# Project-wide rendering quality is intentionally not forced here.
+-	# Use this selection as a preset hook when the project's renderer settings are finalized.
++
++func _on_quality_selected(index: int) -> void:
++	GameSettings.apply_quality_preset(index)
++	_refresh_ui_from_settings()
++	_update_setting_labels()
+ 	_mark_settings_changed()
+ 
++
+ func _on_msaa_selected(index: int) -> void:
+-	var values := [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_8X]
+-	get_viewport().msaa_3d = values[clampi(index, 0, values.size() - 1)]
++	GameSettings.msaa_index = clampi(index, 0, GameSettings.MSAA_LABELS.size() - 1)
++	GameSettings.apply_quality()
+ 	_mark_settings_changed()
+ 
++
+ func _on_fxaa_toggled(enabled: bool) -> void:
+-	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if enabled else Viewport.SCREEN_SPACE_AA_DISABLED
++	GameSettings.fxaa_enabled = enabled
++	GameSettings.apply_quality()
+ 	_mark_settings_changed()
+ 
++
+ func _on_ssao_toggled(enabled: bool) -> void:
+-	# SSAO is controlled by the active WorldEnvironment; this checkbox is a saved preference hook.
+-	_settings_data["ssao"] = enabled
++	GameSettings.ssao_enabled = enabled
++	GameSettings.apply_quality()
+ 	_mark_settings_changed()
+ 
+-func _on_shadow_selected(_index: int) -> void:
+-	# Shadow quality is a saved preset hook; apply project-specific shadow settings here.
++
++func _on_shadow_selected(index: int) -> void:
++	GameSettings.shadow_quality = clampi(index, 0, GameSettings.SHADOW_LABELS.size() - 1)
++	GameSettings.apply_quality()
+ 	_mark_settings_changed()
+ 
+-func _apply_video_settings() -> void:
+-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync_check.button_pressed else DisplayServer.VSYNC_DISABLED)
+-	Engine.max_fps = FPS_LIMITS[clampi(fps_limit_option.selected, 0, FPS_LIMITS.size() - 1)]
+-	if fullscreen_check.button_pressed:
+-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+-	elif borderless_check.button_pressed:
+-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+-	else:
+-		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, false)
+-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+-		DisplayServer.window_set_size(RESOLUTIONS[clampi(resolution_option.selected, 0, RESOLUTIONS.size() - 1)])
+-	get_viewport().msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_8X][clampi(msaa_option.selected, 0, 3)]
+-	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if fxaa_check.button_pressed else Viewport.SCREEN_SPACE_AA_DISABLED
+ 
+ func _unhandled_key_input(event: InputEvent) -> void:
+ 	if event.is_action_pressed("ui_cancel"):
+ 		if settings_screen.visible or play_screen.visible:
++			if settings_screen.visible:
++				_save_settings()
++				GameSettings.apply_all()
+ 			_show_screen("main")
+ 			get_viewport().set_input_as_handled()
+ 
++
+ func get_mouse_sensitivity() -> float:
+-	return sensitivity_slider.value
++	return GameSettings.mouse_sensitivity
++
+ 
+ func is_mouse_y_inverted() -> bool:
+-	return _invert_y
++	return GameSettings.invert_y
+diff --git a/Scripts/pause_menu.gd b/Scripts/pause_menu.gd
+index 45d864f..46630d1 100644
+--- a/Scripts/pause_menu.gd
++++ b/Scripts/pause_menu.gd
+@@ -1229,6 +1229,8 @@ func _build_settings() -> void:
+ 	_build_gameplay_tab(_make_tab("Gameplay"))
+ 	_build_video_tab(_make_tab("Video"))
+ 	_build_audio_tab(_make_tab("Audio"))
++	_build_player_tab(_make_tab("Player"))
++	_build_controls_tab(_make_tab("Controls"))
+ 
+ 	var buttons := HBoxContainer.new()
+ 	buttons.alignment = BoxContainer.ALIGNMENT_END
+@@ -1257,7 +1259,7 @@ func _build_gameplay_tab(tab: VBoxContainer) -> void:
+ 
+ func _build_video_tab(tab: VBoxContainer) -> void:
+ 	var window_changed: Callable = GameSettings.apply_video
+-	var quality_changed: Callable = GameSettings._apply_viewport_quality
++	var quality_changed: Callable = GameSettings.apply_quality
+ 
+ 	var resolutions: Array[String] = []
+ 	for i in GameSettings.RESOLUTIONS.size():
+@@ -1288,6 +1290,67 @@ func _build_audio_tab(tab: VBoxContainer) -> void:
+ 	_add_slider(tab, "Ambience", "ambient_volume", 0.0, 1.0, 0.01, true, audio_changed)
+ 
+ 
++func _build_player_tab(tab: VBoxContainer) -> void:
++	var name_row := _row(tab, "Survivor Name")
++	var name_edit := LineEdit.new()
++	name_edit.custom_minimum_size.x = 220
++	name_row.add_child(name_edit)
++
++	var refresh_name := func() -> void:
++		name_edit.text = str(GameSettings.player_name)
++
++	name_edit.text_changed.connect(func(value: String) -> void:
++		GameSettings.player_name = value
++	)
++	refresh_name.call()
++	_refreshers.append(refresh_name)
++
++	_add_option(tab, "Skin Tone", "skin_tone_index", GameSettings.SKIN_TONE_LABELS)
++	_add_color(tab, "Body Color", "body_color")
++	_add_color(tab, "Accent Color", "accent_color")
++	_add_color(tab, "Visor Color", "visor_color")
++
++
++func _add_color(parent: Control, text: String, prop: String) -> void:
++	var row := _row(parent, text)
++	var picker := ColorPickerButton.new()
++	picker.custom_minimum_size = Vector2(120, 32)
++	picker.edit_alpha = false
++	row.add_child(picker)
++
++	var refresh := func() -> void:
++		picker.color = Color(GameSettings.get(prop))
++
++	picker.color_changed.connect(func(value: Color) -> void:
++		GameSettings.set(prop, value)
++	)
++	refresh.call()
++	_refreshers.append(refresh)
++
++
++func _build_controls_tab(tab: VBoxContainer) -> void:
++	var header := Label.new()
++	header.text = "Keyboard and Mouse"
++	header.add_theme_color_override("font_color", COL_TEXT_MUTED)
++	tab.add_child(header)
++
++	for binding in GameSettings.CONTROLS:
++		var row := HBoxContainer.new()
++		row.add_theme_constant_override("separation", 12)
++		tab.add_child(row)
++
++		var action_label := Label.new()
++		action_label.text = str(binding[0])
++		action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
++		row.add_child(action_label)
++
++		var key_label := Label.new()
++		key_label.text = str(binding[1])
++		key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
++		key_label.add_theme_color_override("font_color", COL_TEXT_MUTED)
++		row.add_child(key_label)
++
++
+ # =============================================================
+ # UI HELPERS
+ # =============================================================
+diff --git a/Textures/brown_mud_leaves_01_diff_4k.jpg.import b/Textures/brown_mud_leaves_01_diff_4k.jpg.import
+index ab10aa8..a145eb9 100644
+--- a/Textures/brown_mud_leaves_01_diff_4k.jpg.import
++++ b/Textures/brown_mud_leaves_01_diff_4k.jpg.import
+@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
+ compress/hdr_compression=1
+ compress/normal_map=0
+ compress/channel_pack=0
+-mipmaps/generate=false
++mipmaps/generate=true
+ mipmaps/limit=-1
+ mipmaps/preserve_alpha_test_coverage=false
+ mipmaps/alpha_test_threshold=0.5
+diff --git a/Textures/brown_mud_leaves_01_disp_4k.png.import b/Textures/brown_mud_leaves_01_disp_4k.png.import
+index a959f4c..5f41af6 100644
+--- a/Textures/brown_mud_leaves_01_disp_4k.png.import
++++ b/Textures/brown_mud_leaves_01_disp_4k.png.import
+@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
+ compress/hdr_compression=1
+ compress/normal_map=0
+ compress/channel_pack=0
+-mipmaps/generate=false
++mipmaps/generate=true
+ mipmaps/limit=-1
+ mipmaps/preserve_alpha_test_coverage=false
+ mipmaps/alpha_test_threshold=0.5
+diff --git a/World/TerrainData/terrain3d-01-01.res b/World/TerrainData/terrain3d-01-01.res
+index 1c2ab56..358bba9 100644
+Binary files a/World/TerrainData/terrain3d-01-01.res and b/World/TerrainData/terrain3d-01-01.res differ
+diff --git a/World/TerrainData/terrain3d-01_00.res b/World/TerrainData/terrain3d-01_00.res
+index 2eec8d0..a8260ca 100644
+Binary files a/World/TerrainData/terrain3d-01_00.res and b/World/TerrainData/terrain3d-01_00.res differ
+diff --git a/World/TerrainData/terrain3d_00-01.res b/World/TerrainData/terrain3d_00-01.res
+index 69826e1..b1dfdf3 100644
+Binary files a/World/TerrainData/terrain3d_00-01.res and b/World/TerrainData/terrain3d_00-01.res differ
+diff --git a/World/TerrainData/terrain3d_00_00.res b/World/TerrainData/terrain3d_00_00.res
+index 9dc0be5..8c639d0 100644
+Binary files a/World/TerrainData/terrain3d_00_00.res and b/World/TerrainData/terrain3d_00_00.res differ
+diff --git a/World/TerrainData/terrain3d_00_01.res b/World/TerrainData/terrain3d_00_01.res
+index 6e13100..d5be2c1 100644
+Binary files a/World/TerrainData/terrain3d_00_01.res and b/World/TerrainData/terrain3d_00_01.res differ
+diff --git a/World/TerrainData/terrain3d_00_02.res b/World/TerrainData/terrain3d_00_02.res
+index d95bca0..c18d188 100644
+Binary files a/World/TerrainData/terrain3d_00_02.res and b/World/TerrainData/terrain3d_00_02.res differ
+diff --git a/World/TerrainData/terrain3d_00_03.res b/World/TerrainData/terrain3d_00_03.res
+index 53c98d5..de1a085 100644
+Binary files a/World/TerrainData/terrain3d_00_03.res and b/World/TerrainData/terrain3d_00_03.res differ
+diff --git a/World/TerrainData/terrain3d_00_04.res b/World/TerrainData/terrain3d_00_04.res
+index 9508463..57c02d0 100644
+Binary files a/World/TerrainData/terrain3d_00_04.res and b/World/TerrainData/terrain3d_00_04.res differ
+diff --git a/World/TerrainData/terrain3d_01-01.res b/World/TerrainData/terrain3d_01-01.res
+index ceb78b0..f562b13 100644
+Binary files a/World/TerrainData/terrain3d_01-01.res and b/World/TerrainData/terrain3d_01-01.res differ
+diff --git a/World/TerrainData/terrain3d_01_00.res b/World/TerrainData/terrain3d_01_00.res
+index c4d0be9..64ea353 100644
+Binary files a/World/TerrainData/terrain3d_01_00.res and b/World/TerrainData/terrain3d_01_00.res differ
+diff --git a/World/TerrainData/terrain3d_01_01.res b/World/TerrainData/terrain3d_01_01.res
+index 616bb6e..01f09a3 100644
+Binary files a/World/TerrainData/terrain3d_01_01.res and b/World/TerrainData/terrain3d_01_01.res differ
+diff --git a/World/TerrainData/terrain3d_01_02.res b/World/TerrainData/terrain3d_01_02.res
+index b85d7ef..bbba7af 100644
+Binary files a/World/TerrainData/terrain3d_01_02.res and b/World/TerrainData/terrain3d_01_02.res differ
+diff --git a/World/TerrainData/terrain3d_01_03.res b/World/TerrainData/terrain3d_01_03.res
+index dc62f70..a55b1d1 100644
+Binary files a/World/TerrainData/terrain3d_01_03.res and b/World/TerrainData/terrain3d_01_03.res differ
+diff --git a/World/TerrainData/terrain3d_01_04.res b/World/TerrainData/terrain3d_01_04.res
+index f6650f2..b39db20 100644
+Binary files a/World/TerrainData/terrain3d_01_04.res and b/World/TerrainData/terrain3d_01_04.res differ
+diff --git a/World/TerrainData/terrain3d_02-01.res b/World/TerrainData/terrain3d_02-01.res
+index e2ede0e..47829f8 100644
+Binary files a/World/TerrainData/terrain3d_02-01.res and b/World/TerrainData/terrain3d_02-01.res differ
+diff --git a/World/TerrainData/terrain3d_02_00.res b/World/TerrainData/terrain3d_02_00.res
+index 36b4a82..6c43750 100644
+Binary files a/World/TerrainData/terrain3d_02_00.res and b/World/TerrainData/terrain3d_02_00.res differ
+diff --git a/World/TerrainData/terrain3d_02_01.res b/World/TerrainData/terrain3d_02_01.res
+index d9f8749..d52a1b8 100644
+Binary files a/World/TerrainData/terrain3d_02_01.res and b/World/TerrainData/terrain3d_02_01.res differ
+diff --git a/World/TerrainData/terrain3d_02_02.res b/World/TerrainData/terrain3d_02_02.res
+index 9f81ee2..a736255 100644
+Binary files a/World/TerrainData/terrain3d_02_02.res and b/World/TerrainData/terrain3d_02_02.res differ
+diff --git a/World/TerrainData/terrain3d_02_03.res b/World/TerrainData/terrain3d_02_03.res
+index aad8454..10c6707 100644
+Binary files a/World/TerrainData/terrain3d_02_03.res and b/World/TerrainData/terrain3d_02_03.res differ
+diff --git a/World/TerrainData/terrain3d_02_04.res b/World/TerrainData/terrain3d_02_04.res
+index 4fada04..76db96c 100644
+Binary files a/World/TerrainData/terrain3d_02_04.res and b/World/TerrainData/terrain3d_02_04.res differ
+diff --git a/World/TerrainData/terrain3d_03-01.res b/World/TerrainData/terrain3d_03-01.res
+index 6990485..9158a51 100644
+Binary files a/World/TerrainData/terrain3d_03-01.res and b/World/TerrainData/terrain3d_03-01.res differ
+diff --git a/World/TerrainData/terrain3d_03_00.res b/World/TerrainData/terrain3d_03_00.res
+index e770854..ae39700 100644
+Binary files a/World/TerrainData/terrain3d_03_00.res and b/World/TerrainData/terrain3d_03_00.res differ
+diff --git a/World/TerrainData/terrain3d_03_01.res b/World/TerrainData/terrain3d_03_01.res
+index 40f7f17..abd4623 100644
+Binary files a/World/TerrainData/terrain3d_03_01.res and b/World/TerrainData/terrain3d_03_01.res differ
+diff --git a/World/TerrainData/terrain3d_03_02.res b/World/TerrainData/terrain3d_03_02.res
+index a4cdf03..5c536fc 100644
+Binary files a/World/TerrainData/terrain3d_03_02.res and b/World/TerrainData/terrain3d_03_02.res differ
+diff --git a/World/TerrainData/terrain3d_03_03.res b/World/TerrainData/terrain3d_03_03.res
+index 73c049a..77a2ae9 100644
+Binary files a/World/TerrainData/terrain3d_03_03.res and b/World/TerrainData/terrain3d_03_03.res differ
+diff --git a/World/TerrainData/terrain3d_04_00.res b/World/TerrainData/terrain3d_04_00.res
+index da8cd61..c238f5b 100644
+Binary files a/World/TerrainData/terrain3d_04_00.res and b/World/TerrainData/terrain3d_04_00.res differ
+diff --git a/World/TerrainData/terrain3d_04_01.res b/World/TerrainData/terrain3d_04_01.res
+index c040022..0f5852c 100644
+Binary files a/World/TerrainData/terrain3d_04_01.res and b/World/TerrainData/terrain3d_04_01.res differ
+diff --git a/World/TerrainData/terrain3d_04_02.res b/World/TerrainData/terrain3d_04_02.res
+index dc5ea53..ca938ad 100644
+Binary files a/World/TerrainData/terrain3d_04_02.res and b/World/TerrainData/terrain3d_04_02.res differ
+diff --git a/World/TerrainData/terrain3d_04_03.res b/World/TerrainData/terrain3d_04_03.res
+index f1c5b30..db478a1 100644
+Binary files a/World/TerrainData/terrain3d_04_03.res and b/World/TerrainData/terrain3d_04_03.res differ
+diff --git a/World/TerrainData/terrain3d_04_08.res b/World/TerrainData/terrain3d_04_08.res
+deleted file mode 100644
+index 2b5ee73..0000000
+Binary files a/World/TerrainData/terrain3d_04_08.res and /dev/null differ
+diff --git a/World/TerrainData/terrain3d_05_08.res b/World/TerrainData/terrain3d_05_08.res
+deleted file mode 100644
+index d0e4990..0000000
+Binary files a/World/TerrainData/terrain3d_05_08.res and /dev/null differ
+diff --git a/World/TerrainData/terrain3d_10_04.res b/World/TerrainData/terrain3d_10_04.res
+deleted file mode 100644
+index 30279ef..0000000
+Binary files a/World/TerrainData/terrain3d_10_04.res and /dev/null differ
+diff --git a/main.tscn b/main.tscn
+index ba0e695..e4313e7 100644
+--- a/main.tscn
++++ b/main.tscn
+@@ -1,8 +1,6 @@
+ [gd_scene format=3 uid="uid://dyoedqgifj4h1"]
+ 
+ [ext_resource type="PackedScene" uid="uid://c6oslcprpd2jp" path="res://Entities/Player/player.tscn" id="1_0xm2m"]
+-[ext_resource type="Texture2D" uid="uid://dvunpamb3ju6h" path="res://Textures/brown_mud_leaves_01_diff_4k.jpg" id="2_lquwl"]
+-[ext_resource type="Texture2D" uid="uid://b1qy20fqlyyqf" path="res://Textures/brown_mud_leaves_01_disp_4k.png" id="3_7mycd"]
+ [ext_resource type="Shader" uid="uid://cvd0x7lon1ur6" path="res://addons/sky_3d/shaders/SkyMaterial.gdshader" id="4_ycdy4"]
+ [ext_resource type="Texture2D" uid="uid://cfqk60lpl5ljv" path="res://addons/sky_3d/assets/resources/SNoise.tres" id="5_w48qg"]
+ [ext_resource type="Texture2D" uid="uid://cecwdqjol0ckd" path="res://addons/sky_3d/assets/textures/noiseClouds.png" id="6_vivmo"]
+@@ -27,50 +25,9 @@
+ [ext_resource type="Resource" path="res://Resources/Recipes/Torch.tres" id="25_recipe_torch"]
+ [ext_resource type="PackedScene" path="res://Entities/ResourceNodes/resource_node.tscn" id="26_resource_node"]
+ [ext_resource type="PackedScene" path="res://Scenes/UI/DeathScreen.tscn" id="27_death_screen"]
+-
+-[sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_h2yge"]
+-_shader_parameters = {
+-&"bias_distance": null,
+-&"blend_sharpness": null,
+-&"depth_blur": null,
+-&"distant_normal_scale": null,
+-&"flat_terrain_normals": null,
+-&"general_uniforms": null,
+-&"ground_level": null,
+-&"mipmap_bias": null,
+-&"mipmaps": null,
+-&"private": null,
+-&"region_blend": null
+-}
+-
+-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1bvp3"]
+-transparency = 4
+-cull_mode = 2
+-vertex_color_use_as_albedo = true
+-backlight_enabled = true
+-backlight = Color(0.5, 0.5, 0.5, 1)
+-distance_fade_mode = 1
+-distance_fade_min_distance = 128.0
+-distance_fade_max_distance = 96.0
+-metadata/terrain3d_generated_material = true
+-
+-[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_lquwl"]
+-generated_type = 1
+-height_offset = 0.5
+-density = 10.0
+-material_override = SubResource("StandardMaterial3D_1bvp3")
+-last_lod = 0
+-last_shadow_lod = 0
+-lod0_range = 128.0
+-
+-[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_7mycd"]
+-name = "Ground"
+-albedo_texture = ExtResource("2_lquwl")
+-normal_texture = ExtResource("3_7mycd")
+-
+-[sub_resource type="Terrain3DAssets" id="Terrain3DAssets_272bh"]
+-mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_lquwl")])
+-texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_7mycd")])
++[ext_resource type="Terrain3DMaterial" path="res://World/Terrain/world_material.tres" id="30_world_mat"]
++[ext_resource type="Terrain3DAssets" path="res://World/Terrain/world_assets.tres" id="31_world_assets"]
++[ext_resource type="PackedScene" path="res://World/World.tscn" id="32_world"]
+ 
+ [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_tn2yf"]
+ 
+@@ -84,12 +41,12 @@ shader_parameter/atm_darkness = 0.5
+ shader_parameter/atm_sun_intensity = 18.0
+ shader_parameter/atm_day_tint = Color(0.807843, 0.909804, 1, 1)
+ shader_parameter/atm_horizon_light_tint = Color(0.980392, 0.635294, 0.462745, 1)
+-shader_parameter/atm_night_tint = Color(0.07329504, 0.086931564, 0.10909041, 0.4346578)
++shader_parameter/atm_night_tint = Color(0.005736745, 0.006804065, 0.00853842, 0.034020323)
+ shader_parameter/atm_level_params = Vector3(1, 0, 0)
+ shader_parameter/atm_thickness = 0.7
+ shader_parameter/atm_beta_ray = Vector3(5.804544e-06, 1.3562913e-05, 3.311258e-05)
+ shader_parameter/atm_beta_mie = Vector3(3.038e-08, 3.038e-08, 3.038e-08)
+-shader_parameter/sun_light_color = Color(0.98, 0.523, 0.294, 1)
++shader_parameter/sun_light_color = Color(0.9906392, 0.7767446, 0.6695633, 1)
+ shader_parameter/sun_disk_color = Color(0.996094, 0.541334, 0.140076, 1)
+ shader_parameter/sun_disk_intensity = 30.0
+ shader_parameter/sun_disk_size = 0.02
+@@ -103,7 +60,7 @@ shader_parameter/moon_texture_flip_u = false
+ shader_parameter/moon_texture_flip_v = false
+ shader_parameter/moon_size = 0.07
+ shader_parameter/atm_moon_mie_tint = Color(0.137255, 0.184314, 0.292196, 1)
+-shader_parameter/atm_moon_mie_intensity = 0.0
++shader_parameter/atm_moon_mie_intensity = 0.7
+ shader_parameter/atm_moon_partial_mie_phase = Vector3(0.36, 1.64, 1.6)
+ shader_parameter/starmap_color = Color(0.709804, 0.709804, 0.709804, 0.854902)
+ shader_parameter/starmap_texture = ExtResource("10_cegan")
+@@ -111,7 +68,7 @@ shader_parameter/starmap_flip_u = false
+ shader_parameter/starmap_flip_v = false
+ shader_parameter/starmap_alignment = Vector3(2.68288, -0.25891, 0.40101)
+ shader_parameter/star_rotation_offset = 9.38899
+-shader_parameter/star_rotation = -4.805624368793481
++shader_parameter/star_rotation = -10.163225791727317
+ shader_parameter/star_tilt = -1.2915436464758039
+ shader_parameter/star_field_color = Color(1, 1, 1, 1)
+ shader_parameter/star_field_texture = ExtResource("9_074og")
+@@ -127,8 +84,8 @@ shader_parameter/cirrus_absorption = 2.0
+ shader_parameter/cirrus_sky_tint_fade = 0.5
+ shader_parameter/cirrus_size = 1.0
+ shader_parameter/cirrus_uv = Vector2(0.16, 0.11)
+-shader_parameter/cirrus_position1 = Vector2(0.63018167, 0.63018167)
+-shader_parameter/cirrus_position2 = Vector2(0.63018167, 0.63018167)
++shader_parameter/cirrus_position1 = Vector2(0.44676602, 0.44676602)
++shader_parameter/cirrus_position2 = Vector2(0.44676602, 0.44676602)
+ shader_parameter/cirrus_texture = ExtResource("5_w48qg")
+ shader_parameter/cumulus_visible = true
+ shader_parameter/cumulus_intensity = 0.6
+@@ -138,7 +95,7 @@ shader_parameter/cumulus_absorption = 2.0
+ shader_parameter/cumulus_noise_freq = 2.7
+ shader_parameter/cumulus_sky_tint_fade = 0.0
+ shader_parameter/cumulus_size = 0.5
+-shader_parameter/cumulus_position = Vector2(23.20994, 23.20994)
++shader_parameter/cumulus_position = Vector2(27.30868, 27.30868)
+ shader_parameter/cumulus_texture = ExtResource("6_vivmo")
+ shader_parameter/cumulus_partial_mie_phase = Vector3(0.957564, 1.042436, 0.412)
+ shader_parameter/cumulus_mie_intensity = 1.0
+@@ -148,7 +105,7 @@ shader_parameter/azimuthal_grid_rotation_offset = 0.03
+ shader_parameter/show_equatorial_grid = false
+ shader_parameter/equatorial_grid_color = Color(0, 0.75, 1, 1)
+ shader_parameter/equatorial_grid_rotation_offset = 0.03
+-shader_parameter/moon_matrix = Basis(-0.88800967, 0.44201195, 0.12674491, 0.1903513, 0.6042752, -0.77370405, -0.41857523, -0.66293055, -0.6207398)
++shader_parameter/moon_matrix = Basis(-0.8091106, -0.5648916, -0.16198005, -0.0339154, 0.32006517, -0.9467883, 0.5866769, -0.7605628, -0.27812663)
+ 
+ [sub_resource type="Sky" id="Sky_1u8w0"]
+ sky_material = SubResource("ShaderMaterial_d13ii")
+@@ -156,8 +113,7 @@ sky_material = SubResource("ShaderMaterial_d13ii")
+ [sub_resource type="Environment" id="Environment_0odxb"]
+ background_mode = 2
+ sky = SubResource("Sky_1u8w0")
+-ambient_light_color = Color(0.35, 0.22595619, 0.17635334, 1)
+-ambient_light_sky_contribution = 0.7
++ambient_light_color = Color(0.66166174, 0.5195688, 0.44876754, 1)
+ ssr_enabled = true
+ ssao_enabled = true
+ ssil_enabled = true
+@@ -178,51 +134,55 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.081022285, -0.04028831, -0
+ 
+ [node name="Terrain3D" type="Terrain3D" parent="." unique_id=1273621133]
+ data_directory = "res://World/TerrainData"
+-material = SubResource("Terrain3DMaterial_h2yge")
+-assets = SubResource("Terrain3DAssets_272bh")
++material = ExtResource("30_world_mat")
++assets = ExtResource("31_world_assets")
+ physics_material = SubResource("PhysicsMaterial_tn2yf")
++mesh_size = 64
++mesh_lods = 6
+ displacement_sharpness = 0.5
++free_editor_textures = false
+ top_level = true
+ metadata/_edit_lock_ = true
+ 
++[node name="World" parent="." instance=ExtResource("32_world")]
++
+ [node name="Sky3D" type="WorldEnvironment" parent="." unique_id=203498944]
+ environment = SubResource("Environment_0odxb")
+ camera_attributes = SubResource("CameraAttributesPractical_lswn8")
+ script = ExtResource("11_82xsv")
+-current_time = 5.172559999886449
++current_time = 7.544479999859485
+ wind_direction = 2.35619451204804
+ metadata/_custom_type_script = "uid://deo0gxkmk2ahd"
+ 
+ [node name="SunLight" type="DirectionalLight3D" parent="Sky3D" unique_id=554485997]
+-transform = Transform3D(-0.1587146, 0.13295095, 0.9783321, 0, 0.9908921, -0.1346578, -0.9873245, -0.02137216, -0.15726906, 0.9783321, -0.1346578, -0.15726906)
+-light_color = Color(0.98, 0.523, 0.294, 1)
+-light_energy = 0.0
++transform = Transform3D(0.49121213, -0.23167893, 0.8396639, 0, 0.96397865, 0.26597968, -0.87104, -0.13065244, 0.473518, 0.8396639, 0.26597968, 0.473518)
++light_color = Color(0.9906392, 0.7767446, 0.6695633, 1)
++shadow_enabled = true
+ 
+ [node name="MoonLight" type="DirectionalLight3D" parent="Sky3D" unique_id=1563052288]
+-transform = Transform3D(0, -0.90818214, -0.4185752, -0.68349695, 0.30554035, -0.6629306, 0.7299533, 0.28609487, -0.62073976, -0.4185752, -0.6629306, -0.62073976)
++transform = Transform3D(0, -0.8098211, 0.5866769, -0.34344208, -0.5509916, -0.76056284, 0.9391739, -0.20148954, -0.27812666, 0.5866769, -0.76056284, -0.27812666)
+ light_color = Color(0.572549, 0.776471, 0.956863, 1)
+ light_energy = 0.0
+ 
+ [node name="SkyDome" type="Node" parent="Sky3D" unique_id=1148462763]
+ script = ExtResource("12_getpj")
+-sun_azimuth = -1.4114077
+-sun_altitude = -1.7058644
+-moon_azimuth = -5.689905
+-moon_altitude = -2.2955227
++sun_azimuth = -2.0842772
++sun_altitude = -1.3015763
++moon_azimuth = -1.128106
++moon_altitude = -2.4349759
+ wind_direction = 2.35619451204804
+ 
+ [node name="TimeOfDay" type="Node" parent="Sky3D" unique_id=2104658089]
+ script = ExtResource("13_ryguw")
+ dome_path = NodePath("../SkyDome")
+-current_time = 5.172559999886449
++current_time = 7.544479999859485
+ day = 6
+-month = 4
+ 
+ [node name="PauseMenu" parent="." unique_id=1978512798 instance=ExtResource("15_pause")]
+ 
+ [node name="HUD" parent="." unique_id=830705404 instance=ExtResource("14_w48qg")]
+ 
+-[node name="InventoryManager" type="Node" parent="."]
++[node name="InventoryManager" type="Node" parent="." unique_id=181365987]
+ script = ExtResource("16_inventory_mgr")
+ recipes = Array[ExtResource("17_recipe_class")]([ExtResource("23_recipe_axe"), ExtResource("24_recipe_pickaxe"), ExtResource("25_recipe_torch")])
+ starting_items = {
+@@ -233,9 +193,9 @@ ExtResource("21_item_flint"): 2,
+ ExtResource("22_item_metal"): 2
+ }
+ 
+-[node name="ResourceNodes" type="Node3D" parent="."]
++[node name="ResourceNodes" type="Node3D" parent="." unique_id=2074712531]
+ 
+-[node name="Tree_01" parent="ResourceNodes" instance=ExtResource("26_resource_node")]
++[node name="Tree_01" parent="ResourceNodes" unique_id=239896845 instance=ExtResource("26_resource_node")]
+ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -4)
+ display_name = "Tree"
+ item = ExtResource("18_item_wood")
+@@ -244,16 +204,15 @@ max_quantity = 3
+ max_uses = 4
+ respawn_time = 90.0
+ 
+-[node name="Tree_02" parent="ResourceNodes" instance=ExtResource("26_resource_node")]
++[node name="Tree_02" parent="ResourceNodes" unique_id=1739719008 instance=ExtResource("26_resource_node")]
+ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -3)
+ display_name = "Fallen Branches"
+ item = ExtResource("20_item_stick")
+ min_quantity = 2
+ max_quantity = 3
+-max_uses = 3
+ respawn_time = 75.0
+ 
+-[node name="Tree_03" parent="ResourceNodes" instance=ExtResource("26_resource_node")]
++[node name="Tree_03" parent="ResourceNodes" unique_id=627752748 instance=ExtResource("26_resource_node")]
+ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2)
+ display_name = "Tree"
+ item = ExtResource("18_item_wood")
+@@ -262,34 +221,27 @@ max_quantity = 3
+ max_uses = 4
+ respawn_time = 90.0
+ 
+-[node name="Rock_01" parent="ResourceNodes" instance=ExtResource("26_resource_node")]
++[node name="Rock_01" parent="ResourceNodes" unique_id=1744713241 instance=ExtResource("26_resource_node")]
+ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 2.5)
+ display_name = "Rock"
+ item = ExtResource("19_item_stone")
+-min_quantity = 1
+-max_quantity = 2
+-max_uses = 3
+-respawn_time = 60.0
+ visual_kind = 1
+ 
+-[node name="Rock_02" parent="ResourceNodes" instance=ExtResource("26_resource_node")]
++[node name="Rock_02" parent="ResourceNodes" unique_id=1134495271 instance=ExtResource("26_resource_node")]
+ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 4)
+ display_name = "Flint Rock"
+ item = ExtResource("21_item_flint")
+-min_quantity = 1
+ max_quantity = 1
+ max_uses = 2
+ respawn_time = 120.0
+ visual_kind = 1
+ 
+-[node name="Bush_01" parent="ResourceNodes" instance=ExtResource("26_resource_node")]
++[node name="Bush_01" parent="ResourceNodes" unique_id=1952880677 instance=ExtResource("26_resource_node")]
+ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -5.5)
+ display_name = "Bush"
+ item = ExtResource("20_item_stick")
+-min_quantity = 1
+-max_quantity = 2
+ max_uses = 2
+ respawn_time = 45.0
+ visual_kind = 2
+ 
+-[node name="DeathScreen" parent="." instance=ExtResource("27_death_screen")]
++[node name="DeathScreen" parent="." unique_id=1999786881 instance=ExtResource("27_death_screen")]
+diff --git a/project.godot b/project.godot
+index fd66d07..3cc3f76 100644
+--- a/project.godot
++++ b/project.godot
+@@ -31,7 +31,11 @@ project/assembly_name="ParadieZ- Survival instinct"
+ 
+ [editor_plugins]
+ 
+-enabled=PackedStringArray("res://addons/kit_browser/plugin.cfg", "res://addons/sky_3d/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")
++enabled=PackedStringArray("res://addons/asset_placer/plugin.cfg", "res://addons/kit_browser/plugin.cfg", "res://addons/proton_scatter/plugin.cfg", "res://addons/sky_3d/plugin.cfg", "res://addons/terrain_3d/plugin.cfg")
++
++[filesystem]
++
++import/blender/enabled=false
+ 
+ [gui]
+ 
+@@ -166,6 +170,48 @@ sprint={
+ "script": null
+ )]
+ }
++crouch={
++"deadzone": 0.2,
++"events": [Object(InputEventKey,
++"resource_local_to_scene": false,
++"resource_name": "",
++"device": -1,
++"window_id": 0,
++"alt_pressed": false,
++"shift_pressed": false,
++"ctrl_pressed": false,
++"meta_pressed": false,
++"pressed": false,
++"keycode": 0,
++"physical_keycode": 4194326,
++"key_label": 0,
++"unicode": 0,
++"location": 0,
++"echo": false,
++"script": null
++)]
++}
++walk={
++"deadzone": 0.2,
++"events": [Object(InputEventKey,
++"resource_local_to_scene": false,
++"resource_name": "",
++"device": -1,
++"window_id": 0,
++"alt_pressed": false,
++"shift_pressed": false,
++"ctrl_pressed": false,
++"meta_pressed": false,
++"pressed": false,
++"keycode": 0,
++"physical_keycode": 4194328,
++"key_label": 0,
++"unicode": 0,
++"location": 0,
++"echo": false,
++"script": null
++)]
++}
+ 
+ [input_devices]
+ 

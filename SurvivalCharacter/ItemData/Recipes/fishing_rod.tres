@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeResource" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Resources/Recipes/RecipeResource.gd" id="1_script"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/fishing_rod.tres" id="2_result"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/cloth.tres" id="3_ing1"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/metal.tres" id="3_ing2"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/wood.tres" id="3_ing3"]
+
+[resource]
+script = ExtResource("1_script")
+recipe_id = "fishing_rod"
+display_name = "Fishing Rod"
+description = "Craft a Fishing Rod."
+result_item = ExtResource("2_result")
+result_quantity = 1
+ingredients = {
+"res://SurvivalCharacter/ItemData/cloth.tres": 1,
+"res://SurvivalCharacter/ItemData/metal.tres": 1,
+"res://SurvivalCharacter/ItemData/wood.tres": 2
+}
+crafting_category = "Tool"
+crafting_time = 2

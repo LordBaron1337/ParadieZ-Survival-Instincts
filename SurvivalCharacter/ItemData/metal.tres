@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SurvivalItemResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://SurvivalCharacter/ItemData/survival_item.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://SurvivalCharacter/Icons/icon_metal.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = "metal"
+name = "Metal"
+description = "Scrap metal. Used for blades, heads and fittings."
+icon = ExtResource("2_icon")
+max_stack = 32
+weight = 0.8
+category = "Resource"
+equip_slot = ""
+warmth = 0.0
+protection = 0.0
+durability = 0
+storage_space = 0
+model_scene = ""
