@@ -9,11 +9,17 @@ const FALL_SHADER := "res://World/Shaders/waterfall.gdshader"
 const NOISE_TEX := "res://World/Textures/water_noise.png"
 const PUFF_TEX := "res://World/Textures/soft_puff.png"
 const HEIGHT_PATH := "res://World/Data/height.f32"
-const WORLD_SIZE := 3072
-const HALF_EXTENT := 1536.0
+const WORLD_SIZE := 4096
+const HALF_EXTENT := 2048.0
 
 static var _heights := PackedFloat32Array()
 static var _heights_ready := false
+static var _world_size := WORLD_SIZE
+static var _half_extent := HALF_EXTENT
+
+static func _set_world(meta: Dictionary) -> void:
+	_world_size = int(meta.get("world_size", WORLD_SIZE))
+	_half_extent = float(meta.get("half", HALF_EXTENT))
 
 static func _load_heights() -> void:
 	if _heights_ready:
@@ -28,12 +34,13 @@ static func _terrain_height(x: float, z: float) -> float:
 	_load_heights()
 	if _heights.is_empty():
 		return 0.0
-	var ix := clampi(roundi(x + HALF_EXTENT), 0, WORLD_SIZE - 1)
-	var iz := clampi(roundi(z + HALF_EXTENT), 0, WORLD_SIZE - 1)
-	return _heights[iz * WORLD_SIZE + ix]
+	var ix := clampi(roundi(x + _half_extent), 0, _world_size - 1)
+	var iz := clampi(roundi(z + _half_extent), 0, _world_size - 1)
+	return _heights[iz * _world_size + ix]
 
 
 static func build(parent: Node3D, meta: Dictionary) -> Node3D:
+	_set_world(meta)
 	var root := Node3D.new()
 	root.name = "Water"
 	parent.add_child(root)
@@ -177,8 +184,8 @@ static func _load_lake_mask() -> PackedByteArray:
 ## (lake index 1..N written by generate_world.py). Terrain higher than the lake level covers the
 ## grid edges, so the shoreline follows the terrain contour and the water never floats over land.
 static func _lake_mesh(lk: Dictionary, lake_id: int, mask: PackedByteArray, mat: Material) -> MeshInstance3D:
-	const WS := 3072
-	const HALF := 1536.0
+	var WS := _world_size
+	var HALF := _half_extent
 	var r := float(lk["r"])
 	var level := float(lk["level"])
 	var cx := float(lk["x"])

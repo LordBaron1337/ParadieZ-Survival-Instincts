@@ -36,10 +36,26 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 DATA_DIR = os.path.join(ROOT, "World", "Data")
 TEX_SRC_DIR = os.path.join(ROOT, "World", "Textures", "Terrain")
 PREVIEW_DIR = os.path.join(ROOT, "_tmp_prev")
+SETTINGS_PATH = os.path.join(DATA_DIR, "world_settings.json")
 
-W = 3072
-HALF = 1536
-SEA_LEVEL = 0.0
+
+def _load_settings():
+    size = 4096
+    sea = 0.0
+    region = 256
+    if os.path.exists(SETTINGS_PATH):
+        try:
+            with open(SETTINGS_PATH, "r", encoding="utf-8") as f:
+                s = json.load(f)
+            size = int(s.get("world_size", size))
+            sea = float(s.get("sea_level", sea))
+            region = int(s.get("region_size", region))
+        except Exception:
+            pass
+    return size, size // 2, sea, region
+
+
+W, HALF, SEA_LEVEL, REGION_SIZE = _load_settings()
 
 # ----------------------------------------------------------------------------
 # Feature layout
@@ -1548,7 +1564,7 @@ def write_metadata(g, manifest):
     if len(xs) > 100:
         swamp_rect = [float(xs.min() - HALF - 4), float(zs.min() - HALF - 4), float(xs.max() - HALF + 4), float(zs.max() - HALF + 4)]
     meta = {
-        "world_size": W, "half": HALF, "region_size": 256, "sea_level": SEA_LEVEL,
+        "world_size": W, "half": HALF, "region_size": REGION_SIZE, "sea_level": SEA_LEVEL,
         "spawn": {"x": 0.0, "z": 0.0},
         "textures": TEXTURES,
         "meshes": g.meshes,
