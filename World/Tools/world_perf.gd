@@ -8,8 +8,8 @@ extends Node
 const OUT_DEFAULT := "res://World/Perf/perf.json"
 const META_PATH := "res://World/Data/world.json"
 const HEIGHT_PATH := "res://World/Data/height.f32"
-const WORLD_SIZE := 4096
-const HALF := 2048.0
+const WORLD_SIZE := 10240
+const HALF := 5120.0
 
 var heights := PackedFloat32Array()
 var cam: Camera3D

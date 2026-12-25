@@ -40,7 +40,7 @@ SETTINGS_PATH = os.path.join(DATA_DIR, "world_settings.json")
 
 
 def _load_settings():
-    size = 4096
+    size = 10240
     sea = 0.0
     region = 256
     if os.path.exists(SETTINGS_PATH):

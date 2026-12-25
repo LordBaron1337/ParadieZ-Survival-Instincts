@@ -9,8 +9,8 @@ const FALL_SHADER := "res://World/Shaders/waterfall.gdshader"
 const NOISE_TEX := "res://World/Textures/water_noise.png"
 const PUFF_TEX := "res://World/Textures/soft_puff.png"
 const HEIGHT_PATH := "res://World/Data/height.f32"
-const WORLD_SIZE := 4096
-const HALF_EXTENT := 2048.0
+const WORLD_SIZE := 10240
+const HALF_EXTENT := 5120.0
 
 static var _heights := PackedFloat32Array()
 static var _heights_ready := false
