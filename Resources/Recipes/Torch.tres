@@ -5,7 +5,7 @@
 
 [resource]
 script = ExtResource("1_script")
-recipe_id = "torch"
+recipe_id = "makeshift_torch"
 display_name = "Torch"
 description = "A makeshift torch for exploring at night."
 result_item = ExtResource("2_result")

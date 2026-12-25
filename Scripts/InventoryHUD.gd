@@ -176,6 +176,7 @@ func _notification(what: int) -> void:
 		_set_preview_active(visible)
 		if visible:
 			play_open_animation()
+			_update_grid_columns.call_deferred()
 
 
 func _set_preview_active(active: bool) -> void:
@@ -313,6 +314,8 @@ func refresh() -> void:
 			crafting_panel.call("update_recipe_list")
 		if crafting_panel.has_method("update_recipe_details"):
 			crafting_panel.call("update_recipe_details")
+
+	_update_grid_columns.call_deferred()
 
 	if is_instance_valid(character_preview) and character_preview.has_method("sync_from_player"):
 		character_preview.call("sync_from_player", true)
