@@ -28,6 +28,15 @@ static func _build_cave(node: Node3D, c: Dictionary, seed_v: int) -> void:
 
 	# ---- tunnel profile helpers
 	var radius_base := mouth_w * 0.62          # ~2.6 .. 3.4 m at the mouth
+
+	# ---- entrance marker light (helps the mouth read as a hollow)
+	var entrance_light := OmniLight3D.new()
+	entrance_light.light_color = Color(1.0, 0.78, 0.55)
+	entrance_light.light_energy = 1.6
+	entrance_light.omni_range = 14.0
+	entrance_light.omni_attenuation = 1.5
+	entrance_light.position = Vector3(0, radius_base * 0.6, 1.5)
+	node.add_child(entrance_light)
 	var bend_freq := 0.052 + rng.randf() * 0.01
 	var bend_amp := 2.6 + rng.randf() * 1.6
 	var bend_phase := rng.randf() * TAU
@@ -123,8 +132,8 @@ static func _build_cave(node: Node3D, c: Dictionary, seed_v: int) -> void:
 	floor_mi.create_trimesh_collision()
 
 	# ---- rock mouth dressing (boulders around the entrance so the tube looks like a natural arch)
-	for k in 9:
-		var a := PI * (0.05 + 0.9 * float(k) / 8.0)
+	for k in 7:
+		var a := PI * (0.08 + 0.84 * float(k) / 6.0)
 		var rr := radius_base * (1.15 + rng.randf() * 0.2)
 		var pos := Vector3(cos(a) * rr * 1.12, sin(a) * rr * 0.95 + radius_base * 0.62, -1.2 + rng.randf() * 1.6)
 		var sm := SphereMesh.new()
@@ -137,9 +146,9 @@ static func _build_cave(node: Node3D, c: Dictionary, seed_v: int) -> void:
 		b.material_override = outer_rock
 		b.position = pos
 		b.rotation = Vector3(rng.randf_range(-0.4, 0.4), rng.randf() * TAU, rng.randf_range(-0.4, 0.4))
-		b.scale = Vector3(rng.randf_range(1.3, 2.4), rng.randf_range(1.0, 1.8), rng.randf_range(1.3, 2.4))
+		b.scale = Vector3(rng.randf_range(1.3, 2.2), rng.randf_range(1.0, 1.7), rng.randf_range(1.3, 2.2))
 		node.add_child(b)
-	for k in 6:
+	for k in 4:
 		var side := -1.0 if k % 2 == 0 else 1.0
 		var sm2 := SphereMesh.new()
 		sm2.radius = 1.0
@@ -147,9 +156,9 @@ static func _build_cave(node: Node3D, c: Dictionary, seed_v: int) -> void:
 		var b2 := MeshInstance3D.new()
 		b2.mesh = sm2
 		b2.material_override = outer_rock
-		b2.position = Vector3(side * radius_base * rng.randf_range(1.2, 1.7), rng.randf_range(0.05, 0.7), rng.randf_range(-1.6, 2.2))
-		b2.scale = Vector3(rng.randf_range(0.8, 1.6), rng.randf_range(0.5, 1.1), rng.randf_range(0.8, 1.7))
-		b2.rotation = Vector3(rng.randf_range(-0.2, 0.2), rng.randf() * TAU, rng.randf_range(-0.2, 0.2))
+		b2.position = Vector3(side * radius_base * rng.randf_range(1.2, 1.6), rng.randf_range(0.1, 0.5), rng.randf_range(-1.0, 1.5))
+		b2.scale = Vector3(rng.randf_range(0.8, 1.4), rng.randf_range(0.6, 1.1), rng.randf_range(0.8, 1.5))
+		b2.rotation = Vector3(0, rng.randf() * TAU, 0)
 		node.add_child(b2)
 
 	# ---- entrance rubble pile (small rocks on the floor near mouth)
