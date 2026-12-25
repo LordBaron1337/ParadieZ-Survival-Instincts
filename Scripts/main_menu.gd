@@ -75,6 +75,7 @@ const SETTINGS_FILE: String = "user://paradiez_settings.cfg"
 @onready var btn_save: Button = %BtnSave
 
 var _config := ConfigFile.new()
+var _btn_continue: Button = null
 var _invert_y: bool = false
 var _current_settings_tab: String = "gameplay"
 var _settings_data: Dictionary = {}
@@ -98,6 +99,7 @@ const SHADOW_LABELS: Array[String] = ["Low", "Medium", "High", "Ultra"]
 
 func _ready() -> void:
 	_connect_menu_buttons()
+	_setup_continue_button()
 	_connect_character_controls()
 	_connect_settings_controls()
 	_setup_character_options()
@@ -118,6 +120,23 @@ func _connect_menu_buttons() -> void:
 	btn_play_back.pressed.connect(_on_back_to_main_pressed)
 	btn_create.pressed.connect(_on_enter_zone_pressed)
 	btn_settings_back.pressed.connect(_on_back_to_main_pressed)
+
+func _setup_continue_button() -> void:
+	if _btn_continue != null:
+		return
+	_btn_continue = Button.new()
+	_btn_continue.name = "BtnContinue"
+	_btn_continue.text = "Continue"
+	_btn_continue.theme_type_variation = btn_play.theme_type_variation
+	_btn_continue.alignment = btn_play.alignment
+	_btn_continue.size_flags_horizontal = btn_play.size_flags_horizontal
+	_btn_continue.visible = SaveManager.has_save()
+
+	var holder := btn_play.get_parent()
+	holder.add_child(_btn_continue)
+	holder.move_child(_btn_continue, btn_play.get_index() + 1)
+	_btn_continue.pressed.connect(_on_continue_pressed)
+
 
 func _connect_character_controls() -> void:
 	player_name_edit.text_changed.connect(_on_character_changed)
@@ -210,6 +229,20 @@ func _show_screen(screen_name: String) -> void:
 	play_screen.visible = screen_name == "play"
 	settings_screen.visible = screen_name == "settings"
 	play_status.text = ""
+	if _btn_continue != null:
+		_btn_continue.visible = SaveManager.has_save()
+
+
+func _on_continue_pressed() -> void:
+	if not ResourceLoader.exists(GAME_SCENE_PATH):
+		play_status.text = "Game scene not found: " + GAME_SCENE_PATH
+		return
+	if not SaveManager.has_save():
+		_btn_continue.visible = false
+		return
+	SaveManager.pending_load = true
+	_save_settings()
+	_transition_to_game()
 
 func _on_play_pressed() -> void:
 	_show_screen("play")
@@ -244,6 +277,8 @@ func _on_enter_zone_pressed() -> void:
 		"visor_color": visor_color_picker.color
 	}
 	get_tree().set_meta("paradiez_character", character_data)
+	SaveManager.pending_load = false
+	SaveManager.delete_save()
 	_save_settings()
 	_transition_to_game()
 
