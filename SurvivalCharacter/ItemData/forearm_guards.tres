@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SurvivalItemResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://SurvivalCharacter/ItemData/survival_item.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://SurvivalCharacter/Icons/icon_forearm_guards.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = "forearm_guards"
+name = "Forearm Guards"
+description = "Steel forearm guards on leather straps. Block cuts and blows."
+icon = ExtResource("2_icon")
+max_stack = 1
+weight = 0.6
+category = "Clothing"
+equip_slot = "forearms"
+warmth = 0.0
+protection = 8.0
+durability = 150
+storage_space = 0
+model_scene = "res://SurvivalCharacter/Clothing/forearm_guards.tscn"

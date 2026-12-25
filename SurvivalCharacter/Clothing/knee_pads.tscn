@@ -1,0 +1,65 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/knee_pads_0.obj" id="mesh_0"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_steel.tres" id="mat_0"]
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/knee_pads_1.obj" id="mesh_1"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_steel_dark.tres" id="mat_1"]
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/knee_pads_2.obj" id="mesh_2"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_leather.tres" id="mat_2"]
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/knee_pads_3.obj" id="mesh_3"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_steel.tres" id="mat_3"]
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/knee_pads_4.obj" id="mesh_4"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_steel_dark.tres" id="mat_4"]
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/knee_pads_5.obj" id="mesh_5"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_leather.tres" id="mat_5"]
+
+[node name="ARMATURE_FITTED_KneePads" type="Node3D"]
+metadata/placeholder = true
+metadata/fitted_mesh = true
+metadata/item_id = "knee_pads"
+metadata/attach_bones = "LeftLeg,RightLeg"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+metadata/generator_prompt = "Fitted 3D armor shell for SurvivalCharacter item knee_pads. Replace the OBJ meshes in SurvivalCharacter/Meshes/knee_pads_*.obj and keep the per-part attach_bone metadata."
+
+[node name="L_Pad" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_0")
+material_override = ExtResource("mat_0")
+metadata/attach_bone = "LeftLeg"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+
+[node name="L_Boss" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_1")
+material_override = ExtResource("mat_1")
+metadata/attach_bone = "LeftLeg"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+
+[node name="L_Straps" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_2")
+material_override = ExtResource("mat_2")
+metadata/attach_bone = "LeftLeg"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+
+[node name="R_Pad" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_3")
+material_override = ExtResource("mat_3")
+metadata/attach_bone = "RightLeg"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+
+[node name="R_Boss" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_4")
+material_override = ExtResource("mat_4")
+metadata/attach_bone = "RightLeg"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+
+[node name="R_Straps" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_5")
+material_override = ExtResource("mat_5")
+metadata/attach_bone = "RightLeg"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)

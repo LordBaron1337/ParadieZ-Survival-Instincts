@@ -1,0 +1,47 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/forearm_guards_0.obj" id="mesh_0"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_steel.tres" id="mat_0"]
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/forearm_guards_1.obj" id="mesh_1"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_leather.tres" id="mat_1"]
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/forearm_guards_2.obj" id="mesh_2"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_steel.tres" id="mat_2"]
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/forearm_guards_3.obj" id="mesh_3"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_leather.tres" id="mat_3"]
+
+[node name="ARMATURE_FITTED_ForearmGuards" type="Node3D"]
+metadata/placeholder = true
+metadata/fitted_mesh = true
+metadata/item_id = "forearm_guards"
+metadata/attach_bones = "LeftForeArm,RightForeArm"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+metadata/generator_prompt = "Fitted 3D armor shell for SurvivalCharacter item forearm_guards. Replace the OBJ meshes in SurvivalCharacter/Meshes/forearm_guards_*.obj and keep the per-part attach_bone metadata."
+
+[node name="L_Guard" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_0")
+material_override = ExtResource("mat_0")
+metadata/attach_bone = "LeftForeArm"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+
+[node name="L_Straps" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_1")
+material_override = ExtResource("mat_1")
+metadata/attach_bone = "LeftForeArm"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+
+[node name="R_Guard" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_2")
+material_override = ExtResource("mat_2")
+metadata/attach_bone = "RightForeArm"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+
+[node name="R_Straps" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_3")
+material_override = ExtResource("mat_3")
+metadata/attach_bone = "RightForeArm"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)

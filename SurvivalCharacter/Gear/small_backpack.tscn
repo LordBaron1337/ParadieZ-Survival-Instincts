@@ -1,19 +1,19 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_cloth.tres" id="1_mat"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_cloth.tres" id="mat_0"]
 
-[sub_resource type="BoxMesh" id="1_mesh"]
+[sub_resource type="BoxMesh" id="mesh_0"]
 size = Vector3(0.26, 0.3, 0.12)
 
 [node name="PLACEHOLDER_SmallBackpack" type="Node3D"]
 metadata/placeholder = true
 metadata/item_id = "small_backpack"
 metadata/attach_bones = "Spine"
-metadata/attach_offset = Vector3(0, -0.02, 0.2)
+metadata/attach_offset = Vector3(0, -0.02, -0.2)
 metadata/attach_rotation_deg = Vector3(0, 0, 0)
 metadata/generator_prompt = "3D model: Small Backpack for a third-person survival character. Worn/held on bone Spine. Stylised semi-realistic low-poly, PBR, game-ready, matches the SurvivalCharacter style. Replace SurvivalCharacter/Gear/small_backpack.tscn."
 
 [node name="PlaceholderMesh" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-mesh = SubResource("1_mesh")
-material_override = ExtResource("1_mat")
+mesh = SubResource("mesh_0")
+material_override = ExtResource("mat_0")

@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://ddvgkc2p0v63u"
+path="res://.godot/imported/helmet_1.obj-689ce8cc0ad8755af32b77a754487ab3.mesh"
+
+[deps]
+
+files=["res://.godot/imported/helmet_1.obj-689ce8cc0ad8755af32b77a754487ab3.mesh"]
+
+source_file="res://SurvivalCharacter/Meshes/helmet_1.obj"
+dest_files=["res://.godot/imported/helmet_1.obj-689ce8cc0ad8755af32b77a754487ab3.mesh", "res://.godot/imported/helmet_1.obj-689ce8cc0ad8755af32b77a754487ab3.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

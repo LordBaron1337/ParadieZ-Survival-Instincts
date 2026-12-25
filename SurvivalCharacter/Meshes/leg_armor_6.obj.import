@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://c8epnu6muhsmx"
+path="res://.godot/imported/leg_armor_6.obj-2da9999ab1f6f9850293b5c63492342d.mesh"
+
+[deps]
+
+files=["res://.godot/imported/leg_armor_6.obj-2da9999ab1f6f9850293b5c63492342d.mesh"]
+
+source_file="res://SurvivalCharacter/Meshes/leg_armor_6.obj"
+dest_files=["res://.godot/imported/leg_armor_6.obj-2da9999ab1f6f9850293b5c63492342d.mesh", "res://.godot/imported/leg_armor_6.obj-2da9999ab1f6f9850293b5c63492342d.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

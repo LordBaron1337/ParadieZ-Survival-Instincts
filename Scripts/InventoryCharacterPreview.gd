@@ -26,9 +26,8 @@ const EMBER := Color(1.0, 0.48, 0.2, 1)
 
 var _rig: Node3D
 var _character: Node3D
-var _gear_root: Node3D
+var _equip_mirror: Node3D
 var _skeleton: Skeleton3D
-var _armature_transform: Transform3D = Transform3D.IDENTITY
 var _camera: Camera3D
 var _manager: Node = null
 var _live_player: Node3D = null
@@ -37,7 +36,6 @@ var _character_manager: Node = null
 var _signature: String = ""
 var _elapsed: float = 0.0
 var _poll_timer: float = 0.0
-var _gear_tween: Tween = null
 
 
 func _ready() -> void:
@@ -88,20 +86,10 @@ func sync_from_player(force: bool = false) -> void:
 	if not force and next_signature == _signature:
 		return
 
-	var changed_gear := next_signature != _signature
 	_signature = next_signature
 
 	_mirror_customization()
-	_mirror_attached_equipment()
-	_rebuild_gear_props()
-
-	if changed_gear and is_instance_valid(_gear_root):
-		if _gear_tween != null and _gear_tween.is_running():
-			_gear_tween.kill()
-		_gear_tween = create_tween()
-		_gear_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_gear_tween.tween_property(_gear_root, "scale", Vector3(0.9, 0.9, 0.9), 0.0)
-		_gear_tween.tween_property(_gear_root, "scale", Vector3.ONE, 0.18)
+	_sync_equipment_mirror()
 
 
 func _bind_signals() -> void:
@@ -141,14 +129,14 @@ func _load_character() -> void:
 			(mi as MeshInstance3D).material_override = pbr
 	_rig.add_child(_character)
 
-	_gear_root = Node3D.new()
-	_gear_root.name = "EquipmentProps"
-	_character.add_child(_gear_root)
-
-	var armature := _character.get_node_or_null("Armature") as Node3D
-	if armature != null:
-		_armature_transform = armature.transform
 	_skeleton = _character.find_child("Skeleton3D", true, false) as Skeleton3D
+
+	# Same equip system as the live player, used as a mirror (no inventory resize).
+	_equip_mirror = Node3D.new()
+	_equip_mirror.name = "PreviewEquip"
+	_equip_mirror.set_script(load("res://SurvivalCharacter/equip_system.gd"))
+	_equip_mirror.set("manage_slot_count", false)
+	_character.add_child(_equip_mirror)
 
 	var anim_player := _character.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if anim_player != null:
@@ -319,31 +307,15 @@ func _mirror_customization() -> void:
 			mesh_instance.material_override = (overrides[rel] as Material).duplicate()
 
 
-func _mirror_attached_equipment() -> void:
-	if _rig == null:
+func _sync_equipment_mirror() -> void:
+	if not is_instance_valid(_equip_mirror) or _skeleton == null:
 		return
-
-	for child in _rig.get_children():
-		if child.get_meta("mirrored_attachment", false):
-			child.queue_free()
-
-	if _live_player == null:
+	var manager := _find_inventory_manager()
+	if manager == null:
 		return
-
-	for child in _live_player.get_children():
-		if not (child is Node3D):
-			continue
-		if child.name in EXCLUDED_PLAYER_CHILDREN:
-			continue
-		var node3d := child as Node3D
-		if node3d.find_children("*", "MeshInstance3D", true, false).is_empty():
-			continue
-		var copy := node3d.duplicate(true) as Node3D
-		if copy == null:
-			continue
-		copy.set_meta("mirrored_attachment", true)
-		copy.transform = node3d.transform
-		_rig.add_child(copy)
+	_manager = manager
+	if _equip_mirror.get("_skeleton") != _skeleton or _equip_mirror.get("_manager") != manager:
+		_equip_mirror.call("setup", _skeleton, manager)
 
 
 func get_equipment_in_inventory() -> Array[ItemResource]:
@@ -372,133 +344,6 @@ func _is_equipment(item: ItemResource) -> bool:
 		if label.contains(token):
 			return true
 	return false
-
-
-func _rebuild_gear_props() -> void:
-	if _gear_root == null:
-		return
-
-	for child in _gear_root.get_children():
-		child.queue_free()
-
-	var gear: Array[ItemResource] = []
-	if _manager != null and "equipped_items" in _manager:
-		var equipped: Dictionary = _manager.get("equipped_items")
-		for item in equipped.values():
-			if item is ItemResource:
-				gear.append(item)
-	for item in get_equipment_in_inventory():
-		if not gear.has(item):
-			gear.append(item)
-
-	if gear.is_empty():
-		return
-
-	# Prefer a held tool, then a carried pack.
-	var held: ItemResource = null
-	var pack: ItemResource = null
-	for item in gear:
-		var label := item.name.to_lower()
-		if label.contains("bag") or label.contains("pack"):
-			if pack == null:
-				pack = item
-		elif held == null:
-			held = item
-
-	if held != null:
-		var hand_mount := _bone_mount("RightHand")
-		_gear_root.add_child(hand_mount)
-		hand_mount.add_child(_build_tool_prop(held))
-
-	if pack != null:
-		var back_mount := _bone_mount("Spine")
-		_gear_root.add_child(back_mount)
-		var pack_mesh := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(0.32, 0.38, 0.16)
-		pack_mesh.mesh = box
-		pack_mesh.material_override = _material(Color(0.16, 0.11, 0.2, 1), 0.1, 0.75)
-		pack_mesh.position = Vector3(0.0, 0.02, 0.22)
-		back_mount.add_child(pack_mesh)
-
-
-func _bone_mount(bone_name: String) -> Node3D:
-	var mount := Node3D.new()
-	mount.name = bone_name + "Mount"
-	if _skeleton != null:
-		var idx := _skeleton.find_bone(bone_name)
-		if idx >= 0:
-			# Bone poses are in skeleton (cm) space; the Armature transform scales to metres.
-			mount.transform = _armature_transform * _skeleton.get_bone_global_pose(idx)
-			return mount
-	mount.position = Vector3(-0.3, 1.0, 0.1)
-	return mount
-
-
-## Procedural 3D gear meshes (no item icon textures are used in this preview).
-func _build_tool_prop(item: ItemResource) -> Node3D:
-	var prop := Node3D.new()
-	prop.name = "Tool_" + item.item_id
-	var label := item.name.to_lower()
-
-	var shaft := MeshInstance3D.new()
-	var cylinder := CylinderMesh.new()
-	cylinder.top_radius = 0.018
-	cylinder.bottom_radius = 0.022
-	cylinder.height = 0.56
-	shaft.mesh = cylinder
-	shaft.material_override = _material(WOOD, 0.05, 0.8)
-	shaft.position = Vector3(0, -0.22, 0)
-	prop.add_child(shaft)
-
-	if label.contains("torch"):
-		var ember := MeshInstance3D.new()
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.055
-		sphere.height = 0.1
-		ember.mesh = sphere
-		var ember_mat := _material(EMBER, 0.0, 0.4)
-		ember_mat.emission_enabled = true
-		ember_mat.emission = EMBER
-		ember_mat.emission_energy_multiplier = 2.2
-		ember.material_override = ember_mat
-		ember.position = Vector3(0, -0.48, 0)
-		prop.add_child(ember)
-
-		var flame := OmniLight3D.new()
-		flame.light_color = EMBER
-		flame.light_energy = 0.9
-		flame.omni_range = 1.4
-		flame.position = Vector3(0, -0.5, 0)
-		prop.add_child(flame)
-	elif label.contains("pickaxe"):
-		var head := MeshInstance3D.new()
-		var bar := BoxMesh.new()
-		bar.size = Vector3(0.3, 0.045, 0.045)
-		head.mesh = bar
-		head.material_override = _material(STONE, 0.2, 0.7)
-		head.position = Vector3(0, -0.47, 0)
-		head.rotation_degrees = Vector3(0, 0, 12)
-		prop.add_child(head)
-	elif label.contains("axe"):
-		var blade := MeshInstance3D.new()
-		var plate := BoxMesh.new()
-		plate.size = Vector3(0.16, 0.14, 0.03)
-		blade.mesh = plate
-		blade.material_override = _material(METAL, 0.7, 0.35)
-		blade.position = Vector3(0.07, -0.45, 0)
-		blade.rotation_degrees = Vector3(0, 0, -15)
-		prop.add_child(blade)
-	else:
-		var cap := MeshInstance3D.new()
-		var tip := BoxMesh.new()
-		tip.size = Vector3(0.08, 0.1, 0.08)
-		cap.mesh = tip
-		cap.material_override = _material(BRASS_COLOR, 0.75, 0.35)
-		cap.position = Vector3(0, -0.47, 0)
-		prop.add_child(cap)
-
-	return prop
 
 
 func _material(color: Color, metallic: float, roughness: float) -> StandardMaterial3D:

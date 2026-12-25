@@ -1,8 +1,8 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_cloth.tres" id="1_mat"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_cloth.tres" id="mat_0"]
 
-[sub_resource type="CapsuleMesh" id="1_mesh"]
+[sub_resource type="CapsuleMesh" id="mesh_0"]
 radius = 0.2
 height = 0.52
 
@@ -10,11 +10,11 @@ height = 0.52
 metadata/placeholder = true
 metadata/item_id = "tshirt"
 metadata/attach_bones = "Spine01"
-metadata/attach_offset = Vector3(0, 0.02, 0.0)
+metadata/attach_offset = Vector3(0, 0.02, -0.0)
 metadata/attach_rotation_deg = Vector3(0, 0, 0)
 metadata/generator_prompt = "3D model: T-Shirt for a third-person survival character. Worn/held on bone Spine01. Stylised semi-realistic low-poly, PBR, game-ready, matches the SurvivalCharacter style. Replace SurvivalCharacter/Clothing/tshirt.tscn."
 
 [node name="PlaceholderMesh" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
-mesh = SubResource("1_mesh")
-material_override = ExtResource("1_mat")
+mesh = SubResource("mesh_0")
+material_override = ExtResource("mat_0")

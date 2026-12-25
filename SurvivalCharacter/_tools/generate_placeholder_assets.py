@@ -29,7 +29,11 @@ CLOTHING = [
     ("fur_coat", "Fur Coat", "torso", 25, 4, 1.8, 150, 0, {"cloth": 4, "leather": 6}),
     ("rain_jacket", "Rain Jacket", "torso", 6, 2, 0.6, 120, 0, {"cloth": 5, "leather": 2}),
     ("armor_vest", "Armor Vest", "torso", 3, 22, 2.2, 250, 0, {"metal": 6, "leather": 4, "cloth": 2}),
+    ("shoulder_armor", "Shoulder Armor", "shoulders", 0, 12, 1.0, 180, 0, {"metal": 3, "leather": 2}),
     ("gloves", "Gloves", "hands", 6, 1, 0.2, 80, 0, {"cloth": 2, "leather": 1}),
+    ("forearm_guards", "Forearm Guards", "forearms", 0, 8, 0.6, 150, 0, {"metal": 2, "leather": 2}),
+    ("leg_armor", "Leg Armor", "leg_armor", 0, 16, 1.8, 220, 0, {"metal": 5, "leather": 3}),
+    ("knee_pads", "Knee Pads", "knees", 0, 8, 0.5, 160, 0, {"metal": 2, "leather": 2}),
     ("cargo_pants", "Cargo Pants", "legs", 6, 1, 0.6, 110, 4, {"cloth": 6, "leather": 2}),
     ("leather_pants", "Leather Pants", "legs", 10, 4, 1.1, 140, 0, {"leather": 6, "cloth": 1}),
     ("hiking_boots", "Hiking Boots", "feet", 7, 2, 0.9, 130, 0, {"leather": 4, "cloth": 1}),
@@ -95,8 +99,14 @@ SHAPE = {
     "rain_jacket": (_capsule(0.21, 0.6), "prop_cloth_dark", (0, 0.0, 0.01), (0, 0, 0)),
     "armor_vest": (_box(0.34, 0.38, 0.2), "prop_metal", (0, 0.02, -0.01), (0, 0, 0)),
     "gloves": (_box(0.09, 0.16, 0.12), "prop_leather", (0, -0.04, 0), (0, 0, 0)),
-    "cargo_pants": (_capsule(0.17, 0.72), "prop_cloth_dark", (0, -0.3, 0), (0, 0, 0)),
-    "leather_pants": (_capsule(0.17, 0.72), "prop_leather", (0, -0.3, 0), (0, 0, 0)),
+    "cargo_pants": [
+        (_cyl(0.095, 0.09, 0.72), "prop_cloth_dark", (-0.1, -0.34, 0), (0, 0, 0)),
+        (_cyl(0.095, 0.09, 0.72), "prop_cloth_dark", (0.1, -0.34, 0), (0, 0, 0)),
+    ],
+    "leather_pants": [
+        (_cyl(0.095, 0.09, 0.72), "prop_leather", (-0.1, -0.34, 0), (0, 0, 0)),
+        (_cyl(0.095, 0.09, 0.72), "prop_leather", (0.1, -0.34, 0), (0, 0, 0)),
+    ],
     "hiking_boots": (_box(0.11, 0.14, 0.26), "prop_leather", (0, -0.03, -0.02), (0, 0, 0)),
     "winter_boots": (_box(0.12, 0.19, 0.27), "prop_fur", (0, -0.01, -0.02), (0, 0, 0)),
     # gear
@@ -120,7 +130,27 @@ SHAPE = {
     "torch": (_cyl(0.022, 0.028, 0.5), "prop_wood", (0, 0.2, -0.02), (0, 0, 0)),
 }
 
-# Attach data: item -> (bones, offset metres in player space, rotation deg)
+# Items whose scene is written by generate_armor_pieces.py (fitted OBJ armor shells).
+ARMOR_SCENE_ITEMS = {
+    "helmet", "armor_vest", "shoulder_armor", "forearm_guards", "gloves",
+    "leg_armor", "knee_pads", "hiking_boots", "winter_boots",
+}
+
+# Clothing with primitive parts mounted on their own bones:
+# id -> [(bone, offset from bone origin in character space, (primitive, material)), ...]
+PART_SHAPES = {
+    "cargo_pants": [
+        ("LeftUpLeg", (0.0247, -0.198, 0.0427), (_cyl(0.112, 0.112, 0.42), "prop_cloth_dark")),
+        ("RightUpLeg", (-0.0223, -0.1988, 0.0427), (_cyl(0.112, 0.112, 0.42), "prop_cloth_dark")),
+    ],
+    "leather_pants": [
+        ("LeftUpLeg", (0.0247, -0.198, 0.0427), (_cyl(0.112, 0.112, 0.42), "prop_leather")),
+        ("RightUpLeg", (-0.0223, -0.1988, 0.0427), (_cyl(0.112, 0.112, 0.42), "prop_leather")),
+    ],
+}
+
+# Attach data: item -> (bones, offset metres in character space, rotation deg)
+# Character space: +X = character left, +Y = up, +Z = front.
 ATTACH = {
     "beanie": ("Head", (0, 0.13, 0.0), (0, 0, 0)),
     "helmet": ("Head", (0, 0.12, 0.0), (0, 0, 0)),
@@ -137,7 +167,7 @@ ATTACH = {
     "winter_boots": ("LeftFoot,RightFoot", (0, -0.02, -0.02), (0, 0, 0)),
     "small_backpack": ("Spine", (0, -0.02, 0.2), (0, 0, 0)),
     "medium_backpack": ("Spine", (0, -0.02, 0.22), (0, 0, 0)),
-    "large_backpack": ("Spine", (0, -0.04, 0.24), (0, 0, 0)),
+    "large_backpack": ("Spine", (0, -0.1, 0.21), (0, 0, 0)),
     "sleeping_bag": ("Spine", (0, -0.06, 0.26), (0, 0, 0)),
     "belt": ("Hips", (0, 0.05, 0.0), (0, 0, 0)),
     "knife_sheath": ("Hips", (0.17, -0.06, 0.03), (0, 0, 0)),
@@ -153,6 +183,16 @@ ATTACH = {
     "spear": ("RightHand", (0, -0.06, -0.02), (0, 0, 0)),
     "torch": ("RightHand", (0, -0.06, -0.02), (0, 0, 0)),
 }
+# Offsets above are authored in the old player space (+X right, +Z back).
+# Convert them to character space so the inventory preview and the world agree.
+for _item_id, (_bones, _off, _rot) in list(ATTACH.items()):
+    ATTACH[_item_id] = (_bones, (-_off[0], _off[1], -_off[2]), (_rot[0], -_rot[2], -_rot[1]))
+ATTACH.update({
+    "shoulder_armor": ("LeftArm,RightArm", (0, 0, 0), (0, 0, 0)),
+    "forearm_guards": ("LeftForeArm,RightForeArm", (0, 0, 0), (0, 0, 0)),
+    "leg_armor": ("LeftUpLeg,RightUpLeg,LeftLeg,RightLeg", (0, 0, 0), (0, 0, 0)),
+    "knee_pads": ("LeftLeg,RightLeg", (0, 0, 0), (0, 0, 0)),
+})
 
 FOLDER = {}
 for row in CLOTHING:
@@ -209,8 +249,12 @@ def item_description(iid):
         "tshirt": "A plain cotton shirt. Light and breathable.",
         "fur_coat": "A thick coat lined with fur. Very warm.",
         "rain_jacket": "A waxed shell jacket. Sheds rain and blocks wind.",
-        "armor_vest": "A reinforced vest. Heavy protection for the torso.",
+        "armor_vest": "A reinforced plate vest. Heavy protection for the torso.",
+        "shoulder_armor": "Fitted steel shoulder plates. Guard the shoulders and upper arms.",
         "gloves": "Leather work gloves. Protect the hands and keep them warm.",
+        "forearm_guards": "Steel forearm guards on leather straps. Block cuts and blows.",
+        "leg_armor": "Fitted thigh and shin plates. Protect the legs on the trail.",
+        "knee_pads": "Steel knee pads on leather straps. Protect the knees when kneeling.",
         "cargo_pants": "Sturdy pants with side pockets. Adds a little storage.",
         "leather_pants": "Tough leather pants. Resist thorns and scrapes.",
         "hiking_boots": "Firm ankle boots. Good grip on rough trails.",
@@ -295,11 +339,73 @@ def write_item(item):
 
 
 # ---------------------------------------------------------------- placeholder 3D scenes
+def _part_scene_prompt(item, bones):
+    return ("3D model: %s for a third-person survival character. Worn on bones %s. "
+            "Modular armor, PBR, game-ready, matches the SurvivalCharacter style. "
+            "Replace SurvivalCharacter/%s/%s.tscn." % (item["name"], bones, item["folder"], iid_safe(item))).replace('"', "'")
+
+
+def iid_safe(item):
+    return item["id"]
+
+
+def write_part_scene(item):
+    """Clothing with primitive parts, each mounted on its own bone."""
+    iid = item["id"]
+    parts = PART_SHAPES[iid]
+    bones = ",".join(p[0] for p in parts)
+    prompt = _part_scene_prompt(item, bones)
+
+    def fmt_vec(v):
+        return "(%s, %s, %s)" % v
+
+    lines = ['[gd_scene load_steps=%d format=3]' % (1 + len(parts) * 2), ""]
+    for n, (_bone, _off, (_prim, mat)) in enumerate(parts):
+        lines.append('[ext_resource type="Material" path="res://SurvivalCharacter/Materials/%s.tres" id="mat_%d"]' % (mat, n))
+    lines.append("")
+    for n, (_bone, _off, (prim, _mat)) in enumerate(parts):
+        mesh_type, params = prim
+        lines.append('[sub_resource type="%s" id="mesh_%d"]' % (mesh_type, n))
+        for k, v in params.items():
+            if isinstance(v, tuple):
+                lines.append("%s = Vector3(%s, %s, %s)" % (k, v[0], v[1], v[2]))
+            else:
+                lines.append("%s = %s" % (k, v))
+        lines.append("")
+    lines += [
+        '[node name="PLACEHOLDER_%s" type="Node3D"]' % item["name"].replace(" ", ""),
+        "metadata/placeholder = true",
+        'metadata/item_id = "%s"' % iid,
+        'metadata/attach_bones = "%s"' % bones,
+        "metadata/attach_offset = Vector3(0, 0, 0)",
+        "metadata/attach_rotation_deg = Vector3(0, 0, 0)",
+        'metadata/generator_prompt = "%s"' % prompt,
+        "",
+    ]
+    for n, (bone, off, (_prim, _mat)) in enumerate(parts):
+        lines += [
+            '[node name="Part_%s" type="MeshInstance3D" parent="."]' % bone,
+            'mesh = SubResource("mesh_%d")' % n,
+            'material_override = ExtResource("mat_%d")' % n,
+            'metadata/attach_bone = "%s"' % bone,
+            "metadata/attach_offset = Vector3%s" % fmt_vec(off),
+            "metadata/attach_rotation_deg = Vector3(0, 0, 0)",
+            "",
+        ]
+    open(os.path.join(ROOT, item["folder"], iid + ".tscn"), "w", encoding="utf-8", newline="\n").write("\n".join(lines))
+
+
 def write_scene(item):
     iid = item["id"]
-    prim, mat, offset, rot = SHAPE[iid]
+    if iid in ARMOR_SCENE_ITEMS:
+        # Fitted OBJ armor shells: written by generate_armor_pieces.py.
+        return
+    if iid in PART_SHAPES:
+        write_part_scene(item)
+        return
+    shape = SHAPE[iid]
+    parts = shape if isinstance(shape, list) else [shape]
     bones, attach_off, attach_rot = ATTACH[iid]
-    mesh_type, params = prim
     prompt = "3D model: %s for a third-person survival character. Worn/held on bone %s. Stylised semi-realistic low-poly, PBR, game-ready, matches the SurvivalCharacter style. Replace SurvivalCharacter/%s/%s.tscn." % (
         item["name"], bones, item["folder"], iid)
     prompt = prompt.replace('"', "'")
@@ -308,19 +414,22 @@ def write_scene(item):
         return "(%s, %s, %s)" % v
 
     lines = [
-        '[gd_scene load_steps=3 format=3]',
+        '[gd_scene load_steps=%d format=3]' % (1 + len(parts) * 2),
         "",
-        '[ext_resource type="Material" path="res://SurvivalCharacter/Materials/%s.tres" id="1_mat"]' % mat,
-        "",
-        '[sub_resource type="%s" id="1_mesh"]' % mesh_type,
     ]
-    for k, v in params.items():
-        if isinstance(v, tuple):
-            lines.append("%s = Vector3(%s, %s, %s)" % (k, v[0], v[1], v[2]))
-        else:
-            lines.append("%s = %s" % (k, v))
+    for n, (_prim, mat, _offset, _rot) in enumerate(parts):
+        lines.append('[ext_resource type="Material" path="res://SurvivalCharacter/Materials/%s.tres" id="mat_%d"]' % (mat, n))
+    lines.append("")
+    for n, (prim, _mat, _offset, _rot) in enumerate(parts):
+        mesh_type, params = prim
+        lines.append('[sub_resource type="%s" id="mesh_%d"]' % (mesh_type, n))
+        for k, v in params.items():
+            if isinstance(v, tuple):
+                lines.append("%s = Vector3(%s, %s, %s)" % (k, v[0], v[1], v[2]))
+            else:
+                lines.append("%s = %s" % (k, v))
+        lines.append("")
     lines += [
-        "",
         '[node name="PLACEHOLDER_%s" type="Node3D"]' % item["name"].replace(" ", ""),
         "metadata/placeholder = true",
         'metadata/item_id = "%s"' % iid,
@@ -329,12 +438,16 @@ def write_scene(item):
         "metadata/attach_rotation_deg = Vector3%s" % fmt_vec(attach_rot),
         'metadata/generator_prompt = "%s"' % prompt,
         "",
-        '[node name="PlaceholderMesh" type="MeshInstance3D" parent="."]',
-        "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)" % offset,
-        'mesh = SubResource("1_mesh")',
-        'material_override = ExtResource("1_mat")',
-        "",
     ]
+    for n, (_prim, _mat, offset, _rot) in enumerate(parts):
+        node_name = "PlaceholderMesh" if len(parts) == 1 else "PlaceholderMesh_%d" % n
+        lines += [
+            '[node name="%s" type="MeshInstance3D" parent="."]' % node_name,
+            "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)" % offset,
+            'mesh = SubResource("mesh_%d")' % n,
+            'material_override = ExtResource("mat_%d")' % n,
+            "",
+        ]
     open(os.path.join(ROOT, item["folder"], iid + ".tscn"), "w", encoding="utf-8", newline="\n").write("\n".join(lines))
 
 
@@ -782,6 +895,9 @@ ICON_DRAW = {
 
 
 def write_icon(iid):
+    if iid not in ICON_DRAW:
+        # Icons of the new armor items are written by generate_armor_pieces.py.
+        return
     img, d = canvas()
     ICON_DRAW[iid](d)
     img = img.resize((SIZE, SIZE), Image.LANCZOS)
@@ -815,6 +931,12 @@ def write_prompts(items):
     ]
     for it in items:
         if not it["folder"]:
+            continue
+        if it["id"] in ARMOR_SCENE_ITEMS:
+            lines.append("- **%s** - `SurvivalCharacter/%s/%s.tscn` (fitted OBJ armor shells in `SurvivalCharacter/Meshes/`) - prompt: "
+                         "3D game asset, %s, fitted armor shell on bones %s, realistic worn steel and leather with PBR textures, "
+                         "follows the body, no gaps or floating parts, no text." % (
+                             it["name"], it["folder"], it["id"], it["name"].lower(), ATTACH[it["id"]][0]))
             continue
         shp = SHAPE[it["id"]]
         lines.append("- **%s** - `SurvivalCharacter/%s/%s.tscn` (placeholder %s) - prompt: 3D game asset, %s, worn/held on bone %s, "

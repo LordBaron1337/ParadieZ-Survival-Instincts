@@ -1,8 +1,8 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_wood.tres" id="1_mat"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_wood.tres" id="mat_0"]
 
-[sub_resource type="CylinderMesh" id="1_mesh"]
+[sub_resource type="CylinderMesh" id="mesh_0"]
 top_radius = 0.02
 bottom_radius = 0.02
 height = 0.9
@@ -11,11 +11,11 @@ height = 0.9
 metadata/placeholder = true
 metadata/item_id = "bow"
 metadata/attach_bones = "RightHand"
-metadata/attach_offset = Vector3(0, -0.06, -0.02)
+metadata/attach_offset = Vector3(0, -0.06, 0.02)
 metadata/attach_rotation_deg = Vector3(0, 0, 0)
 metadata/generator_prompt = "3D model: Bow for a third-person survival character. Worn/held on bone RightHand. Stylised semi-realistic low-poly, PBR, game-ready, matches the SurvivalCharacter style. Replace SurvivalCharacter/Tools/bow.tscn."
 
 [node name="PlaceholderMesh" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -0.02)
-mesh = SubResource("1_mesh")
-material_override = ExtResource("1_mat")
+mesh = SubResource("mesh_0")
+material_override = ExtResource("mat_0")

@@ -1,20 +1,36 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
-[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_cloth_dark.tres" id="1_mat"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_cloth_dark.tres" id="mat_0"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_cloth_dark.tres" id="mat_1"]
 
-[sub_resource type="CapsuleMesh" id="1_mesh"]
-radius = 0.17
-height = 0.72
+[sub_resource type="CylinderMesh" id="mesh_0"]
+top_radius = 0.112
+bottom_radius = 0.112
+height = 0.42
+
+[sub_resource type="CylinderMesh" id="mesh_1"]
+top_radius = 0.112
+bottom_radius = 0.112
+height = 0.42
 
 [node name="PLACEHOLDER_CargoPants" type="Node3D"]
 metadata/placeholder = true
 metadata/item_id = "cargo_pants"
-metadata/attach_bones = "Hips"
-metadata/attach_offset = Vector3(0, -0.05, 0.0)
+metadata/attach_bones = "LeftUpLeg,RightUpLeg"
+metadata/attach_offset = Vector3(0, 0, 0)
 metadata/attach_rotation_deg = Vector3(0, 0, 0)
-metadata/generator_prompt = "3D model: Cargo Pants for a third-person survival character. Worn/held on bone Hips. Stylised semi-realistic low-poly, PBR, game-ready, matches the SurvivalCharacter style. Replace SurvivalCharacter/Clothing/cargo_pants.tscn."
+metadata/generator_prompt = "3D model: Cargo Pants for a third-person survival character. Worn on bones LeftUpLeg,RightUpLeg. Modular armor, PBR, game-ready, matches the SurvivalCharacter style. Replace SurvivalCharacter/Clothing/cargo_pants.tscn."
 
-[node name="PlaceholderMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
-mesh = SubResource("1_mesh")
-material_override = ExtResource("1_mat")
+[node name="Part_LeftUpLeg" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh_0")
+material_override = ExtResource("mat_0")
+metadata/attach_bone = "LeftUpLeg"
+metadata/attach_offset = Vector3(0.0247, -0.198, 0.0427)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+
+[node name="Part_RightUpLeg" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh_1")
+material_override = ExtResource("mat_1")
+metadata/attach_bone = "RightUpLeg"
+metadata/attach_offset = Vector3(-0.0223, -0.1988, 0.0427)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)

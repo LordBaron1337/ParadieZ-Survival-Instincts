@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://0mtkel2cvdhp"
+path="res://.godot/imported/forearm_guards_1.obj-63e2cd254a290dde8c5a696ac6b58f70.mesh"
+
+[deps]
+
+files=["res://.godot/imported/forearm_guards_1.obj-63e2cd254a290dde8c5a696ac6b58f70.mesh"]
+
+source_file="res://SurvivalCharacter/Meshes/forearm_guards_1.obj"
+dest_files=["res://.godot/imported/forearm_guards_1.obj-63e2cd254a290dde8c5a696ac6b58f70.mesh", "res://.godot/imported/forearm_guards_1.obj-63e2cd254a290dde8c5a696ac6b58f70.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

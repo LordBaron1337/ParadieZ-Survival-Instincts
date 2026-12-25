@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SurvivalItemResource" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://SurvivalCharacter/ItemData/survival_item.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://SurvivalCharacter/Icons/icon_knee_pads.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = "knee_pads"
+name = "Knee Pads"
+description = "Steel knee pads on leather straps. Protect the knees when kneeling."
+icon = ExtResource("2_icon")
+max_stack = 1
+weight = 0.5
+category = "Clothing"
+equip_slot = "knees"
+warmth = 0.0
+protection = 8.0
+durability = 160
+storage_space = 0
+model_scene = "res://SurvivalCharacter/Clothing/knee_pads.tscn"

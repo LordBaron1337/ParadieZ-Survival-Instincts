@@ -28,6 +28,45 @@
 [ext_resource type="Terrain3DMaterial" path="res://World/Terrain/world_material.tres" id="30_world_mat"]
 [ext_resource type="Terrain3DAssets" path="res://World/Terrain/world_assets.tres" id="31_world_assets"]
 [ext_resource type="PackedScene" path="res://World/World.tscn" id="32_world"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/wood.tres" id="sitem_wood"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/stone.tres" id="sitem_stone"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/cloth.tres" id="sitem_cloth"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/leather.tres" id="sitem_leather"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/metal.tres" id="sitem_metal"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/armor_vest.tres" id="srec_armor_vest"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/forearm_guards.tres" id="srec_forearm_guards"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/knee_pads.tres" id="srec_knee_pads"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/leg_armor.tres" id="srec_leg_armor"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/shoulder_armor.tres" id="srec_shoulder_armor"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/axe.tres" id="srec_axe"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/beanie.tres" id="srec_beanie"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/belt.tres" id="srec_belt"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/bow.tres" id="srec_bow"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/cargo_pants.tres" id="srec_cargo_pants"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/fishing_rod.tres" id="srec_fishing_rod"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/fur_coat.tres" id="srec_fur_coat"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/gloves.tres" id="srec_gloves"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/hammer.tres" id="srec_hammer"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/headlamp.tres" id="srec_headlamp"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/helmet.tres" id="srec_helmet"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/hiking_boots.tres" id="srec_hiking_boots"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/hood.tres" id="srec_hood"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/knife.tres" id="srec_knife"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/knife_sheath.tres" id="srec_knife_sheath"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/large_backpack.tres" id="srec_large_backpack"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/leather_pants.tres" id="srec_leather_pants"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/medium_backpack.tres" id="srec_medium_backpack"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/pickaxe.tres" id="srec_pickaxe"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/rain_jacket.tres" id="srec_rain_jacket"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/saw.tres" id="srec_saw"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/sleeping_bag.tres" id="srec_sleeping_bag"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/small_backpack.tres" id="srec_small_backpack"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/spear.tres" id="srec_spear"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/tool_pouch.tres" id="srec_tool_pouch"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/torch.tres" id="srec_torch"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/tshirt.tres" id="srec_tshirt"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/water_bottle.tres" id="srec_water_bottle"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/winter_boots.tres" id="srec_winter_boots"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_tn2yf"]
 
@@ -184,13 +223,18 @@ day = 6
 
 [node name="InventoryManager" type="Node" parent="." unique_id=181365987]
 script = ExtResource("16_inventory_mgr")
-recipes = Array[ExtResource("17_recipe_class")]([ExtResource("23_recipe_axe"), ExtResource("24_recipe_pickaxe"), ExtResource("25_recipe_torch")])
+recipes = Array[ExtResource("17_recipe_class")]([ExtResource("23_recipe_axe"), ExtResource("24_recipe_pickaxe"), ExtResource("25_recipe_torch"), ExtResource("srec_armor_vest"), ExtResource("srec_axe"), ExtResource("srec_beanie"), ExtResource("srec_belt"), ExtResource("srec_bow"), ExtResource("srec_cargo_pants"), ExtResource("srec_fishing_rod"), ExtResource("srec_fur_coat"), ExtResource("srec_gloves"), ExtResource("srec_hammer"), ExtResource("srec_headlamp"), ExtResource("srec_helmet"), ExtResource("srec_hiking_boots"), ExtResource("srec_hood"), ExtResource("srec_knife"), ExtResource("srec_knife_sheath"), ExtResource("srec_large_backpack"), ExtResource("srec_leather_pants"), ExtResource("srec_medium_backpack"), ExtResource("srec_pickaxe"), ExtResource("srec_rain_jacket"), ExtResource("srec_saw"), ExtResource("srec_sleeping_bag"), ExtResource("srec_small_backpack"), ExtResource("srec_spear"), ExtResource("srec_tool_pouch"), ExtResource("srec_torch"), ExtResource("srec_tshirt"), ExtResource("srec_water_bottle"), ExtResource("srec_winter_boots"), ExtResource("srec_forearm_guards"), ExtResource("srec_knee_pads"), ExtResource("srec_leg_armor"), ExtResource("srec_shoulder_armor")])
 starting_items = {
 ExtResource("18_item_wood"): 4,
 ExtResource("19_item_stone"): 4,
 ExtResource("20_item_stick"): 2,
 ExtResource("21_item_flint"): 2,
-ExtResource("22_item_metal"): 2
+ExtResource("22_item_metal"): 2,
+ExtResource("sitem_wood"): 6,
+ExtResource("sitem_stone"): 4,
+ExtResource("sitem_cloth"): 8,
+ExtResource("sitem_leather"): 6,
+ExtResource("sitem_metal"): 4
 }
 
 [node name="ResourceNodes" type="Node3D" parent="." unique_id=2074712531]

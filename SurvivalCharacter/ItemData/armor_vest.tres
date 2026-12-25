@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 item_id = "armor_vest"
 name = "Armor Vest"
-description = "A reinforced vest. Heavy protection for the torso."
+description = "A reinforced plate vest. Heavy protection for the torso."
 icon = ExtResource("2_icon")
 max_stack = 1
 weight = 2.2

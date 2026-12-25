@@ -1,19 +1,56 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=11 format=3]
 
-[ext_resource type="Material" path="res://SurvivalCharacter/Materials/prop_metal.tres" id="1_mat"]
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/armor_vest_0.obj" id="mesh_0"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_steel.tres" id="mat_0"]
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/armor_vest_1.obj" id="mesh_1"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_steel.tres" id="mat_1"]
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/armor_vest_2.obj" id="mesh_2"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_steel_dark.tres" id="mat_2"]
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/armor_vest_3.obj" id="mesh_3"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_leather.tres" id="mat_3"]
+[ext_resource type="ArrayMesh" path="res://SurvivalCharacter/Meshes/armor_vest_4.obj" id="mesh_4"]
+[ext_resource type="Material" path="res://SurvivalCharacter/Materials/armor_leather.tres" id="mat_4"]
 
-[sub_resource type="BoxMesh" id="1_mesh"]
-size = Vector3(0.34, 0.38, 0.2)
-
-[node name="PLACEHOLDER_ArmorVest" type="Node3D"]
+[node name="ARMATURE_FITTED_ArmorVest" type="Node3D"]
 metadata/placeholder = true
+metadata/fitted_mesh = true
 metadata/item_id = "armor_vest"
 metadata/attach_bones = "Spine01"
-metadata/attach_offset = Vector3(0, 0.02, -0.02)
+metadata/attach_offset = Vector3(0, 0, 0)
 metadata/attach_rotation_deg = Vector3(0, 0, 0)
-metadata/generator_prompt = "3D model: Armor Vest for a third-person survival character. Worn/held on bone Spine01. Stylised semi-realistic low-poly, PBR, game-ready, matches the SurvivalCharacter style. Replace SurvivalCharacter/Clothing/armor_vest.tscn."
+metadata/generator_prompt = "Fitted 3D armor shell for SurvivalCharacter item armor_vest. Replace the OBJ meshes in SurvivalCharacter/Meshes/armor_vest_*.obj and keep the per-part attach_bone metadata."
 
-[node name="PlaceholderMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -0.01)
-mesh = SubResource("1_mesh")
-material_override = ExtResource("1_mat")
+[node name="ChestPlate" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_0")
+material_override = ExtResource("mat_0")
+metadata/attach_bone = "Spine01"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+
+[node name="BackPlate" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_1")
+material_override = ExtResource("mat_1")
+metadata/attach_bone = "Spine01"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+
+[node name="SternumStrip" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_2")
+material_override = ExtResource("mat_2")
+metadata/attach_bone = "Spine01"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+
+[node name="ChestStraps" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_3")
+material_override = ExtResource("mat_3")
+metadata/attach_bone = "Spine01"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
+
+[node name="ShoulderStraps" type="MeshInstance3D" parent="."]
+mesh = ExtResource("mesh_4")
+material_override = ExtResource("mat_4")
+metadata/attach_bone = "Spine01"
+metadata/attach_offset = Vector3(0, 0, 0)
+metadata/attach_rotation_deg = Vector3(0, 0, 0)
