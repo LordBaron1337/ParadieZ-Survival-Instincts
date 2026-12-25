@@ -49,6 +49,9 @@ fill_to = Vector2(1, 1)
 [sub_resource type="StyleBoxLine" id="StyleBoxLine_h"]
 color = Color(0.407, 0.336, 0.433, 0.6)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rule"]]
+bg_color = Color(1, 0.369, 0.478, 1)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tab"]
 content_margin_left = 10.0
 content_margin_top = 8.0
@@ -490,7 +493,7 @@ text = "ParadieZ"
 
 [node name="Title2" type="Label" parent="MainScreen/Margin/VBox/TopBlock" unique_id=1591432394]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.806, 0.749, 0.653, 1)
+theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 theme_override_font_sizes/font_size = 24
 text = "Survival Instinct"
 
@@ -499,6 +502,10 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 1)
 theme_override_font_sizes/font_size = 15
 text = "The world ended quietly. What remains is yours to endure."
+
+[node name="AccentRule" type="HSeparator" parent="MainScreen/Margin/VBox/TopBlock" unique_id=531900112]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxFlat_rule")
 
 [node name="Spacer" type="Control" parent="MainScreen/Margin/VBox" unique_id=1360550829]
 custom_minimum_size = Vector2(0, 72)
@@ -512,26 +519,23 @@ theme_override_constants/separation = 6
 [node name="BtnPlay" type="Button" parent="MainScreen/Margin/VBox/NavBlock" unique_id=1569420286]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 0
-theme_type_variation = &"NavButton"
+theme_type_variation = &"PrimaryButton"
 text = "Play"
-alignment = 0
+alignment = 1
 
 [node name="BtnSettings" type="Button" parent="MainScreen/Margin/VBox/NavBlock" unique_id=1253185498]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 0
 theme_type_variation = &"NavButton"
 text = "Settings"
-alignment = 0
+alignment = 1
 
 [node name="BtnQuit" type="Button" parent="MainScreen/Margin/VBox/NavBlock" unique_id=1287666172]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 0
 theme_type_variation = &"NavButton"
 text = "Quit"
-alignment = 0
+alignment = 1
 
 [node name="BottomBar" type="HBoxContainer" parent="MainScreen/Margin/VBox" unique_id=1622455381]
 layout_mode = 2
@@ -541,13 +545,13 @@ theme_override_constants/separation = 12
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.55, 0.473, 0.585, 0.85)
+theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 0.85)
 theme_override_font_sizes/font_size = 12
 text = "Prototype build"
 
 [node name="HintLabel" type="Label" parent="MainScreen/Margin/VBox/BottomBar" unique_id=604143496]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.473, 0.585, 0.85)
+theme_override_colors/font_color = Color(0.66, 0.567, 0.702, 0.85)
 theme_override_font_sizes/font_size = 12
 text = "Esc to go back"
 horizontal_alignment = 2

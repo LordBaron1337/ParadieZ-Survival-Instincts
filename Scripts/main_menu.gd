@@ -131,9 +131,8 @@ func _setup_continue_button() -> void:
 	_btn_continue = Button.new()
 	_btn_continue.name = "BtnContinue"
 	_btn_continue.text = "Continue"
-	_btn_continue.theme_type_variation = btn_play.theme_type_variation
-	_btn_continue.alignment = btn_play.alignment
-	_btn_continue.size_flags_horizontal = btn_play.size_flags_horizontal
+	_btn_continue.theme_type_variation = &"PrimaryButton"
+	_btn_continue.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_btn_continue.visible = SaveManager.has_save()
 
 	var holder := btn_play.get_parent()
