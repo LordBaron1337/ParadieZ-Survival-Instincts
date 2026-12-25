@@ -34,8 +34,7 @@ func _ready() -> void:
 
 	WaterBuilder.build(self, m)
 	LandmarkBuilder.build(self, m)
-	# CaveBuilder disabled for now: cave meshes intersected terrain and looked broken.
-	# CaveBuilder.build(self, m)
+	CaveBuilder.build(self, m)
 	# Vegetation and environmental scatter is the WorldScatter child (Proton Scatter).
 	_apply_atmosphere()
 

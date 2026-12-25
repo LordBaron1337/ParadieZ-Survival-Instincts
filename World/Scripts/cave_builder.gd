@@ -13,8 +13,8 @@ static func build(parent: Node3D, meta: Dictionary) -> void:
 		var node := Node3D.new()
 		node.name = "Cave_%02d_%s" % [i, String(c["name"]).replace("'", "").replace(" ", "")]
 		var dir := Vector3(float(c["dir_x"]), 0.0, float(c["dir_z"])).normalized()
-		# Nudge the mouth slightly out of the slope so the entrance is visible.
-		node.position = Vector3(float(c["x"]), float(c["y"]) + 0.4, float(c["z"])) - dir * 2.5
+		# Push the mouth out of the slope so the cave reads as a shelter, not a cut in terrain.
+		node.position = Vector3(float(c["x"]), float(c["y"]) + 1.1, float(c["z"])) - dir * 5.5
 		node.rotation.y = atan2(dir.x, dir.z)
 		parent.add_child(node)
 		_build_cave(node, c, 4242 + i * 97)
@@ -135,10 +135,10 @@ static func _build_cave(node: Node3D, c: Dictionary, seed_v: int) -> void:
 	floor_mi.create_trimesh_collision()
 
 	# ---- rock mouth dressing (boulders around the entrance so the tube looks like a natural arch)
-	for k in 7:
-		var a := PI * (0.08 + 0.84 * float(k) / 6.0)
-		var rr := radius_base * (1.15 + rng.randf() * 0.2)
-		var pos := Vector3(cos(a) * rr * 1.12, sin(a) * rr * 0.95 + radius_base * 0.62, -1.2 + rng.randf() * 1.6)
+	for k in 9:
+		var a := PI * (0.04 + 0.92 * float(k) / 8.0)
+		var rr := radius_base * (1.25 + rng.randf() * 0.25)
+		var pos := Vector3(cos(a) * rr * 1.15, sin(a) * rr * 1.0 + radius_base * 0.62, -1.2 + rng.randf() * 1.8)
 		var sm := SphereMesh.new()
 		sm.radius = 1.0
 		sm.height = 2.0
@@ -149,9 +149,21 @@ static func _build_cave(node: Node3D, c: Dictionary, seed_v: int) -> void:
 		b.material_override = outer_rock
 		b.position = pos
 		b.rotation = Vector3(rng.randf_range(-0.4, 0.4), rng.randf() * TAU, rng.randf_range(-0.4, 0.4))
-		b.scale = Vector3(rng.randf_range(1.3, 2.2), rng.randf_range(1.0, 1.7), rng.randf_range(1.3, 2.2))
+		b.scale = Vector3(rng.randf_range(1.6, 2.8), rng.randf_range(1.2, 2.0), rng.randf_range(1.6, 2.8))
 		node.add_child(b)
-	for k in 4:
+	# roof cap to make the entrance read as a cave, not a canyon
+	var roof := SphereMesh.new()
+	roof.radius = 1.0
+	roof.height = 2.0
+	roof.radial_segments = 12
+	roof.rings = 6
+	var roof_mi := MeshInstance3D.new()
+	roof_mi.mesh = roof
+	roof_mi.material_override = outer_rock
+	roof_mi.position = Vector3(0.0, radius_base * 1.7, 1.2)
+	roof_mi.scale = Vector3(radius_base * 1.8, radius_base * 0.9, radius_base * 1.8)
+	node.add_child(roof_mi)
+	for k in 6:
 		var side := -1.0 if k % 2 == 0 else 1.0
 		var sm2 := SphereMesh.new()
 		sm2.radius = 1.0
@@ -159,8 +171,8 @@ static func _build_cave(node: Node3D, c: Dictionary, seed_v: int) -> void:
 		var b2 := MeshInstance3D.new()
 		b2.mesh = sm2
 		b2.material_override = outer_rock
-		b2.position = Vector3(side * radius_base * rng.randf_range(1.2, 1.6), rng.randf_range(0.1, 0.5), rng.randf_range(-1.0, 1.5))
-		b2.scale = Vector3(rng.randf_range(0.8, 1.4), rng.randf_range(0.6, 1.1), rng.randf_range(0.8, 1.5))
+		b2.position = Vector3(side * radius_base * rng.randf_range(1.3, 1.9), rng.randf_range(0.1, 0.7), rng.randf_range(-1.2, 2.0))
+		b2.scale = Vector3(rng.randf_range(1.0, 1.8), rng.randf_range(0.7, 1.2), rng.randf_range(1.0, 1.9))
 		b2.rotation = Vector3(0, rng.randf() * TAU, 0)
 		node.add_child(b2)
 
