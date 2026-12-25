@@ -1,0 +1,1344 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/proton_scatter/src/scatter.gd" id="1_3vl1d"]
+[ext_resource type="Script" path="res://addons/proton_scatter/src/stack/modifier_stack.gd" id="2_w62uk"]
+[ext_resource type="Script" path="res://addons/proton_scatter/src/modifiers/base_modifier.gd" id="3_g7rnk"]
+[ext_resource type="Script" path="res://World/Scatter/mask_scatter_modifier.gd" id="4_cmk1f"]
+[ext_resource type="Script" path="res://addons/proton_scatter/src/scatter_shape.gd" id="5_ja23s"]
+[ext_resource type="Script" path="res://addons/proton_scatter/src/shapes/box_shape.gd" id="6_ecwc8"]
+[ext_resource type="Script" path="res://addons/proton_scatter/src/scatter_item.gd" id="7_3umhj"]
+[ext_resource type="Texture2D" path="res://Textures/Bark_DeadTree.png" id="8_xfs0h"]
+[ext_resource type="Texture2D" path="res://Textures/Bark_DeadTree_Normal.png" id="9_p62ll"]
+
+[sub_resource type="Resource" id="Resource_qirqj"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/trees_deciduous.png"
+count = 20036
+scale_min = 0.78
+scale_max = 1.42
+offset = -0.25
+tilt = 0.035
+
+[sub_resource type="Resource" id="Resource_vwd74"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_qirqj")])
+
+[sub_resource type="Resource" id="Resource_wjt7c"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_ab8p7"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/trees_conifer.png"
+count = 24159
+scale_min = 0.78
+scale_max = 1.48
+offset = -0.25
+tilt = 0.035
+
+[sub_resource type="Resource" id="Resource_pkave"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_ab8p7")])
+
+[sub_resource type="Resource" id="Resource_w8qmw"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_y57a0"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/trees_twisted.png"
+count = 2460
+scale_min = 0.75
+scale_max = 1.32
+offset = -0.22
+
+[sub_resource type="Resource" id="Resource_gjlh6"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_y57a0")])
+
+[sub_resource type="Resource" id="Resource_pfuno"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_kdfbh"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/trees_dead.png"
+count = 3302
+scale_min = 0.7
+scale_max = 1.32
+offset = -0.32
+align_normal = 0.05
+tilt = 0.07
+
+[sub_resource type="Resource" id="Resource_8ibt1"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_kdfbh")])
+
+[sub_resource type="Resource" id="Resource_g8tbv"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_awgb6"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/bushes.png"
+count = 16000
+scale_min = 0.62
+scale_max = 1.38
+offset = -0.12
+align_normal = 0.1
+tilt = 0.06
+
+[sub_resource type="Resource" id="Resource_taons"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_awgb6")])
+
+[sub_resource type="Resource" id="Resource_2k71l"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_g86va"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/ferns.png"
+count = 14000
+scale_min = 0.45
+scale_max = 0.95
+offset = -0.1
+align_normal = 0.1
+tilt = 0.09
+
+[sub_resource type="Resource" id="Resource_j6eym"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_g86va")])
+
+[sub_resource type="Resource" id="Resource_r5ys0"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_7bah3"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/plants.png"
+count = 16000
+scale_min = 0.7
+scale_max = 1.35
+offset = -0.03
+align_normal = 0.06
+tilt = 0.06
+
+[sub_resource type="Resource" id="Resource_mvtuu"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_7bah3")])
+
+[sub_resource type="Resource" id="Resource_gaab5"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_rhh6s"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/clover.png"
+count = 12000
+scale_max = 1.5
+offset = -0.02
+align_normal = 0.15
+tilt = 0.05
+
+[sub_resource type="Resource" id="Resource_jtpcf"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_rhh6s")])
+
+[sub_resource type="Resource" id="Resource_hdvse"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_qwt1e"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/wildflowers.png"
+count = 7594
+scale_max = 1.4
+offset = -0.02
+align_normal = 0.06
+tilt = 0.06
+
+[sub_resource type="Resource" id="Resource_xpod0"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_qwt1e")])
+
+[sub_resource type="Resource" id="Resource_pwtcj"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_nrhnw"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/petals.png"
+count = 6903
+scale_max = 1.5
+offset = -0.01
+align_normal = 0.12
+tilt = 0.05
+
+[sub_resource type="Resource" id="Resource_14see"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_nrhnw")])
+
+[sub_resource type="Resource" id="Resource_t5fjn"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_dbuyj"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/mushrooms.png"
+count = 6000
+scale_max = 1.6
+offset = -0.02
+align_normal = 0.1
+tilt = 0.06
+
+[sub_resource type="Resource" id="Resource_4g5bm"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_dbuyj")])
+
+[sub_resource type="Resource" id="Resource_346y2"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_50u0s"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/grass.png"
+count = 210000
+scale_min = 0.65
+offset = -0.02
+align_normal = 0.25
+tilt = 0.09
+
+[sub_resource type="Resource" id="Resource_tw4qs"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_50u0s")])
+
+[sub_resource type="Resource" id="Resource_pml82"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_ubiy4"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/boulders.png"
+count = 5023
+scale_min = 0.85
+scale_max = 2.1
+offset = -0.3
+align_normal = 0.55
+tilt = 0.28
+
+[sub_resource type="Resource" id="Resource_lku2b"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_ubiy4")])
+
+[sub_resource type="Resource" id="Resource_7e1wl"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_esw0y"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/cliffs.png"
+count = 996
+scale_min = 0.9
+scale_max = 2.4
+offset = -1.2
+align_normal = 0.65
+tilt = 0.26
+
+[sub_resource type="Resource" id="Resource_0gxhg"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_esw0y")])
+
+[sub_resource type="Resource" id="Resource_hif64"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_trjck"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/pebbles.png"
+count = 10948
+scale_max = 2.2
+offset = -0.02
+align_normal = 0.4
+tilt = 0.08
+
+[sub_resource type="Resource" id="Resource_p3qa3"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_trjck")])
+
+[sub_resource type="Resource" id="Resource_kxy4c"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_ken54"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/trail_stones.png"
+count = 4200
+scale_min = 0.7
+scale_max = 1.25
+offset = -0.03
+align_normal = 0.3
+tilt = 0.05
+
+[sub_resource type="Resource" id="Resource_v6q57"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_ken54")])
+
+[sub_resource type="Resource" id="Resource_51qyv"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_7bolx"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/deadwood.png"
+count = 2185
+scale_max = 1.45
+offset = -0.05
+align_normal = 0.15
+tilt = 0.06
+
+[sub_resource type="Resource" id="Resource_mnul8"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_7bolx")])
+
+[sub_resource type="Resource" id="Resource_47gw5"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pcsfq"]
+albedo_color = Color(0.5, 0.46, 0.4, 1)
+albedo_texture = ExtResource("8_xfs0h")
+roughness = 0.9
+normal_enabled = true
+normal_texture = ExtResource("9_p62ll")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[sub_resource type="Resource" id="Resource_bjiiv"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/reeds.png"
+count = 9666
+scale_max = 1.5
+offset = -0.08
+align_normal = 0.05
+tilt = 0.07
+
+[sub_resource type="Resource" id="Resource_ergqx"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_bjiiv")])
+
+[sub_resource type="Resource" id="Resource_n2ff3"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_ysq42"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/shore_rocks.png"
+count = 1117
+scale_max = 2.0
+offset = -0.25
+align_normal = 0.5
+tilt = 0.2
+
+[sub_resource type="Resource" id="Resource_gxpdm"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_ysq42")])
+
+[sub_resource type="Resource" id="Resource_fu8bt"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[sub_resource type="Resource" id="Resource_n2nr7"]
+script = ExtResource("4_cmk1f")
+mask_path = "res://World/Data/scatter_masks/lilies.png"
+count = 512
+scale_max = 1.5
+tilt = 0.0
+fixed_y = 0.92
+
+[sub_resource type="Resource" id="Resource_ym5rk"]
+script = ExtResource("2_w62uk")
+stack = Array[ExtResource("3_g7rnk")]([SubResource("Resource_n2nr7")])
+
+[sub_resource type="Resource" id="Resource_1jco2"]
+script = ExtResource("6_ecwc8")
+size = Vector3(3072, 2400, 3072)
+
+[node name="WorldScatter" type="Node3D" unique_id=1376603246]
+metadata/generated_by = "World/Tools/build_scatter.gd"
+
+[node name="trees_deciduous" type="Node3D" parent="." unique_id=690465334]
+script = ExtResource("1_3vl1d")
+global_seed = 5001
+modifier_stack = SubResource("Resource_vwd74")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(512, 4000, 512)
+
+[node name="Area" type="Node3D" parent="trees_deciduous" unique_id=784650355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_wjt7c")
+
+[node name="01_CommonTree_1" type="Node3D" parent="trees_deciduous" unique_id=2109334335]
+script = ExtResource("7_3umhj")
+visibility_range_end = 430.0
+visibility_range_end_margin = 34.4
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/CommonTree_1.scn"
+
+[node name="02_CommonTree_2" type="Node3D" parent="trees_deciduous" unique_id=357168283]
+script = ExtResource("7_3umhj")
+visibility_range_end = 430.0
+visibility_range_end_margin = 34.4
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/CommonTree_2.scn"
+
+[node name="03_CommonTree_3" type="Node3D" parent="trees_deciduous" unique_id=1131824025]
+script = ExtResource("7_3umhj")
+visibility_range_end = 430.0
+visibility_range_end_margin = 34.4
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/CommonTree_3.scn"
+
+[node name="04_CommonTree_4" type="Node3D" parent="trees_deciduous" unique_id=1844670691]
+script = ExtResource("7_3umhj")
+visibility_range_end = 430.0
+visibility_range_end_margin = 34.4
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/CommonTree_4.scn"
+
+[node name="05_CommonTree_5" type="Node3D" parent="trees_deciduous" unique_id=1960476845]
+script = ExtResource("7_3umhj")
+visibility_range_end = 430.0
+visibility_range_end_margin = 34.4
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/CommonTree_5.scn"
+
+[node name="trees_conifer" type="Node3D" parent="." unique_id=1420319334]
+script = ExtResource("1_3vl1d")
+global_seed = 5002
+modifier_stack = SubResource("Resource_pkave")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(512, 4000, 512)
+
+[node name="Area" type="Node3D" parent="trees_conifer" unique_id=1311020808]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_w8qmw")
+
+[node name="01_Pine_1" type="Node3D" parent="trees_conifer" unique_id=385899185]
+script = ExtResource("7_3umhj")
+visibility_range_end = 470.0
+visibility_range_end_margin = 37.6
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Pine_1.scn"
+
+[node name="02_Pine_2" type="Node3D" parent="trees_conifer" unique_id=1158139062]
+script = ExtResource("7_3umhj")
+visibility_range_end = 470.0
+visibility_range_end_margin = 37.6
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Pine_2.scn"
+
+[node name="03_Pine_3" type="Node3D" parent="trees_conifer" unique_id=324398287]
+script = ExtResource("7_3umhj")
+visibility_range_end = 470.0
+visibility_range_end_margin = 37.6
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Pine_3.scn"
+
+[node name="04_Pine_4" type="Node3D" parent="trees_conifer" unique_id=1135881261]
+script = ExtResource("7_3umhj")
+visibility_range_end = 470.0
+visibility_range_end_margin = 37.6
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Pine_4.scn"
+
+[node name="05_Pine_5" type="Node3D" parent="trees_conifer" unique_id=728957091]
+script = ExtResource("7_3umhj")
+visibility_range_end = 470.0
+visibility_range_end_margin = 37.6
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Pine_5.scn"
+
+[node name="trees_twisted" type="Node3D" parent="." unique_id=1359089969]
+script = ExtResource("1_3vl1d")
+global_seed = 5003
+modifier_stack = SubResource("Resource_gjlh6")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(512, 4000, 512)
+
+[node name="Area" type="Node3D" parent="trees_twisted" unique_id=1335761086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_pfuno")
+
+[node name="01_TwistedTree_1" type="Node3D" parent="trees_twisted" unique_id=1753934987]
+script = ExtResource("7_3umhj")
+visibility_range_end = 430.0
+visibility_range_end_margin = 34.4
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/TwistedTree_1.scn"
+
+[node name="02_TwistedTree_2" type="Node3D" parent="trees_twisted" unique_id=1540101862]
+script = ExtResource("7_3umhj")
+visibility_range_end = 430.0
+visibility_range_end_margin = 34.4
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/TwistedTree_2.scn"
+
+[node name="03_TwistedTree_3" type="Node3D" parent="trees_twisted" unique_id=440111618]
+script = ExtResource("7_3umhj")
+visibility_range_end = 430.0
+visibility_range_end_margin = 34.4
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/TwistedTree_3.scn"
+
+[node name="04_TwistedTree_4" type="Node3D" parent="trees_twisted" unique_id=1274139394]
+script = ExtResource("7_3umhj")
+visibility_range_end = 430.0
+visibility_range_end_margin = 34.4
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/TwistedTree_4.scn"
+
+[node name="05_TwistedTree_5" type="Node3D" parent="trees_twisted" unique_id=2006865364]
+script = ExtResource("7_3umhj")
+visibility_range_end = 430.0
+visibility_range_end_margin = 34.4
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/TwistedTree_5.scn"
+
+[node name="trees_dead" type="Node3D" parent="." unique_id=1346123064]
+script = ExtResource("1_3vl1d")
+global_seed = 5004
+modifier_stack = SubResource("Resource_8ibt1")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(512, 4000, 512)
+
+[node name="Area" type="Node3D" parent="trees_dead" unique_id=1708701702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_g8tbv")
+
+[node name="01_DeadTree_1" type="Node3D" parent="trees_dead" unique_id=1907503803]
+script = ExtResource("7_3umhj")
+visibility_range_end = 390.0
+visibility_range_end_margin = 31.2
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/DeadTree_1.scn"
+
+[node name="02_DeadTree_2" type="Node3D" parent="trees_dead" unique_id=1580804233]
+script = ExtResource("7_3umhj")
+visibility_range_end = 390.0
+visibility_range_end_margin = 31.2
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/DeadTree_2.scn"
+
+[node name="03_DeadTree_3" type="Node3D" parent="trees_dead" unique_id=211467827]
+script = ExtResource("7_3umhj")
+visibility_range_end = 390.0
+visibility_range_end_margin = 31.2
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/DeadTree_3.scn"
+
+[node name="04_DeadTree_4" type="Node3D" parent="trees_dead" unique_id=831471943]
+script = ExtResource("7_3umhj")
+visibility_range_end = 390.0
+visibility_range_end_margin = 31.2
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/DeadTree_4.scn"
+
+[node name="05_DeadTree_5" type="Node3D" parent="trees_dead" unique_id=589649797]
+script = ExtResource("7_3umhj")
+visibility_range_end = 390.0
+visibility_range_end_margin = 31.2
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/DeadTree_5.scn"
+
+[node name="bushes" type="Node3D" parent="." unique_id=1608814861]
+script = ExtResource("1_3vl1d")
+global_seed = 5005
+modifier_stack = SubResource("Resource_taons")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(256, 4000, 256)
+
+[node name="Area" type="Node3D" parent="bushes" unique_id=573475540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_2k71l")
+
+[node name="01_Bush_Common" type="Node3D" parent="bushes" unique_id=472625416]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 144.0
+visibility_range_end_margin = 11.52
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Bush_Common.scn"
+
+[node name="02_Bush_Common_Flowers" type="Node3D" parent="bushes" unique_id=1281236600]
+script = ExtResource("7_3umhj")
+proportion = 90
+override_cast_shadow = 0
+visibility_range_end = 144.0
+visibility_range_end_margin = 11.52
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Bush_Common_Flowers.scn"
+
+[node name="ferns" type="Node3D" parent="." unique_id=40349277]
+script = ExtResource("1_3vl1d")
+global_seed = 5006
+modifier_stack = SubResource("Resource_j6eym")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(256, 4000, 256)
+
+[node name="Area" type="Node3D" parent="ferns" unique_id=520659264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_r5ys0")
+
+[node name="01_Fern_1" type="Node3D" parent="ferns" unique_id=883867635]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 97.75
+visibility_range_end_margin = 7.82
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Fern_1.scn"
+
+[node name="plants" type="Node3D" parent="." unique_id=2120023338]
+script = ExtResource("1_3vl1d")
+global_seed = 5007
+modifier_stack = SubResource("Resource_mvtuu")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(256, 4000, 256)
+
+[node name="Area" type="Node3D" parent="plants" unique_id=579505883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_gaab5")
+
+[node name="01_Plant_1" type="Node3D" parent="plants" unique_id=551875870]
+script = ExtResource("7_3umhj")
+proportion = 5500
+override_cast_shadow = 0
+visibility_range_end = 98.39999999999999
+visibility_range_end_margin = 7.872
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Plant_1.scn"
+
+[node name="02_Plant_1_Big" type="Node3D" parent="plants" unique_id=865372031]
+script = ExtResource("7_3umhj")
+proportion = 1800
+override_cast_shadow = 0
+visibility_range_end = 98.39999999999999
+visibility_range_end_margin = 7.872
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Plant_1_Big.scn"
+
+[node name="03_Plant_7" type="Node3D" parent="plants" unique_id=1488880297]
+script = ExtResource("7_3umhj")
+proportion = 6000
+override_cast_shadow = 0
+visibility_range_end = 98.39999999999999
+visibility_range_end_margin = 7.872
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Plant_7.scn"
+
+[node name="04_Plant_7_Big" type="Node3D" parent="plants" unique_id=816560782]
+script = ExtResource("7_3umhj")
+proportion = 2000
+override_cast_shadow = 0
+visibility_range_end = 98.39999999999999
+visibility_range_end_margin = 7.872
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Plant_7_Big.scn"
+
+[node name="clover" type="Node3D" parent="." unique_id=1116573463]
+script = ExtResource("1_3vl1d")
+global_seed = 5008
+modifier_stack = SubResource("Resource_jtpcf")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(192, 4000, 192)
+
+[node name="Area" type="Node3D" parent="clover" unique_id=1566506813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_hdvse")
+
+[node name="01_Clover_1" type="Node3D" parent="clover" unique_id=1067755240]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 56.0
+visibility_range_end_margin = 4.48
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Clover_1.scn"
+
+[node name="02_Clover_2" type="Node3D" parent="clover" unique_id=1678972524]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 56.0
+visibility_range_end_margin = 4.48
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Clover_2.scn"
+
+[node name="wildflowers" type="Node3D" parent="." unique_id=140578590]
+script = ExtResource("1_3vl1d")
+global_seed = 5009
+modifier_stack = SubResource("Resource_xpod0")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(256, 4000, 256)
+
+[node name="Area" type="Node3D" parent="wildflowers" unique_id=456780666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_pwtcj")
+
+[node name="01_Flower_3_Single" type="Node3D" parent="wildflowers" unique_id=74786954]
+script = ExtResource("7_3umhj")
+proportion = 220
+override_cast_shadow = 0
+visibility_range_end = 80.75
+visibility_range_end_margin = 6.46
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Flower_3_Single.scn"
+
+[node name="02_Flower_3_Group" type="Node3D" parent="wildflowers" unique_id=1571335447]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 80.75
+visibility_range_end_margin = 6.46
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Flower_3_Group.scn"
+
+[node name="03_Flower_4_Single" type="Node3D" parent="wildflowers" unique_id=1132971762]
+script = ExtResource("7_3umhj")
+proportion = 220
+override_cast_shadow = 0
+visibility_range_end = 80.75
+visibility_range_end_margin = 6.46
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Flower_4_Single.scn"
+
+[node name="04_Flower_4_Group" type="Node3D" parent="wildflowers" unique_id=1701613703]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 80.75
+visibility_range_end_margin = 6.46
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Flower_4_Group.scn"
+
+[node name="petals" type="Node3D" parent="." unique_id=1779074903]
+script = ExtResource("1_3vl1d")
+global_seed = 5010
+modifier_stack = SubResource("Resource_14see")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(192, 4000, 192)
+
+[node name="Area" type="Node3D" parent="petals" unique_id=1294468132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_t5fjn")
+
+[node name="01_Petal_1" type="Node3D" parent="petals" unique_id=909845753]
+script = ExtResource("7_3umhj")
+proportion = 180
+override_cast_shadow = 0
+visibility_range_end = 45.0
+visibility_range_end_margin = 3.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Petal_1.scn"
+
+[node name="02_Petal_2" type="Node3D" parent="petals" unique_id=1369536195]
+script = ExtResource("7_3umhj")
+proportion = 180
+override_cast_shadow = 0
+visibility_range_end = 45.0
+visibility_range_end_margin = 3.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Petal_2.scn"
+
+[node name="03_Petal_3" type="Node3D" parent="petals" unique_id=992491393]
+script = ExtResource("7_3umhj")
+proportion = 160
+override_cast_shadow = 0
+visibility_range_end = 45.0
+visibility_range_end_margin = 3.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Petal_3.scn"
+
+[node name="04_Petal_4" type="Node3D" parent="petals" unique_id=321785921]
+script = ExtResource("7_3umhj")
+proportion = 200
+override_cast_shadow = 0
+visibility_range_end = 45.0
+visibility_range_end_margin = 3.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Petal_4.scn"
+
+[node name="05_Petal_5" type="Node3D" parent="petals" unique_id=1287574683]
+script = ExtResource("7_3umhj")
+proportion = 140
+override_cast_shadow = 0
+visibility_range_end = 45.0
+visibility_range_end_margin = 3.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Petal_5.scn"
+
+[node name="mushrooms" type="Node3D" parent="." unique_id=1303296858]
+script = ExtResource("1_3vl1d")
+global_seed = 5011
+modifier_stack = SubResource("Resource_4g5bm")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(192, 4000, 192)
+
+[node name="Area" type="Node3D" parent="mushrooms" unique_id=1442911093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_346y2")
+
+[node name="01_Mushroom_Common" type="Node3D" parent="mushrooms" unique_id=842403455]
+script = ExtResource("7_3umhj")
+proportion = 180
+override_cast_shadow = 0
+visibility_range_end = 68.0
+visibility_range_end_margin = 5.44
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Mushroom_Common.scn"
+
+[node name="02_Mushroom_Laetiporus" type="Node3D" parent="mushrooms" unique_id=52618913]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 68.0
+visibility_range_end_margin = 5.44
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Mushroom_Laetiporus.scn"
+
+[node name="grass" type="Node3D" parent="." unique_id=281227693]
+script = ExtResource("1_3vl1d")
+global_seed = 5012
+modifier_stack = SubResource("Resource_tw4qs")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(512, 4000, 512)
+
+[node name="Area" type="Node3D" parent="grass" unique_id=14831638]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_pml82")
+
+[node name="01_Grass_Common_Short" type="Node3D" parent="grass" unique_id=113662840]
+script = ExtResource("7_3umhj")
+proportion = 5000
+override_cast_shadow = 0
+visibility_range_end = 86.39999999999999
+visibility_range_end_margin = 6.911999999999999
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Grass_Common_Short.scn"
+
+[node name="02_Grass_Common_Tall" type="Node3D" parent="grass" unique_id=1348458840]
+script = ExtResource("7_3umhj")
+proportion = 3500
+override_cast_shadow = 0
+visibility_range_end = 86.39999999999999
+visibility_range_end_margin = 6.911999999999999
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Grass_Common_Tall.scn"
+
+[node name="03_Grass_Wispy_Short" type="Node3D" parent="grass" unique_id=1085965005]
+script = ExtResource("7_3umhj")
+proportion = 3000
+override_cast_shadow = 0
+visibility_range_end = 86.39999999999999
+visibility_range_end_margin = 6.911999999999999
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Grass_Wispy_Short.scn"
+
+[node name="04_Grass_Wispy_Tall" type="Node3D" parent="grass" unique_id=1553200288]
+script = ExtResource("7_3umhj")
+proportion = 3000
+override_cast_shadow = 0
+visibility_range_end = 86.39999999999999
+visibility_range_end_margin = 6.911999999999999
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Grass_Wispy_Tall.scn"
+
+[node name="boulders" type="Node3D" parent="." unique_id=939505596]
+script = ExtResource("1_3vl1d")
+global_seed = 5013
+modifier_stack = SubResource("Resource_lku2b")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(512, 4000, 512)
+
+[node name="Area" type="Node3D" parent="boulders" unique_id=203443644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_7e1wl")
+
+[node name="01_Rock_Medium_1" type="Node3D" parent="boulders" unique_id=1260567176]
+script = ExtResource("7_3umhj")
+visibility_range_end = 340.0
+visibility_range_end_margin = 27.2
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Rock_Medium_1.scn"
+
+[node name="02_Rock_Medium_2" type="Node3D" parent="boulders" unique_id=1095629130]
+script = ExtResource("7_3umhj")
+visibility_range_end = 340.0
+visibility_range_end_margin = 27.2
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Rock_Medium_2.scn"
+
+[node name="03_Rock_Medium_3" type="Node3D" parent="boulders" unique_id=1276830677]
+script = ExtResource("7_3umhj")
+visibility_range_end = 340.0
+visibility_range_end_margin = 27.2
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Rock_Medium_3.scn"
+
+[node name="04_Boulder_Granite_A" type="Node3D" parent="boulders" unique_id=509989075]
+script = ExtResource("7_3umhj")
+proportion = 60
+visibility_range_end = 360.0
+visibility_range_end_margin = 28.8
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Env/Boulder_Granite_A.scn"
+
+[node name="05_Boulder_Granite_B" type="Node3D" parent="boulders" unique_id=411439693]
+script = ExtResource("7_3umhj")
+proportion = 50
+visibility_range_end = 360.0
+visibility_range_end_margin = 28.8
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Env/Boulder_Granite_B.scn"
+
+[node name="cliffs" type="Node3D" parent="." unique_id=1148723838]
+script = ExtResource("1_3vl1d")
+global_seed = 5014
+modifier_stack = SubResource("Resource_0gxhg")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(512, 4000, 512)
+
+[node name="Area" type="Node3D" parent="cliffs" unique_id=1413811773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_hif64")
+
+[node name="01_Cliff_Spire_A" type="Node3D" parent="cliffs" unique_id=505373470]
+script = ExtResource("7_3umhj")
+visibility_range_end = 540.0
+visibility_range_end_margin = 43.2
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Env/Cliff_Spire_A.scn"
+
+[node name="02_Cliff_Spire_B" type="Node3D" parent="cliffs" unique_id=771414937]
+script = ExtResource("7_3umhj")
+visibility_range_end = 540.0
+visibility_range_end_margin = 43.2
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Env/Cliff_Spire_B.scn"
+
+[node name="03_Boulder_Granite_A" type="Node3D" parent="cliffs" unique_id=2049176762]
+script = ExtResource("7_3umhj")
+proportion = 120
+visibility_range_end = 420.0
+visibility_range_end_margin = 33.6
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Env/Boulder_Granite_A.scn"
+
+[node name="pebbles" type="Node3D" parent="." unique_id=1627794368]
+script = ExtResource("1_3vl1d")
+global_seed = 5015
+modifier_stack = SubResource("Resource_p3qa3")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(256, 4000, 256)
+
+[node name="Area" type="Node3D" parent="pebbles" unique_id=60827262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_kxy4c")
+
+[node name="01_Pebble_Round_1" type="Node3D" parent="pebbles" unique_id=664306577]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 54.6
+visibility_range_end_margin = 4.368
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Pebble_Round_1.scn"
+
+[node name="02_Pebble_Round_2" type="Node3D" parent="pebbles" unique_id=1302470939]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 54.6
+visibility_range_end_margin = 4.368
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Pebble_Round_2.scn"
+
+[node name="03_Pebble_Round_3" type="Node3D" parent="pebbles" unique_id=596469832]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 54.6
+visibility_range_end_margin = 4.368
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Pebble_Round_3.scn"
+
+[node name="04_Pebble_Round_4" type="Node3D" parent="pebbles" unique_id=959689421]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 54.6
+visibility_range_end_margin = 4.368
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Pebble_Round_4.scn"
+
+[node name="05_Pebble_Round_5" type="Node3D" parent="pebbles" unique_id=1086285393]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 54.6
+visibility_range_end_margin = 4.368
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Pebble_Round_5.scn"
+
+[node name="06_Pebble_Square_1" type="Node3D" parent="pebbles" unique_id=1070853336]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 54.6
+visibility_range_end_margin = 4.368
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Pebble_Square_1.scn"
+
+[node name="07_Pebble_Square_2" type="Node3D" parent="pebbles" unique_id=356562249]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 54.6
+visibility_range_end_margin = 4.368
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Pebble_Square_2.scn"
+
+[node name="08_Pebble_Square_3" type="Node3D" parent="pebbles" unique_id=1716194564]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 54.6
+visibility_range_end_margin = 4.368
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Pebble_Square_3.scn"
+
+[node name="09_Pebble_Square_4" type="Node3D" parent="pebbles" unique_id=1212502968]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 54.6
+visibility_range_end_margin = 4.368
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Pebble_Square_4.scn"
+
+[node name="10_Pebble_Square_5" type="Node3D" parent="pebbles" unique_id=42071839]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 54.6
+visibility_range_end_margin = 4.368
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Pebble_Square_5.scn"
+
+[node name="11_Pebble_Square_6" type="Node3D" parent="pebbles" unique_id=779088319]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 54.6
+visibility_range_end_margin = 4.368
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Pebble_Square_6.scn"
+
+[node name="trail_stones" type="Node3D" parent="." unique_id=1799432286]
+script = ExtResource("1_3vl1d")
+global_seed = 5016
+modifier_stack = SubResource("Resource_v6q57")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(256, 4000, 256)
+
+[node name="Area" type="Node3D" parent="trail_stones" unique_id=1591146305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_51qyv")
+
+[node name="01_RockPath_Round_Small_1" type="Node3D" parent="trail_stones" unique_id=1956873104]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 120.0
+visibility_range_end_margin = 9.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/RockPath_Round_Small_1.scn"
+
+[node name="02_RockPath_Round_Small_2" type="Node3D" parent="trail_stones" unique_id=2047975375]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 120.0
+visibility_range_end_margin = 9.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/RockPath_Round_Small_2.scn"
+
+[node name="03_RockPath_Round_Small_3" type="Node3D" parent="trail_stones" unique_id=1360791644]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 120.0
+visibility_range_end_margin = 9.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/RockPath_Round_Small_3.scn"
+
+[node name="04_RockPath_Round_Thin" type="Node3D" parent="trail_stones" unique_id=1543288693]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 120.0
+visibility_range_end_margin = 9.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/RockPath_Round_Thin.scn"
+
+[node name="05_RockPath_Round_Wide" type="Node3D" parent="trail_stones" unique_id=672969438]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 120.0
+visibility_range_end_margin = 9.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/RockPath_Round_Wide.scn"
+
+[node name="06_RockPath_Square_Small_1" type="Node3D" parent="trail_stones" unique_id=399041385]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 120.0
+visibility_range_end_margin = 9.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/RockPath_Square_Small_1.scn"
+
+[node name="07_RockPath_Square_Small_2" type="Node3D" parent="trail_stones" unique_id=836565030]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 120.0
+visibility_range_end_margin = 9.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/RockPath_Square_Small_2.scn"
+
+[node name="08_RockPath_Square_Small_3" type="Node3D" parent="trail_stones" unique_id=1302635059]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 120.0
+visibility_range_end_margin = 9.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/RockPath_Square_Small_3.scn"
+
+[node name="09_RockPath_Square_Thin" type="Node3D" parent="trail_stones" unique_id=1271163709]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 120.0
+visibility_range_end_margin = 9.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/RockPath_Square_Thin.scn"
+
+[node name="10_RockPath_Square_Wide" type="Node3D" parent="trail_stones" unique_id=340950681]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 120.0
+visibility_range_end_margin = 9.6
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/RockPath_Square_Wide.scn"
+
+[node name="deadwood" type="Node3D" parent="." unique_id=198970642]
+script = ExtResource("1_3vl1d")
+global_seed = 5017
+modifier_stack = SubResource("Resource_mnul8")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(256, 4000, 256)
+
+[node name="Area" type="Node3D" parent="deadwood" unique_id=1025200062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_47gw5")
+
+[node name="01_Fallen_Log_Medium" type="Node3D" parent="deadwood" unique_id=1747702295]
+script = ExtResource("7_3umhj")
+override_material = SubResource("StandardMaterial3D_pcsfq")
+visibility_range_end = 180.0
+visibility_range_end_margin = 14.4
+visibility_range_fade_mode = 1
+path = "res://Assets/Forest_Debris/Fallen_Log_Medium.glb"
+
+[node name="02_Branch_Deadwood" type="Node3D" parent="deadwood" unique_id=511447506]
+script = ExtResource("7_3umhj")
+proportion = 170
+override_material = SubResource("StandardMaterial3D_pcsfq")
+override_cast_shadow = 0
+visibility_range_end = 180.0
+visibility_range_end_margin = 14.4
+visibility_range_fade_mode = 1
+path = "res://Assets/Forest_Debris/Branch_Deadwood.glb"
+
+[node name="03_Tree_Stump" type="Node3D" parent="deadwood" unique_id=1019064469]
+script = ExtResource("7_3umhj")
+proportion = 80
+override_material = SubResource("StandardMaterial3D_pcsfq")
+visibility_range_end = 180.0
+visibility_range_end_margin = 14.4
+visibility_range_fade_mode = 1
+path = "res://Assets/Forest_Debris/Tree_Stump.glb"
+
+[node name="reeds" type="Node3D" parent="." unique_id=355443342]
+script = ExtResource("1_3vl1d")
+global_seed = 5018
+modifier_stack = SubResource("Resource_ergqx")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(256, 4000, 256)
+
+[node name="Area" type="Node3D" parent="reeds" unique_id=1549286199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_n2ff3")
+
+[node name="01_Reed_Cluster_A" type="Node3D" parent="reeds" unique_id=248144330]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Env/Reed_Cluster_A.scn"
+
+[node name="02_Reed_Cluster_B" type="Node3D" parent="reeds" unique_id=333794659]
+script = ExtResource("7_3umhj")
+proportion = 80
+override_cast_shadow = 0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Env/Reed_Cluster_B.scn"
+
+[node name="03_Cattail_A" type="Node3D" parent="reeds" unique_id=1211627011]
+script = ExtResource("7_3umhj")
+proportion = 90
+override_cast_shadow = 0
+visibility_range_end = 150.0
+visibility_range_end_margin = 12.0
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Env/Cattail_A.scn"
+
+[node name="shore_rocks" type="Node3D" parent="." unique_id=1538354154]
+script = ExtResource("1_3vl1d")
+global_seed = 5019
+modifier_stack = SubResource("Resource_gxpdm")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(256, 4000, 256)
+
+[node name="Area" type="Node3D" parent="shore_rocks" unique_id=922469553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_fu8bt")
+
+[node name="01_Boulder_Granite_A" type="Node3D" parent="shore_rocks" unique_id=891524526]
+script = ExtResource("7_3umhj")
+visibility_range_end = 220.0
+visibility_range_end_margin = 17.6
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Env/Boulder_Granite_A.scn"
+
+[node name="02_Boulder_Mossy_A" type="Node3D" parent="shore_rocks" unique_id=1106661029]
+script = ExtResource("7_3umhj")
+visibility_range_end = 220.0
+visibility_range_end_margin = 17.6
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Env/Boulder_Mossy_A.scn"
+
+[node name="03_Rock_Medium_1" type="Node3D" parent="shore_rocks" unique_id=1525731798]
+script = ExtResource("7_3umhj")
+proportion = 80
+visibility_range_end = 220.0
+visibility_range_end_margin = 17.6
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Rock_Medium_1.scn"
+
+[node name="04_Pebble_Round_1" type="Node3D" parent="shore_rocks" unique_id=1187709850]
+script = ExtResource("7_3umhj")
+proportion = 140
+override_cast_shadow = 0
+visibility_range_end = 120.0
+visibility_range_end_margin = 9.6
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Pebble_Round_1.scn"
+
+[node name="05_Pebble_Square_1" type="Node3D" parent="shore_rocks" unique_id=730012229]
+script = ExtResource("7_3umhj")
+proportion = 140
+override_cast_shadow = 0
+visibility_range_end = 120.0
+visibility_range_end_margin = 9.6
+visibility_range_fade_mode = 1
+path = "res://World/Meshes/Pebble_Square_1.scn"
+
+[node name="lilies" type="Node3D" parent="." unique_id=1092967323]
+script = ExtResource("1_3vl1d")
+global_seed = 5020
+modifier_stack = SubResource("Resource_ym5rk")
+Performance/use_chunks = true
+Performance/chunk_dimensions = Vector3(192, 4000, 192)
+
+[node name="Area" type="Node3D" parent="lilies" unique_id=861034596]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 600, 0)
+script = ExtResource("5_ja23s")
+shape = SubResource("Resource_1jco2")
+
+[node name="01_Lily_Pad_A" type="Node3D" parent="lilies" unique_id=224275642]
+script = ExtResource("7_3umhj")
+override_cast_shadow = 0
+visibility_range_end = 90.0
+visibility_range_end_margin = 7.2
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Env/Lily_Pad_A.scn"
+
+[node name="02_Lily_Pad_B" type="Node3D" parent="lilies" unique_id=1294878792]
+script = ExtResource("7_3umhj")
+proportion = 80
+override_cast_shadow = 0
+visibility_range_end = 90.0
+visibility_range_end_margin = 7.2
+visibility_range_fade_mode = 1
+lod_generate = false
+path = "res://World/Meshes/Env/Lily_Pad_B.scn"

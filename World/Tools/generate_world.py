@@ -152,12 +152,19 @@ TRAILS = [
     [("Surveyor's Rest", None), ("Canyon Camp", None)],
     [("Lakeside Camp", None), ("Overlook Camp", None), ("Broken Wreck", None)],
     [("Old Stone Circle", None), ("Mountain Shelter", None)],
+    # cave trails: connect the wilderness caves with the nearest shrine, hut or camp
+    [("Forgotten Shrine", None), ((-833.9, -855.4), None)],
+    [("Mire Stilt Hut", None), ("Sunken Temple", None)],
+    [("Mountain Shelter", None), ((13.7, -797.2), None)],
 ]
 TRAIL_VIA = {
     2: [(150, -150), (250, -320)],
     4: [(-250, -150), (-520, -190), (-820, -170)],
     5: [(1250, 420), (1290, 700), (1310, 880)],
     6: [(470, -450)],
+    7: [(-762, -806), (-805, -840)],
+    8: [(-390, 1005), (-545, 958), (-660, 899), (-745, 780)],
+    9: [(-282, -562), (-206, -676), (-112, -762)],
 }
 
 
@@ -707,6 +714,9 @@ def build_masks(g):
         pts = []
         vias = TRAIL_VIA.get(ti, [])
         for i, (name, _) in enumerate(trail):
+            if isinstance(name, (tuple, list)):
+                pts.append((float(name[0]), float(name[1])))   # explicit anchor (cave mouth)
+                continue
             if name in poi_by_name:
                 p = poi_by_name[name]
                 pts.append((p["x"], p["z"]))
@@ -753,9 +763,10 @@ def build_masks(g):
 
     # ---- lakes proximity (distance to shore, lake level)
     lake_m = np.zeros(h.shape, dtype=np.float32)     # 1 inside lake water
+    lake_id = np.zeros(h.shape, dtype=np.uint8)       # 1..N lake index for fitted lake water meshes
     lake_d = np.full(h.shape, 1e6, dtype=np.float32)  # distance in m from shoreline (inside)
     lake_lvl = np.zeros(h.shape, dtype=np.float32)
-    for lk in LAKES:
+    for li, lk in enumerate(LAKES):
         cx, cz, r0, level = lk["x"], lk["z"], lk["r"], lk["level"]
         R = r0 * 2.2
         za, zb, xa, xb = g.bbox(cx - R, cx + R, cz - R, cz + R)
@@ -770,7 +781,9 @@ def build_masks(g):
         depth_in = (rad - dd).astype(np.float32)
         sub_m = lake_m[za:zb, xa:xb]
         sub_d = lake_d[za:zb, xa:xb]
-        lake_m[za:zb, xa:xb] = np.where(inside & (h[za:zb, xa:xb] < level + 0.25), 1.0, sub_m)
+        inside_mask = inside & (h[za:zb, xa:xb] < level + 0.25)
+        lake_m[za:zb, xa:xb] = np.where(inside_mask, 1.0, sub_m)
+        lake_id[za:zb, xa:xb] = np.where(inside_mask, np.uint8(li + 1), lake_id[za:zb, xa:xb])
         lake_d[za:zb, xa:xb] = np.where(inside, np.minimum(sub_d, depth_in), sub_d)
         lake_lvl[za:zb, xa:xb] = np.where(inside, level, lake_lvl[za:zb, xa:xb])
 
@@ -784,6 +797,7 @@ def build_masks(g):
     g.river_lvl = river_lvl
     g.river_hw = river_hw
     g.lake_m = lake_m
+    g.lake_id = lake_id
     g.lake_d = lake_d
     g.lake_lvl = lake_lvl
     g.water = water
@@ -919,6 +933,8 @@ def write_terrain_files(g):
     c = np.clip(g.color * 255.0 + 0.5, 0, 255).astype(np.uint8)
     c.tobytes()
     open(os.path.join(DATA_DIR, "color.bin"), "wb").write(c.tobytes())
+    # per-lake basin mask (lake index 1..N) used by water_builder.gd to fit the lake water mesh
+    Image.fromarray(g.lake_id, mode="L").save(os.path.join(DATA_DIR, "lake_mask.png"), compress_level=6)
     print("  terrain data written")
 
 
@@ -1266,6 +1282,254 @@ def river_water_data(g):
     g.falls = falls
 
 
+# ----------------------------------------------------------------------------
+# Stage 4b: Proton Scatter layers - biome probability masks + layer manifest
+# ----------------------------------------------------------------------------
+
+SCATTER_DIR = os.path.join(DATA_DIR, "scatter_masks")
+
+
+def _scatter_item(asset, proportion=1.0, rng=120.0, shadow=False, offset=0.0, material=""):
+    """asset: plain name = baked FBX scene in World/Meshes, 'env:' = generated prop, 'glb:' = project GLB."""
+    if asset.startswith("env:"):
+        path = "res://World/Meshes/Env/%s.scn" % asset[4:]
+    elif asset.startswith("glb:"):
+        path = "res://Assets/%s.glb" % asset[4:]
+    else:
+        path = "res://World/Meshes/%s.scn" % asset
+    return {"path": path, "proportion": proportion, "range": rng, "shadow": shadow, "offset": offset, "material": material}
+
+
+def write_scatter_masks(g):
+    """Writes one 8-bit probability mask per Proton Scatter layer (1 byte per metre) and the
+    layer manifest (mask, target instance count, scale/rotation rules, item list, visibility
+    range) into world.json. The Godot modifier World/Scatter/mask_scatter_modifier.gd samples
+    these masks deterministically with the Proton Scatter global seed."""
+    os.makedirs(SCATTER_DIR, exist_ok=True)
+    X, Z, h = g.X, g.Z, g.h
+    slope = g.slope
+    water = g.water
+    bw = g.biome_w
+    ok = (~water) & (g.poi_clear > 0.05) & (g.trail_clear > 0.05)
+    not_steep = slope < 0.8
+    gentle = slope < 0.55
+    ok_gen = ok & gentle
+    ok_forest = ok & not_steep
+    nz = lambda f, s: fbm(X, Z, f, 3, s)
+    forest_dec, forest_con, forest_twisted, forest_dead = g.forest_dec, g.forest_con, g.forest_twisted, g.forest_dead
+    forest_any = np.clip(forest_dec + forest_con + forest_twisted, 0.0, 1.0)
+    open_land = np.clip(bw["meadow"] + bw["valley"] * 0.9 + bw["coast"] * 0.6 + bw["taiga"] * 0.5, 0, 1) * (1.0 - g.snow_mask) * (1.0 - g.swamp * 0.8)
+    d0 = np.sqrt(X * X + Z * Z)
+    near = np.clip(1.0 - d0 / 520.0, 0.0, 1.0) ** 1.5
+    near = np.maximum(near, np.clip(1.0 - g.trail_d / 70.0, 0.0, 1.0))
+    near = np.maximum(near, 1.0 - g.poi_clear * 2.2)
+    near = np.clip(near, 0.0, 1.0).astype(np.float32)
+    flower_land = open_land * (0.35 + 0.75 * near) * smoothstep(-0.05, 0.25, fbm(X, Z, 0.008, 3, 241))
+    rocky = np.clip(smoothstep(0.35, 0.6, slope) + g.snow_mask * 0.3 + bw["canyon"] * 0.35 + bw["peaks"] * 0.6, 0, 1)
+    pebble_mask = np.clip(g.beach * 1.2 + np.clip(1.0 - g.river_d / (g.river_hw * 3.5), 0, 1) * 0.8 + smoothstep(2.5, 0.0, g.trail_d) * 0.7 + np.clip(1.0 - g.lake_d / 3.0, 0, 1) * 0.7 + rocky * 0.25, 0, 1)
+
+    # grass cover (same fields as the original scatter, thinned for Proton Scatter)
+    grass_cover = np.clip(open_land * 0.85 + forest_dec * 0.35 + bw["meadow"] * 0.5, 0.0, 1.0) * (1.0 - g.snow_mask) * (1.0 - g.swamp) * (slope < 0.6) * (g.tex_w[5] < 0.7) * (g.river_d > g.river_hw * 1.4 + 2.0) * (g.trail_d > 1.2) * (g.lake_d > 2.0)
+    grass_cover = (grass_cover * g.poi_clear).astype(np.float32)
+    grass_near = grass_cover * near
+    grass_mask = np.clip(grass_cover * (0.22 + 0.78 * near), 0.0, 1.0)
+
+    # wetland / bank reeds: swamp pools, river shallows and lake rims, broken up by noise
+    clump = np.clip(0.45 + 0.75 * nz(0.075, 261), 0.0, 1.0)
+    reed = np.zeros(h.shape, dtype=np.float32)
+    reed = np.maximum(reed, np.clip(g.swamp * 1.25, 0, 1) * np.clip((h + 0.25) / 0.5, 0, 1) * np.clip((1.9 - h) / 0.8, 0, 1))
+    rv_edge = (g.river_d < g.river_hw * 2.0 + 1.2) & (h < g.river_lvl + 0.65) & (h > g.river_lvl - 1.3)
+    reed = np.where(rv_edge, np.maximum(reed, 0.85), reed)
+    lk_edge = (g.lake_d < 6.5) & (h < g.lake_lvl + 0.65) & (h > g.lake_lvl - 1.5)
+    reed = np.where(lk_edge, np.maximum(reed, 0.75), reed)
+    reed = reed * clump * g.poi_clear * smoothstep(1.0, 3.0, g.trail_d) * (slope < 0.45)
+
+    # calm open water for lily pads (swamp pools, shallow lake margins)
+    lily = np.clip(g.swamp * 1.1, 0, 1) * np.clip((0.75 - h) / 0.45, 0, 0.0 + 1.0) * clump
+    lily = lily * g.poi_clear * (g.trail_d > 2.5)
+
+    # steep rock: cliffs and crags on mountain flanks and canyon walls
+    cliff = np.clip(smoothstep(0.55, 0.95, slope) * 0.9 + bw["peaks"] * 0.25 * smoothstep(0.3, 0.7, slope) + bw["canyon"] * 0.25, 0, 1)
+    cliff = cliff * (~water) * g.poi_clear * smoothstep(2.0, 6.0, g.trail_d) * (slope < 1.9)
+
+    # shoreline stones: beaches, river banks, lake rims
+    shore = np.clip(g.beach * 1.15 + (g.river_d < g.river_hw * 2.4 + 1.0) * 0.65 + (g.lake_d < 7.0) * 0.6, 0, 1) * (~water) * g.poi_clear * g.trail_clear * (slope < 0.7)
+
+    # deadwood on the forest floor, near the forest edge and in the swamp
+    deadwood = np.clip(forest_any * 0.85 + g.swamp * 0.8 + open_land * 0.12, 0, 1) * ok_gen
+
+    trail_stones = smoothstep(2.3, 0.2, g.trail_d) * (~water) * (g.poi_clear > 0.05) * (slope < 0.9) * (g.lake_d > 1.0)
+
+    layers = []
+
+    def layer(name, mask, density, cap, items, scale_min, scale_max, rng, offset, align=0.0, tilt=0.04, chunk=384.0, shadow=None, count=None, fixed_y=None, seed=None):
+        m = np.nan_to_num(np.clip(mask, 0.0, 1.0)).astype(np.float32)
+        q = (m * 255.0 + 0.5).astype(np.uint8)
+        Image.fromarray(q, mode="L").save(os.path.join(SCATTER_DIR, name + ".png"), compress_level=6)
+        n = int(round(density * float(m.sum()))) if count is None else int(count)
+        n = min(n, cap)
+        for it in items:
+            it["offset"] = it.get("offset", 0.0)
+        lay = {
+            "name": name,
+            "mask": "res://World/Data/scatter_masks/%s.png" % name,
+            "count": n, "seed": int(seed if seed is not None else 5000 + len(layers) * 131),
+            "scale_min": scale_min, "scale_max": scale_max,
+            "offset": offset, "align": align, "tilt": tilt, "chunk": chunk,
+            "items": items,
+        }
+        if fixed_y is not None:
+            lay["fixed_y"] = float(fixed_y)
+        layers.append(lay)
+        print("    scatter %-18s count=%6d cover=%5.1f%%" % (name, n, 100.0 * float((m > 0.05).mean())))
+
+    # ----- trees
+    layer("trees_deciduous", forest_dec * (1.0 - 0.35 * forest_con) * ok_forest * gentle, 5 * 0.0042, 42000,
+          [_scatter_item("CommonTree_%d" % i, 1.0, 430.0, True) for i in range(1, 6)],
+          0.78, 1.42, 430.0, -0.25, align=0.0, tilt=0.035, chunk=512.0, seed=5001)
+    layer("trees_conifer", forest_con * ok_forest, 5 * 0.0052, 52000,
+          [_scatter_item("Pine_%d" % i, 1.0, 470.0, True) for i in range(1, 6)],
+          0.78, 1.48, 470.0, -0.25, align=0.0, tilt=0.035, chunk=512.0, seed=5002)
+    layer("trees_twisted", forest_twisted * ok_forest * gentle, 5 * 0.0013, 14000,
+          [_scatter_item("TwistedTree_%d" % i, 1.0, 430.0, True) for i in range(1, 6)],
+          0.75, 1.32, 430.0, -0.22, align=0.0, tilt=0.04, chunk=512.0, seed=5003)
+    layer("trees_dead", forest_dead * ok_forest, 5 * 0.0017, 14000,
+          [_scatter_item("DeadTree_%d" % i, 1.0, 390.0, True) for i in range(1, 6)],
+          0.7, 1.32, 390.0, -0.32, align=0.05, tilt=0.07, chunk=512.0, seed=5004)
+
+    # ----- bushes, ferns, plants
+    layer("bushes", (forest_any * 0.55 + open_land * 0.35) * ok_gen, 2 * 0.0075, 16000,
+          [_scatter_item("Bush_Common", 1.0, 160.0, True), _scatter_item("Bush_Common_Flowers", 0.9, 160.0, True)],
+          0.62, 1.38, 160.0, -0.12, align=0.1, tilt=0.06, chunk=256.0, seed=5005)
+    layer("ferns", (forest_any * 0.9 + g.swamp * 0.5) * ok_gen, 0.008, 14000,
+          [_scatter_item("Fern_1", 1.0, 115.0)],
+          0.45, 0.95, 115.0, -0.1, align=0.1, tilt=0.09, chunk=256.0, seed=5006)
+    layer("plants", (forest_any * 0.8 + g.swamp * 0.6) * ok_gen, 0.0155, 16000,
+          [_scatter_item("Plant_1", 55), _scatter_item("Plant_1_Big", 18), _scatter_item("Plant_7", 60), _scatter_item("Plant_7_Big", 20)],
+          0.7, 1.35, 100.0, -0.03, align=0.06, tilt=0.06, chunk=256.0, seed=5007)
+
+    # ----- meadow ground cover
+    layer("clover", open_land * (0.55 + 0.6 * near) * ok_gen, 0.012, 12000,
+          [_scatter_item("Clover_1", 1.0, 70.0), _scatter_item("Clover_2", 1.0, 70.0)],
+          0.8, 1.5, 70.0, -0.02, align=0.15, tilt=0.05, chunk=192.0, seed=5008)
+    layer("wildflowers", flower_land * ok_gen, 0.022, 9000,
+          [_scatter_item("Flower_3_Single", 2.2, 95.0), _scatter_item("Flower_3_Group", 1.0, 95.0), _scatter_item("Flower_4_Single", 2.2, 95.0), _scatter_item("Flower_4_Group", 1.0, 95.0)],
+          0.8, 1.4, 95.0, -0.02, align=0.06, tilt=0.06, chunk=192.0, seed=5009)
+    layer("petals", flower_land * ok_gen, 0.02, 9000,
+          [_scatter_item("Petal_%d" % i, p, 60.0) for i, p in zip(range(1, 6), [1.8, 1.8, 1.6, 2.0, 1.4])],
+          0.8, 1.5, 60.0, -0.01, align=0.12, tilt=0.05, chunk=160.0, seed=5010)
+    layer("mushrooms", (forest_any + g.swamp * 0.8) * ok_gen, 0.0028, 6000,
+          [_scatter_item("Mushroom_Common", 1.8, 80.0), _scatter_item("Mushroom_Laetiporus", 1.0, 80.0)],
+          0.8, 1.6, 80.0, -0.02, align=0.1, tilt=0.06, chunk=192.0, seed=5011)
+    grass_count = int(round(0.55 * float(grass_cover.sum()) + 3.1 * float(grass_near.sum())))
+    layer("grass", grass_mask, 0.0, 210000,
+          [_scatter_item("Grass_Common_Short", 50), _scatter_item("Grass_Common_Tall", 35), _scatter_item("Grass_Wispy_Short", 30), _scatter_item("Grass_Wispy_Tall", 30)],
+          0.65, 1.3, 90.0, -0.02, align=0.25, tilt=0.09, chunk=384.0, shadow=False, count=min(grass_count, 210000), seed=5012)
+
+    # ----- rocks, cliffs, pebbles, trail stones
+    layer("boulders", rocky * ok_forest, 0.0034, 9000,
+          [_scatter_item("Rock_Medium_%d" % i, 1.0, 340.0, True) for i in range(1, 4)] + [_scatter_item("env:Boulder_Granite_A", 0.6, 360.0, True), _scatter_item("env:Boulder_Granite_B", 0.5, 360.0, True)],
+          0.85, 2.1, 360.0, -0.3, align=0.55, tilt=0.28, chunk=384.0, seed=5013)
+    layer("cliffs", cliff, 0.0007, 1400,
+          [_scatter_item("env:Cliff_Spire_A", 1.0, 540.0, True), _scatter_item("env:Cliff_Spire_B", 1.0, 540.0, True), _scatter_item("env:Boulder_Granite_A", 1.2, 420.0, True)],
+          0.9, 2.4, 540.0, -1.2, align=0.65, tilt=0.26, chunk=512.0, seed=5014)
+    layer("pebbles", pebble_mask * ok_gen, 0.044, 20000,
+          [_scatter_item("Pebble_Round_%d" % i, 1.0, 70.0) for i in range(1, 6)] + [_scatter_item("Pebble_Square_%d" % i, 1.0, 70.0) for i in range(1, 7)],
+          0.8, 2.2, 70.0, -0.02, align=0.4, tilt=0.08, chunk=256.0, seed=5015)
+    ts_sum = max(float(trail_stones.sum()), 1.0)
+    layer("trail_stones", trail_stones, 4200.0 / ts_sum, 4200,
+          [_scatter_item("RockPath_Round_Small_%d" % i, 1.0) for i in range(1, 4)] + [_scatter_item(n, 1.0) for n in ["RockPath_Round_Thin", "RockPath_Round_Wide", "RockPath_Square_Small_1", "RockPath_Square_Small_2", "RockPath_Square_Small_3", "RockPath_Square_Thin", "RockPath_Square_Wide"]],
+          0.7, 1.25, 75.0, -0.03, align=0.3, tilt=0.05, chunk=256.0, seed=5016)
+
+    # ----- forest debris
+    layer("deadwood", deadwood, 0.0010, 3000,
+          [_scatter_item("glb:Forest_Debris/Fallen_Log_Medium", 1.0, 180.0, True, material="bark"), _scatter_item("glb:Forest_Debris/Branch_Deadwood", 1.7, 180.0, material="bark"), _scatter_item("glb:Forest_Debris/Tree_Stump", 0.8, 180.0, True, material="bark")],
+          0.8, 1.45, 180.0, -0.05, align=0.15, tilt=0.06, chunk=256.0, seed=5017)
+
+    # ----- wetland, shoreline and water plants
+    layer("reeds", reed, 0.085, 14000,
+          [_scatter_item("env:Reed_Cluster_A", 1.0, 150.0), _scatter_item("env:Reed_Cluster_B", 0.8, 150.0), _scatter_item("env:Cattail_A", 0.9, 150.0)],
+          0.8, 1.5, 150.0, -0.08, align=0.05, tilt=0.07, chunk=256.0, seed=5018)
+    layer("shore_rocks", shore, 0.025, 6000,
+          [_scatter_item("env:Boulder_Granite_A", 1.0, 220.0, True), _scatter_item("env:Boulder_Mossy_A", 1.0, 220.0, True), _scatter_item("Rock_Medium_1", 0.8, 220.0, True), _scatter_item("Pebble_Round_1", 1.4, 120.0), _scatter_item("Pebble_Square_1", 1.4, 120.0)],
+          0.8, 2.0, 220.0, -0.25, align=0.5, tilt=0.2, chunk=256.0, seed=5019)
+    layer("lilies", lily, 0.06, 1500,
+          [_scatter_item("env:Lily_Pad_A", 1.0, 90.0), _scatter_item("env:Lily_Pad_B", 0.8, 90.0)],
+          0.8, 1.5, 90.0, 0.0, align=0.0, tilt=0.0, chunk=192.0, fixed_y=0.92, seed=5020)
+
+    g.scatter_layers = layers
+    print("  scatter layers: %d, target instances: %d" % (len(layers), sum(l["count"] for l in layers)))
+
+
+def find_ponds(g):
+    """Finds natural closed depressions (rock basins) that can hold a small pond. A candidate is
+    accepted only if a ring around it is higher than its lowest point (no spill), the basin floor
+    is mostly below the spill level, and the ground just outside the rim never dips below it, so
+    the water surface can never leak or float. Only a few well separated ponds are kept."""
+    h = g.h
+    a = h.astype(np.float32).copy()
+    for _ in range(2):
+        a = (a + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 5.0
+    mn = a.copy()
+    for k in range(1, 5):
+        mn = np.minimum(mn, np.roll(a, k, 0))
+        mn = np.minimum(mn, np.roll(a, -k, 0))
+    mn2 = mn.copy()
+    for k in range(1, 5):
+        mn2 = np.minimum(mn2, np.roll(mn, k, 1))
+        mn2 = np.minimum(mn2, np.roll(mn, -k, 1))
+    ys, xs = np.where((a == mn2) & (h > 1.5) & (h < 150) & (~g.water) & (g.trail_d > 10) & (g.poi_clear > 0.85))
+    ang = np.linspace(0.0, 2.0 * math.pi, 72, endpoint=False)
+    ca, sa = np.cos(ang), np.sin(ang)
+    cands = []
+    for iz, ix in zip(ys, xs):
+        x = float(ix - HALF)
+        z = float(iz - HALF)
+        if abs(x) > 1440 or abs(z) > 1440:
+            continue
+        hc = float(h[iz, ix])
+        if any((x - l["x"]) ** 2 + (z - l["z"]) ** 2 < (l["r"] * 1.5 + 30) ** 2 for l in g.lakes):
+            continue
+        if (x - 1600.0) ** 2 + (z - 1560.0) ** 2 < 1210.0 ** 2:
+            continue
+        for r in (6, 8, 11, 14, 18, 23, 29, 36):
+            rx = np.clip(np.round(x + ca * (r + 1.5) + HALF).astype(int), 0, W - 1)
+            rz = np.clip(np.round(z + sa * (r + 1.5) + HALF).astype(int), 0, W - 1)
+            lvl = float(h[rz, rx].min())
+            if lvl - hc < 0.55:
+                continue
+            sub = h[iz - r:iz + r + 1, ix - r:ix + r + 1]
+            if sub.shape != (2 * r + 1, 2 * r + 1):
+                break
+            gy2, gx2 = np.mgrid[-r:r + 1, -r:r + 1]
+            disk = gx2 * gx2 + gy2 * gy2 <= r * r
+            if float((sub[disk] < lvl - 0.2).sum()) / float(disk.sum()) < 0.5:
+                continue
+            leak = False
+            for rr in (r + 4, r + 6, r + 8):
+                rx2 = np.clip(np.round(x + ca * rr + HALF).astype(int), 0, W - 1)
+                rz2 = np.clip(np.round(z + sa * rr + HALF).astype(int), 0, W - 1)
+                if float(h[rz2, rx2].min()) < lvl + 0.02:
+                    leak = True
+                    break
+            if leak:
+                continue
+            depth = lvl - 0.25 - hc
+            if depth < 0.45:
+                continue
+            cands.append({"x": round(x, 1), "z": round(z, 1), "r": int(r), "level": round(lvl - 0.2, 2), "depth": round(float(depth), 2)})
+            break
+    cands.sort(key=lambda c: -(c["depth"] * c["r"]))
+    ponds = []
+    for c in cands:
+        if all((c["x"] - p["x"]) ** 2 + (c["z"] - p["z"]) ** 2 > 140.0 ** 2 for p in ponds):
+            ponds.append(c)
+        if len(ponds) >= 8:
+            break
+    g.ponds = ponds
+    print("  ponds found: %d" % len(ponds))
+
+
 def write_metadata(g, manifest):
     band_x = int(np.clip(round(-26 + HALF), 0, W - 1))
     # swamp water rectangle from the swamp mask
@@ -1280,12 +1544,14 @@ def write_metadata(g, manifest):
         "textures": TEXTURES,
         "meshes": g.meshes,
         "lakes": [{"name": l["name"], "x": l["x"], "z": l["z"], "r": l["r"], "level": l["level"]} for l in LAKES],
+        "ponds": getattr(g, "ponds", []),
         "rivers": g.river_water,
         "falls": g.falls,
         "swamp_rect": swamp_rect,
         "pois": g.pois,
         "caves": g.caves,
         "trails": [[[round(float(x), 2), round(float(z), 2)] for (x, z) in tr] for tr in g.trails],
+        "scatter": getattr(g, "scatter_layers", []),
         "counts": manifest,
         "heights": {"min": float(g.h.min()), "max": float(g.h.max())},
     }
@@ -1312,10 +1578,12 @@ def main():
 
     place_caves(g)
     river_water_data(g)
+    find_ponds(g)
     preview_maps(g)
 
     scatter_instances(g)
     manifest = write_instances(g)
+    write_scatter_masks(g)
     write_metadata(g, manifest)
     total = sum(m["count"] for m in manifest)
     print("  scatter %.1fs: %d instances over %d meshes" % (time.time() - t0, total, len(manifest)))

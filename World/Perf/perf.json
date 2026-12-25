@@ -1,0 +1,92 @@
+{
+	"views": {
+		"01_meadow_camp": {
+			"draw_calls": 669,
+			"fps": 27.3888888888889,
+			"frame_ms": 36.5111561866126,
+			"objects": 775,
+			"physics_ms": 0.266811111111111,
+			"primitives": 60043240,
+			"process_ms": 42.6742777777778,
+			"static_mem_mb": 604.646714549594,
+			"video_mem_mb": 1948.85775756836
+		},
+		"02_dense_forest": {
+			"draw_calls": 466,
+			"fps": 17.1666666666667,
+			"frame_ms": 58.252427184466,
+			"objects": 487,
+			"physics_ms": 0.269522222222222,
+			"primitives": 127176823,
+			"process_ms": 68.2459555555555,
+			"static_mem_mb": 605.013806682163,
+			"video_mem_mb": 1948.86393737793
+		},
+		"04_lake_mirror": {
+			"draw_calls": 976,
+			"fps": 31.6333333333333,
+			"frame_ms": 31.6122233930453,
+			"objects": 1049,
+			"physics_ms": 0.374733333333333,
+			"primitives": 128016483,
+			"process_ms": 36.7272666666666,
+			"static_mem_mb": 605.779430749681,
+			"video_mem_mb": 1948.8701171875
+		},
+		"05_river_gorge": {
+			"draw_calls": 451,
+			"fps": 123.911111111111,
+			"frame_ms": 8.07030129124821,
+			"objects": 477,
+			"physics_ms": 0.457355555555556,
+			"primitives": 15619521,
+			"process_ms": 20.6110666666666,
+			"static_mem_mb": 605.926452403598,
+			"video_mem_mb": 1948.8701171875
+		},
+		"06_swamp_mire": {
+			"draw_calls": 210,
+			"fps": 50.1,
+			"frame_ms": 19.9600798403194,
+			"objects": 229,
+			"physics_ms": 0.3183,
+			"primitives": 11262525,
+			"process_ms": 49.0260555555555,
+			"static_mem_mb": 605.115012550354,
+			"video_mem_mb": 1948.86393737793
+		},
+		"07_mountains": {
+			"draw_calls": 400,
+			"fps": 57.2666666666667,
+			"frame_ms": 17.4621653084983,
+			"objects": 418,
+			"physics_ms": 0.298655555555555,
+			"primitives": 49442269,
+			"process_ms": 32.7797888888889,
+			"static_mem_mb": 605.185804261102,
+			"video_mem_mb": 1948.86393737793
+		},
+		"09_coast_wreck": {
+			"draw_calls": 337,
+			"fps": 68.2444444444444,
+			"frame_ms": 14.6532074242918,
+			"objects": 360,
+			"physics_ms": 0.423888888888889,
+			"primitives": 32163691,
+			"process_ms": 19.4636666666666,
+			"static_mem_mb": 605.814324972365,
+			"video_mem_mb": 1948.8701171875
+		},
+		"11_canyon": {
+			"draw_calls": 544,
+			"fps": 121.333333333333,
+			"frame_ms": 8.24175824175824,
+			"objects": 578,
+			"physics_ms": 0.403000000000001,
+			"primitives": 53759642,
+			"process_ms": 22.851,
+			"static_mem_mb": 605.923707093133,
+			"video_mem_mb": 1948.8701171875
+		}
+	}
+}

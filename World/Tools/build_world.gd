@@ -17,6 +17,9 @@ const MESH_DIR := "res://World/Meshes"
 const WORLD_SIZE := 3072
 const HALF := 1536
 const REGION_SIZE := 256
+# Vegetation is placed by Proton Scatter (World/Scatter/world_scatter.tscn). Set this to true to
+# bake the old Terrain3D instancer foliage from World/Data/instances_*.bin into the regions again.
+const BAKE_TERRAIN_FOLIAGE := false
 
 
 func _init() -> void:
@@ -95,7 +98,7 @@ func _init() -> void:
 	# ---- foliage instances
 	var heights := hbytes.to_float32_array()
 	var total := 0
-	for entry in meta["counts"]:
+	for entry in (meta["counts"] if BAKE_TERRAIN_FOLIAGE else []):
 		var id := int(entry["id"])
 		var ib := FileAccess.get_file_as_bytes(DATA_DIR + "instances_%d.bin" % id)
 		var f := ib.to_float32_array()

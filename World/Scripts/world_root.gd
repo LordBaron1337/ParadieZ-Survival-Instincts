@@ -31,16 +31,36 @@ func _ready() -> void:
 	WaterBuilder.build(self, m)
 	LandmarkBuilder.build(self, m)
 	CaveBuilder.build(self, m)
+	# Vegetation and environmental scatter is the WorldScatter child (Proton Scatter).
+	_apply_atmosphere()
 
-	# Terrain3D builds its foliage MMIs only after the region data is in the tree; wait for it once.
-	var terrain := get_parent().get_node_or_null("Terrain3D") as Terrain3D
-	if terrain != null:
-		for i in 12:
-			await get_tree().process_frame
-			if terrain.data.get_region_count() > 0:
-				break
-		if is_instance_valid(terrain) and terrain.instancer != null:
-			terrain.instancer.update_mmis(-1, Vector2i(2147483647, 2147483647), true)
+
+## Adds aerial haze, light volumetric fog and a gentle contrast grade to the Sky3D environment.
+## The time of day, sun, moon and sky stay fully controlled by Sky3D.
+func _apply_atmosphere() -> void:
+	var world_env := get_parent().get_node_or_null("Sky3D") as WorldEnvironment
+	if world_env == null or world_env.environment == null:
+		return
+	var env: Environment = world_env.environment
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_light_color = Color(0.58, 0.66, 0.74)
+	env.fog_light_energy = 0.75
+	env.fog_density = 0.00042
+	env.fog_aerial_perspective = 0.55
+	env.fog_sky_affect = 0.10
+	env.fog_sun_scatter = 0.22
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = 0.0032
+	env.volumetric_fog_albedo = Color(0.82, 0.87, 0.92)
+	env.volumetric_fog_length = 180.0
+	env.volumetric_fog_detail_spread = 1.6
+	env.volumetric_fog_anisotropy = 0.55
+	env.volumetric_fog_ambient_inject = 0.4
+	env.adjustment_enabled = true
+	env.adjustment_brightness = 0.98
+	env.adjustment_contrast = 1.07
+	env.adjustment_saturation = 1.03
 
 
 static func _height_at(heights: PackedFloat32Array, world_size: int, half: float, x: float, z: float) -> float:
