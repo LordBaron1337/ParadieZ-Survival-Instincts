@@ -4,6 +4,7 @@ extends Node3D
 const WaterBuilder := preload("res://World/Scripts/water_builder.gd")
 const LandmarkBuilder := preload("res://World/Scripts/landmark_builder.gd")
 const CaveBuilder := preload("res://World/Scripts/cave_builder.gd")
+const BorderBuilder := preload("res://World/Scripts/border_builder.gd")
 
 ## World root: builds water, landmarks and caves from the generated data in res://World/Data.
 ## The terrain itself is a Terrain3D node inside main.tscn that loads res://World/TerrainData.
@@ -35,6 +36,7 @@ func _ready() -> void:
 	WaterBuilder.build(self, m)
 	LandmarkBuilder.build(self, m)
 	CaveBuilder.build(self, m)
+	BorderBuilder.build(self, m)
 	# Vegetation and environmental scatter is the WorldScatter child (Proton Scatter).
 	_apply_atmosphere()
 
