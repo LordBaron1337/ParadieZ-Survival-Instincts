@@ -5,14 +5,14 @@ This file applies to every AI coding session in this repository.
 ## Commit and push to master
 
 1. Work in small steps.
-2. After each completed step, commit the changes to git.
-3. After each commit, push to `master`:
+2. Commit and push only when it makes sense (for example, when a step is complete and useful to save).
+3. When you commit, push to `master`:
 
    ```
    git push origin master
    ```
 
-4. Do this often. Do not wait until the end of a long task to commit.
+4. Do not make many small commits for tiny or unfinished changes.
 5. Do not ask the user for permission to commit or push in this repository.
 
 ## Commit message
