@@ -14,6 +14,10 @@ extends CharacterBody3D
 @export_group("Kamera")
 @export var mouse_sensitivity: float = 0.003
 
+@export_group("Interaction")
+@export var interaction_range: float = 2.5
+@export var prompt_duration: float = 1.6
+
 @export_group("Kameraeffekt")
 @export var walk_bob_amplitude: float = 0.018
 @export var sprint_bob_amplitude: float = 0.035
@@ -62,6 +66,11 @@ var _landing_impact: float = 0.0
 var _last_vertical_speed: float = 0.0
 var _rest_poses: Dictionary = {}
 
+var _interact_target: Node = null
+var _prompt_panel: PanelContainer = null
+var _prompt_label: Label = null
+var _prompt_timer: float = 0.0
+
 
 # =============================================================
 # START
@@ -69,6 +78,7 @@ var _rest_poses: Dictionary = {}
 
 func _ready() -> void:
 	_apply_customization()
+	_build_interaction_prompt()
 	_camera_pivot_base_position = pivot.position
 
 	var gs := _get_game_settings()
@@ -176,6 +186,10 @@ func _input(event: InputEvent) -> void:
 			if event.pressed and not event.echo:
 				_jump_requested = true
 
+	# INTERACT: gather the resource node in range.
+	if event.is_action_pressed("interact") and not event.is_echo():
+		_try_interact()
+
 	# MAUSSTEUERUNG
 	if event is InputEventMouseMotion:
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -237,6 +251,7 @@ func _apply_look(look: Vector2) -> void:
 # =============================================================
 
 func _process(delta: float) -> void:
+	_update_interaction_hud(delta)
 	_update_camera_bob(delta)
 
 	if _inventory_is_open():
@@ -768,6 +783,100 @@ func _landing_clip() -> String:
 # =============================================================
 # THIRD-PERSON CAMERA BOB
 # =============================================================
+
+# =============================================================
+# RESOURCE INTERACTION
+# =============================================================
+
+func _build_interaction_prompt() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "InteractionHUD"
+	layer.layer = 5
+	add_child(layer)
+
+	_prompt_panel = PanelContainer.new()
+	_prompt_panel.name = "InteractPrompt"
+	_prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_prompt_panel)
+	_prompt_panel.anchor_left = 0.5
+	_prompt_panel.anchor_right = 0.5
+	_prompt_panel.anchor_top = 1.0
+	_prompt_panel.anchor_bottom = 1.0
+	_prompt_panel.offset_left = -170.0
+	_prompt_panel.offset_right = 170.0
+	_prompt_panel.offset_top = -110.0
+	_prompt_panel.offset_bottom = -68.0
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.045, 0.04, 0.82)
+	style.border_color = Color(0.62, 0.48, 0.28, 0.9)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 14.0
+	style.content_margin_right = 14.0
+	style.content_margin_top = 6.0
+	style.content_margin_bottom = 6.0
+	_prompt_panel.add_theme_stylebox_override("panel", style)
+
+	_prompt_label = Label.new()
+	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_prompt_label.add_theme_font_size_override("font_size", 18)
+	_prompt_label.add_theme_color_override("font_color", Color(0.96, 0.93, 0.82, 1.0))
+	_prompt_panel.add_child(_prompt_label)
+
+	_prompt_panel.visible = false
+
+
+func _update_interaction_hud(delta: float) -> void:
+	if _prompt_timer > 0.0:
+		_prompt_timer -= delta
+
+	if _inventory_is_open():
+		_interact_target = null
+		_prompt_panel.visible = false
+		return
+
+	_update_interact_target()
+
+	if _interact_target != null and _prompt_timer <= 0.0:
+		var text: String = str(_interact_target.call("get_interaction_text"))
+		_prompt_label.text = "E  " + text
+
+	_prompt_panel.visible = _interact_target != null or _prompt_timer > 0.0
+
+
+func _update_interact_target() -> void:
+	var best: Node = null
+	var best_distance: float = interaction_range
+
+	for node in get_tree().get_nodes_in_group("resource_nodes"):
+		if not is_instance_valid(node):
+			continue
+		if not node.has_method("interact"):
+			continue
+		if int(node.get("uses_left")) <= 0:
+			continue
+		var distance := global_position.distance_to((node as Node3D).global_position)
+		if distance <= best_distance:
+			best = node
+			best_distance = distance
+
+	_interact_target = best
+
+
+func _try_interact() -> void:
+	if _inventory_is_open():
+		return
+	if _interact_target == null or not is_instance_valid(_interact_target):
+		return
+
+	var result: Dictionary = _interact_target.call("interact", self)
+	_prompt_label.text = str(result.get("message", ""))
+	_prompt_timer = prompt_duration
+	_update_interact_target()
+	_prompt_panel.visible = true
+
 
 func _update_camera_bob(delta: float) -> void:
 
