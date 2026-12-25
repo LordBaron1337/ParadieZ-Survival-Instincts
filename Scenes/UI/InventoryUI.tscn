@@ -50,41 +50,45 @@ text = "Weight: 0.0 / 100.0 kg"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="MainContent" type="HBoxContainer" parent="MainContainer"]
+[node name="ContentTabs" type="TabContainer" parent="MainContainer"]
 layout_mode = 2
 size_flags_vertical = 3
+current_tab = 0
+
+[node name="Backpack" type="HBoxContainer" parent="MainContainer/ContentTabs"]
+layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="LeftPanel" type="VBoxContainer" parent="MainContainer/MainContent"]
+[node name="LeftPanel" type="VBoxContainer" parent="MainContainer/ContentTabs/Backpack"]
 layout_mode = 2
 custom_minimum_size = Vector2(280, 0)
 size_flags_vertical = 3
 theme_override_constants/separation = 8
 
-[node name="PreviewLabel" type="Label" parent="MainContainer/MainContent/LeftPanel"]
+[node name="PreviewLabel" type="Label" parent="MainContainer/ContentTabs/Backpack/LeftPanel"]
 layout_mode = 2
 text = "ITEM DETAILS"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="PreviewContainer" type="SubViewportContainer" parent="MainContainer/MainContent/LeftPanel"]
+[node name="PreviewContainer" type="SubViewportContainer" parent="MainContainer/ContentTabs/Backpack/LeftPanel"]
 layout_mode = 2
 custom_minimum_size = Vector2(250, 260)
 size_flags_vertical = 3
 stretch = true
 
-[node name="PreviewSubViewport" type="SubViewport" parent="MainContainer/MainContent/LeftPanel/PreviewContainer"]
+[node name="PreviewSubViewport" type="SubViewport" parent="MainContainer/ContentTabs/Backpack/LeftPanel/PreviewContainer"]
 size = Vector2(250, 260)
 handle_input_locally = false
 transparent = false
 
-[node name="PreviewCamera" type="Camera3D" parent="MainContainer/MainContent/LeftPanel/PreviewContainer/PreviewSubViewport"]
+[node name="PreviewCamera" type="Camera3D" parent="MainContainer/ContentTabs/Backpack/LeftPanel/PreviewContainer/PreviewSubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 3)
 fov = 45.0
 near = 0.1
 far = 100.0
 
-[node name="ItemDetails" type="Label" parent="MainContainer/MainContent/LeftPanel"]
+[node name="ItemDetails" type="Label" parent="MainContainer/ContentTabs/Backpack/LeftPanel"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 70)
 text = "Select an item to inspect it."
@@ -92,19 +96,19 @@ autowrap_mode = 3
 horizontal_alignment = 1
 vertical_alignment = 0
 
-[node name="InventoryPanel" type="VBoxContainer" parent="MainContainer/MainContent"]
+[node name="InventoryPanel" type="VBoxContainer" parent="MainContainer/ContentTabs/Backpack"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 8
 
-[node name="InventoryLabel" type="Label" parent="MainContainer/MainContent/InventoryPanel"]
+[node name="InventoryLabel" type="Label" parent="MainContainer/ContentTabs/Backpack/InventoryPanel"]
 layout_mode = 2
 text = "BACKPACK"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="InventoryGrid" type="GridContainer" parent="MainContainer/MainContent/InventoryPanel"]
+[node name="InventoryGrid" type="GridContainer" parent="MainContainer/ContentTabs/Backpack/InventoryPanel"]
 layout_mode = 2
 columns = 8
 size_flags_horizontal = 3
@@ -112,48 +116,66 @@ size_flags_vertical = 3
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 
-[node name="RightPanel" type="VBoxContainer" parent="MainContainer/MainContent"]
+[node name="Crafting" type="VBoxContainer" parent="MainContainer/ContentTabs"]
 layout_mode = 2
-custom_minimum_size = Vector2(260, 0)
+
+[node name="CraftingPanelContent" type="HBoxContainer" parent="MainContainer/ContentTabs/Crafting"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+script = ExtResource("2_crafting")
+
+[node name="RecipePanel" type="VBoxContainer" parent="MainContainer/ContentTabs/Crafting/CraftingPanelContent"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 0)
 size_flags_vertical = 3
 theme_override_constants/separation = 8
 
-[node name="CraftingLabel" type="Label" parent="MainContainer/MainContent/RightPanel"]
+[node name="RecipesLabel" type="Label" parent="MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipePanel"]
 layout_mode = 2
-text = "CRAFTING"
+text = "RECIPES"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="CraftingScroll" type="ScrollContainer" parent="MainContainer/MainContent/RightPanel"]
+[node name="RecipeScroll" type="ScrollContainer" parent="MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipePanel"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="CraftingPanelContent" type="VBoxContainer" parent="MainContainer/MainContent/RightPanel/CraftingScroll"]
+[node name="RecipeList" type="VBoxContainer" parent="MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipePanel/RecipeScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 6
-script = ExtResource("2_crafting")
-
-[node name="RecipeList" type="VBoxContainer" parent="MainContainer/MainContent/RightPanel/CraftingScroll/CraftingPanelContent"]
-layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="RecipeName" type="Label" parent="MainContainer/MainContent/RightPanel/CraftingScroll/CraftingPanelContent"]
+[node name="RecipeDetailsPanel" type="VBoxContainer" parent="MainContainer/ContentTabs/Crafting/CraftingPanelContent"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="RecipeName" type="Label" parent="MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipeDetailsPanel"]
+layout_mode = 2
+text = "Select a recipe"
+autowrap_mode = 3
+
+[node name="RecipeDescription" type="Label" parent="MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipeDetailsPanel"]
 layout_mode = 2
 text = ""
 autowrap_mode = 3
 
-[node name="RecipeDescription" type="Label" parent="MainContainer/MainContent/RightPanel/CraftingScroll/CraftingPanelContent"]
+[node name="IngredientsLabel" type="Label" parent="MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipeDetailsPanel"]
 layout_mode = 2
-text = ""
-autowrap_mode = 3
+text = "INGREDIENTS"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="IngredientList" type="VBoxContainer" parent="MainContainer/MainContent/RightPanel/CraftingScroll/CraftingPanelContent"]
+[node name="IngredientList" type="VBoxContainer" parent="MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipeDetailsPanel"]
 layout_mode = 2
-theme_override_constants/separation = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 4
 
-[node name="CraftButton" type="Button" parent="MainContainer/MainContent/RightPanel/CraftingScroll/CraftingPanelContent"]
+[node name="CraftButton" type="Button" parent="MainContainer/ContentTabs/Crafting/CraftingPanelContent/RecipeDetailsPanel"]
 layout_mode = 2
 disabled = true
 text = "Craft"

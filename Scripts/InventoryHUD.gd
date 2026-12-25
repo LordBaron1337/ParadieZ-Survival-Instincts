@@ -7,10 +7,10 @@ var inventory_manager: Node = null
 var slots: Array = []
 var selected_slot_index: int = -1
 
-@onready var inventory_grid: GridContainer = $MainContainer/MainContent/InventoryPanel/InventoryGrid
+@onready var inventory_grid: GridContainer = $MainContainer/ContentTabs/Backpack/InventoryPanel/InventoryGrid
 @onready var weight_label: Label = $MainContainer/HeaderPanel/WeightLabel
-@onready var details_label: Label = $MainContainer/MainContent/LeftPanel/ItemDetails
-@onready var crafting_panel: Control = $MainContainer/MainContent/RightPanel/CraftingScroll/CraftingPanelContent
+@onready var details_label: Label = $MainContainer/ContentTabs/Backpack/LeftPanel/ItemDetails
+@onready var crafting_panel: Control = $MainContainer/ContentTabs/Crafting/CraftingPanelContent
 
 
 func _ready() -> void:

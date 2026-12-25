@@ -30,11 +30,10 @@ extends CharacterBody3D
 
 @onready var pivot: Node3D = $CameraPivot
 @onready var stats: Node = $PlayerStats
-@onready var model: Node3D = get_node_or_null("male_base_mesh")
-@onready var anim_player: AnimationPlayer = get_node_or_null("male_base_mesh/AnimationPlayer")
-@onready var skeleton: Skeleton3D = get_node_or_null("male_base_mesh/Armature/Skeleton3D")
+@onready var model: Node3D = get_node_or_null("hiker_rigged")
+@onready var anim_player: AnimationPlayer = get_node_or_null("hiker_rigged/AnimationPlayer")
+@onready var skeleton: Skeleton3D = get_node_or_null("hiker_rigged/Armature/Skeleton3D")
 @onready var inventory_system: Node = get_node_or_null("InventorySystem")
-@onready var quaternius_handler: Node = $QuaterniusAnimationHandler
 
 
 # =============================================================
@@ -48,7 +47,6 @@ var _pending_look: Vector2 = Vector2.ZERO
 var _jump_requested: bool = false
 var _camera_pivot_base_position: Vector3 = Vector3.ZERO
 var _camera_bob_phase: float = 0.0
-var _current_animation: String = ""
 
 
 # =============================================================
@@ -67,26 +65,11 @@ func _ready() -> void:
 	if inventory_system == null:
 		push_warning("InventorySystem wurde nicht als direktes Kind von Player gefunden.")
 
-	# Initialize the Quaternius handler if it exists
-	if quaternius_handler != null and quaternius_handler.has_method("initialize"):
-		var init_success = false
-		quaternius_handler.initialize(skeleton, anim_player)
-		
-		# Check if initialization was successful by testing if we can get available animations
-		if quaternius_handler.has_method("get_available_animations"):
-			var animations = quaternius_handler.get_available_animations()
-			init_success = animations.size() > 0
-		
-		if not init_success:
-			print("Quaternius handler initialization failed, falling back to original animation system")
-			# We'll let the fallback system handle it
-	
-	# Debug: Print available animations
-	if quaternius_handler != null and quaternius_handler.has_method("get_available_animations"):
-		var animations = quaternius_handler.get_available_animations()
-		print("Available Quaternius animations:")
-		for anim in animations:
-			print("  - ", anim)
+	# Die importierten Clips des Hiker-Modells loopen (Standard ist einmalig).
+	if anim_player != null:
+		for anim_name in ["walk", "run"]:
+			if anim_player.has_animation(anim_name):
+				anim_player.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -379,46 +362,7 @@ func _animate() -> void:
 		velocity.z
 	).length()
 
-	# Check if we should use the Quaternius system or fallback to original
-	# If Quaternius handler exists but is not properly initialized, fall back to original
-	var use_quaternius = false
-	
-	if quaternius_handler != null and quaternius_handler.has_method("play_animation"):
-		# Try to check if we can get available animations (this will tell us if it's working)
-		if quaternius_handler.has_method("get_available_animations"):
-			var animations = quaternius_handler.get_available_animations()
-			use_quaternius = animations.size() > 0
-		else:
-			# If we can't check, assume it might work
-			use_quaternius = true
-
-	# Handle animations through Quaternius system if available and properly initialized
-	if use_quaternius:
-		# Play appropriate animation based on movement state
-		var target_anim := ""
-		
-		if not is_on_floor() or ground_speed <= 0.1:
-			# Falling or idle - use idle animation
-			target_anim = "Idle"
-		elif is_sprinting:
-			# Sprinting
-			target_anim = "Sprint"
-		else:
-			# Walking
-			target_anim = "Walk"
-
-		if target_anim != _current_animation:
-			if target_anim == "Idle":
-				quaternius_handler.play_idle_animation("PlayerIdle", anim_blend_time)
-			elif target_anim == "Sprint":
-				quaternius_handler.play_movement_animation("PlayerSprint", anim_blend_time)
-			else:  # Walk
-				quaternius_handler.play_movement_animation("PlayerWalk", anim_blend_time)
-			_current_animation = target_anim
-		return
-
-	# Fallback to original animation system (this is the working system)
-	# Keine passende Sprunganimation vorhanden.
+	# Keine passende Sprung-/Idle-Animation vorhanden.
 	# Bei Stillstand oder in der Luft zur Skelett-Restpose wechseln.
 	if not is_on_floor() or ground_speed <= 0.1:
 
@@ -430,7 +374,7 @@ func _animate() -> void:
 
 		return
 
-	# Die tatsächlichen Animationsnamen des Hiker-Modells.
+	# Die Animationsnamen des Hiker-Modells.
 	var target_anim := "run" if is_sprinting else "walk"
 
 	if anim_player.has_animation(target_anim):
