@@ -1,13 +1,25 @@
 extends SceneTree
-## Builds the SurvivalAnimals test batch: Deer, Wild Boar, Hawk.
+## Builds the SurvivalAnimals set (test batch + spec driven animals).
 ## Run:  godot --headless --path . -s res://SurvivalAnimals/_tools/build_animals.gd
 ## Writes only inside res://SurvivalAnimals/.
 
 const OUT := "res://SurvivalAnimals"
+const KIT := "res://SurvivalAnimals/_tools/animal_kit.gd"
+const BASE_SCRIPT := "res://SurvivalAnimals/Core/animal_base.gd"
+const SPEC_DIR := "res://SurvivalAnimals/_tools/specs"
 const DEFS := {
 	"deer": "res://SurvivalAnimals/_tools/deer_def.gd",
 	"boar": "res://SurvivalAnimals/_tools/boar_def.gd",
 	"hawk": "res://SurvivalAnimals/_tools/hawk_def.gd",
+}
+const BUILDERS := {
+	"quad": "res://SurvivalAnimals/_tools/quad_def.gd",
+	"bird": "res://SurvivalAnimals/_tools/bird_def.gd",
+	"fish": "res://SurvivalAnimals/_tools/fish_def.gd",
+	"snake": "res://SurvivalAnimals/_tools/snake_def.gd",
+	"frog": "res://SurvivalAnimals/_tools/frog_def.gd",
+	"turtle": "res://SurvivalAnimals/_tools/turtle_def.gd",
+	"crab": "res://SurvivalAnimals/_tools/crab_def.gd",
 }
 const STATS := {
 	"deer": {
@@ -47,17 +59,27 @@ const STATS := {
 		],
 	},
 }
-const BODY_SHAPE := {
-	"deer": [0.42, 1.7, 0.6],
-	"boar": [0.50, 1.15, 0.45],
-	"hawk": [0.22, 0.55, 0.0],
-}
 
 
 func _init() -> void:
 	for kind in DEFS:
-		_build(kind)
+		_build_legacy(kind)
+	for path in _spec_files():
+		_build_spec_file(path)
 	quit()
+
+
+func _spec_files() -> Array:
+	var out: Array = []
+	var d := DirAccess.open(SPEC_DIR)
+	if d == null:
+		push_error("spec dir missing: " + SPEC_DIR)
+		return out
+	for f in d.get_files():
+		if f.ends_with(".json"):
+			out.append("%s/%s" % [SPEC_DIR, f])
+	out.sort()
+	return out
 
 
 func _ensure_dirs(biome: String) -> void:
@@ -72,24 +94,37 @@ func _save(res: Resource, path: String) -> void:
 	res.take_over_path(path)
 
 
-func _build(kind: String) -> void:
-	var def: RefCounted = (load(DEFS[kind]) as GDScript).new()
-	def.define()
-	var biome: String = def.BIOME
+func _cells_dict(cells: Array) -> Dictionary:
+	var d := {}
+	for i in cells.size():
+		d[String(cells[i][0])] = i
+	return d
+
+
+func _mesh_aabb(b) -> AABB:
+	var mn := Vector3(INF, INF, INF)
+	var mx := Vector3(-INF, -INF, -INF)
+	for v in b.V:
+		mn = mn.min(v)
+		mx = mx.max(v)
+	if mn.x == INF:
+		return AABB(Vector3(-0.5, 0, -0.5), Vector3(1, 1, 1))
+	return AABB(mn, mx - mn)
+
+
+## Shared writer: mesh, material, skin, animation library, prefab and data JSON.
+func _write(kind: String, biome: String, def, data: Dictionary, body: AABB) -> void:
 	_ensure_dirs(biome)
 	var base := "%s/%s" % [OUT, biome]
-	# skeleton
 	var sk: Skeleton3D = def.make_skeleton()
-	# meshes (LOD0 and LOD1)
 	def.D = 1.0
-	var b0 = load("res://SurvivalAnimals/_tools/animal_kit.gd").Buf.new()
+	var b0 = load(KIT).Buf.new()
 	def.geometry(b0)
 	var mesh0: ArrayMesh = def.finish_mesh(b0)
 	def.D = 0.55
-	var b1 = load("res://SurvivalAnimals/_tools/animal_kit.gd").Buf.new()
+	var b1 = load(KIT).Buf.new()
 	def.geometry(b1)
 	var mesh1: ArrayMesh = def.finish_mesh(b1)
-	# material
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = load("%s/Textures/%s_albedo.png" % [base, kind])
 	mat.roughness = 0.9
@@ -103,9 +138,7 @@ func _build(kind: String) -> void:
 	mesh1.surface_set_material(0, mat)
 	_save(mesh0, "%s/Models/%s_mesh.res" % [base, kind])
 	_save(mesh1, "%s/Models/%s_mesh_lod1.res" % [base, kind])
-	# skin
 	var skin: Skin = def.make_skin(sk)
-	# animations
 	var lib := AnimationLibrary.new()
 	var anims: Dictionary = def.animations()
 	for an in anims:
@@ -114,7 +147,7 @@ func _build(kind: String) -> void:
 	# prefab
 	var root := CharacterBody3D.new()
 	root.name = kind.capitalize()
-	root.set_script(load("res://SurvivalAnimals/Core/animal_base.gd"))
+	root.set_script(load(BASE_SCRIPT))
 	root.set_meta("animal_id", kind)
 	root.set_meta("biome", biome)
 	root.set_meta("data_path", "%s/Data/%s.json" % [base, kind])
@@ -124,6 +157,7 @@ func _build(kind: String) -> void:
 	rig.owner = root
 	rig.add_child(sk)
 	sk.owner = root
+	var aabb := body.grow(0.4)
 	var mi0 := MeshInstance3D.new()
 	mi0.name = "Body"
 	mi0.mesh = mesh0
@@ -131,7 +165,7 @@ func _build(kind: String) -> void:
 	mi0.skeleton = NodePath("..")
 	mi0.visibility_range_end = 26.0
 	mi0.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-	mi0.custom_aabb = AABB(Vector3(-1.2, -1.0, -1.6), Vector3(2.4, 2.8, 3.2))
+	mi0.custom_aabb = aabb
 	sk.add_child(mi0)
 	mi0.owner = root
 	var mi1 := MeshInstance3D.new()
@@ -143,7 +177,7 @@ func _build(kind: String) -> void:
 	mi1.visibility_range_end = 70.0
 	mi1.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	mi1.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi1.custom_aabb = mi0.custom_aabb
+	mi1.custom_aabb = aabb
 	sk.add_child(mi1)
 	mi1.owner = root
 	var ap := AnimationPlayer.new()
@@ -152,14 +186,16 @@ func _build(kind: String) -> void:
 	ap.owner = root
 	ap.add_animation_library("", lib)
 	ap.autoplay = "idle"
+	# capsule collision fitted to the mesh
 	var cs := CollisionShape3D.new()
 	cs.name = "CollisionShape3D"
 	var cap := CapsuleShape3D.new()
-	var bs: Array = BODY_SHAPE[kind]
-	cap.radius = bs[0] / 2.0
-	cap.height = bs[1]
+	var hx: float = maxf(body.size.x, body.size.z) * 0.5
+	var hy: float = maxf(body.size.y, 0.15)
+	cap.radius = clampf(hx * 0.7, 0.06, 1.2)
+	cap.height = maxf(hy, cap.radius * 2.0)
 	cs.shape = cap
-	cs.position = Vector3(0, bs[1] * 0.5 + bs[2], 0)
+	cs.position = Vector3(0, body.position.y + hy * 0.5, body.position.z + body.size.z * 0.0)
 	root.add_child(cs)
 	cs.owner = root
 	var packed := PackedScene.new()
@@ -167,12 +203,11 @@ func _build(kind: String) -> void:
 	if perr != OK:
 		push_error("pack failed for " + kind)
 	_save(packed, "%s/Prefabs/%s.tscn" % [base, kind])
-	print("built %s  lod0_tris=%d lod1_tris=%d bones=%d anims=%d" % [
-		kind, b0.IDX.size() / 3, b1.IDX.size() / 3, sk.get_bone_count(), lib.get_animation_list().size()])
+	print("built %-16s tris=%5d lod1=%5d bones=%2d anims=%d aabb=%s" % [
+		kind, b0.IDX.size() / 3, b1.IDX.size() / 3, sk.get_bone_count(), lib.get_animation_list().size(), str(aabb)])
 	root.free()
-	# data json
-	var data: Dictionary = STATS[kind].duplicate(true)
 	data["id"] = kind
+	data["biome"] = biome
 	data["animations"] = lib.get_animation_list()
 	data["mesh"] = "%s/Models/%s_mesh.res" % [base, kind]
 	data["mesh_lod1"] = "%s/Models/%s_mesh_lod1.res" % [base, kind]
@@ -183,3 +218,58 @@ func _build(kind: String) -> void:
 	var f := FileAccess.open("%s/Data/%s.json" % [base, kind], FileAccess.WRITE)
 	f.store_string(JSON.stringify(data, "  "))
 	f.close()
+
+
+func _build_legacy(kind: String) -> void:
+	var def: RefCounted = (load(DEFS[kind]) as GDScript).new()
+	def.define()
+	# measure the mesh through the kit buffer
+	def.D = 1.0
+	var probe = load(KIT).Buf.new()
+	def.geometry(probe)
+	var body := _mesh_aabb(probe)
+	_write(kind, def.BIOME, def, STATS[kind].duplicate(true), body)
+
+
+func _build_spec_file(path: String) -> void:
+	var txt := FileAccess.get_file_as_string(path)
+	var parsed = JSON.parse_string(txt)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("bad spec json: " + path)
+		return
+	var biome: String = String(parsed.get("biome", "Forest"))
+	for a in parsed.get("animals", []):
+		_build_spec(a, biome)
+
+
+func _build_spec(a: Dictionary, biome: String) -> void:
+	var kind := String(a.get("id", "animal"))
+	var builder := String(a.get("builder", "quad"))
+	if not BUILDERS.has(builder):
+		push_error("unknown builder '%s' for %s" % [builder, kind])
+		return
+	var def: RefCounted = (load(BUILDERS[builder]) as GDScript).new()
+	var sp: Dictionary = (a.get("shape", {}) as Dictionary).duplicate(true)
+	sp["cells"] = _cells_dict(a.get("cells", []))
+	def.sp = sp
+	def.define()
+	def.D = 1.0
+	var probe = load(KIT).Buf.new()
+	def.geometry(probe)
+	var body := _mesh_aabb(probe)
+	var data := {}
+	for key in ["name", "behavior", "health", "damage", "walk_speed", "run_speed", "detect_range",
+			"activity", "group_size", "spawn_rate_per_min", "flying", "swimming", "hover_height"]:
+		if a.has(key):
+			data[key] = a[key]
+	var drops: Array = []
+	for d in a.get("drops", []):
+		drops.append({"item": String(d[0]), "min": int(d[1]), "max": int(d[2]), "chance": float(d[3])})
+	data["drops"] = drops
+	if String(data.get("behavior", "passive")) == "passive":
+		data["flee_at_health"] = 0.5
+	elif String(data.get("behavior", "passive")) == "neutral":
+		data["retaliate"] = true
+	if bool(a.get("swimming", false)):
+		data["swim_height"] = -0.35
+	_write(kind, biome, def, data, body)

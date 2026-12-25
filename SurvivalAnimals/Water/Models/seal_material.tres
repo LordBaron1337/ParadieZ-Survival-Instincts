@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://SurvivalAnimals/Water/Textures/seal_albedo.png" id="1_vhs30"]
+
+[resource]
+albedo_texture = ExtResource("1_vhs30")
+metallic_specular = 0.2
+roughness = 0.9
+rim_enabled = true
+rim = 0.25
+rim_tint = 0.6
+texture_filter = 5

@@ -1,0 +1,70 @@
+{
+  "activity": "night",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "flee",
+    "idle",
+    "run",
+    "sleep",
+    "take_damage",
+    "walk"
+  ],
+  "animations_path": "res://SurvivalAnimals/Red_Canyon/Animations/jackal_anims.res",
+  "behavior": "neutral",
+  "biome": "Red_Canyon",
+  "damage": 13.0,
+  "detect_range": 24.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "raw_meat",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.9,
+      "item": "fur_pelt",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.6,
+      "item": "bone",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.3,
+      "item": "fang",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.2,
+      "item": "fat",
+      "max": 1,
+      "min": 1
+    }
+  ],
+  "group_size": [
+    1.0,
+    2.0
+  ],
+  "health": 50.0,
+  "icon": "res://SurvivalAnimals/Red_Canyon/Icons/icon_jackal.png",
+  "id": "jackal",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Red_Canyon/Models/jackal_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Red_Canyon/Models/jackal_mesh_lod1.res",
+  "name": "Jackal",
+  "prefab": "res://SurvivalAnimals/Red_Canyon/Prefabs/jackal.tscn",
+  "retaliate": true,
+  "run_speed": 8.0,
+  "spawn_rate_per_min": 0.16,
+  "walk_speed": 2.2
+}

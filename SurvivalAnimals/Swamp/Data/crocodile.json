@@ -1,0 +1,75 @@
+{
+  "activity": "day_night",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "flee",
+    "idle",
+    "run",
+    "sleep",
+    "take_damage",
+    "walk"
+  ],
+  "animations_path": "res://SurvivalAnimals/Swamp/Animations/crocodile_anims.res",
+  "behavior": "aggressive",
+  "biome": "Swamp",
+  "damage": 34.0,
+  "detect_range": 22.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "raw_meat",
+      "max": 6,
+      "min": 4
+    },
+    {
+      "chance": 0.8,
+      "item": "hide",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 1.0,
+      "item": "reptile_scale",
+      "max": 6,
+      "min": 3
+    },
+    {
+      "chance": 0.8,
+      "item": "bone",
+      "max": 3,
+      "min": 2
+    },
+    {
+      "chance": 0.6,
+      "item": "fang",
+      "max": 3,
+      "min": 1
+    },
+    {
+      "chance": 0.4,
+      "item": "fat",
+      "max": 2,
+      "min": 1
+    }
+  ],
+  "group_size": [
+    1.0,
+    1.0
+  ],
+  "health": 150.0,
+  "icon": "res://SurvivalAnimals/Swamp/Icons/icon_crocodile.png",
+  "id": "crocodile",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Swamp/Models/crocodile_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Swamp/Models/crocodile_mesh_lod1.res",
+  "name": "Crocodile",
+  "prefab": "res://SurvivalAnimals/Swamp/Prefabs/crocodile.tscn",
+  "run_speed": 6.0,
+  "spawn_rate_per_min": 0.08,
+  "walk_speed": 1.5
+}

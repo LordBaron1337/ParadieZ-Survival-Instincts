@@ -51,18 +51,18 @@ bind/13/bone = 13
 bind/13/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, -0.035, -0.005)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_d80wf"]
-radius = 0.11
-height = 0.55
+radius = 0.46090296
+height = 0.9218059
 
-[node name="Hawk" type="CharacterBody3D" unique_id=570024487]
+[node name="Hawk" type="CharacterBody3D" unique_id=1045091151]
 script = ExtResource("1_oy5r5")
 metadata/animal_id = "hawk"
 metadata/biome = "Meadow"
 metadata/data_path = "res://SurvivalAnimals/Meadow/Data/hawk.json"
 
-[node name="Rig" type="Node3D" parent="." unique_id=2000493461]
+[node name="Rig" type="Node3D" parent="." unique_id=659174933]
 
-[node name="Skeleton3D" type="Skeleton3D" parent="Rig" unique_id=1027637244]
+[node name="Skeleton3D" type="Skeleton3D" parent="Rig" unique_id=978592052]
 bones/0/name = "Root"
 bones/0/parent = -1
 bones/0/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -176,17 +176,17 @@ bones/13/rotation = Quaternion(0, 0, 0, 1)
 bones/13/scale = Vector3(1, 1, 1)
 bones/13/skin_scale = Vector3(1, 1, 1)
 
-[node name="Body" type="MeshInstance3D" parent="Rig/Skeleton3D" unique_id=1513349499]
-custom_aabb = AABB(-1.2, -1, -1.6, 2.4, 2.8, 3.2)
+[node name="Body" type="MeshInstance3D" parent="Rig/Skeleton3D" unique_id=1948226759]
+custom_aabb = AABB(-1.0584328, -0.39246163, -0.7488252, 2.1168656, 1.2104616, 1.6837244)
 visibility_range_end = 26.0
 visibility_range_fade_mode = 1
 mesh = ExtResource("2_41028")
 skin = SubResource("Skin_yj6xk")
 skeleton = NodePath("..")
 
-[node name="BodyLOD1" type="MeshInstance3D" parent="Rig/Skeleton3D" unique_id=903747112]
+[node name="BodyLOD1" type="MeshInstance3D" parent="Rig/Skeleton3D" unique_id=616818431]
 cast_shadow = 0
-custom_aabb = AABB(-1.2, -1, -1.6, 2.4, 2.8, 3.2)
+custom_aabb = AABB(-1.0584328, -0.39246163, -0.7488252, 2.1168656, 1.2104616, 1.6837244)
 visibility_range_begin = 26.0
 visibility_range_end = 70.0
 visibility_range_fade_mode = 1
@@ -194,10 +194,10 @@ mesh = ExtResource("3_swhlh")
 skin = SubResource("Skin_yj6xk")
 skeleton = NodePath("..")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1253749214]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=253564614]
 libraries/ = ExtResource("4_wswva")
 autoplay = &"idle"
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=925093650]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1348628086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21276918, -0.34882522)
 shape = SubResource("CapsuleShape3D_d80wf")

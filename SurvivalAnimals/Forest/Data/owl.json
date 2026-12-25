@@ -1,0 +1,71 @@
+{
+  "activity": "night",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "fly",
+    "glide",
+    "idle",
+    "sleep",
+    "take_damage"
+  ],
+  "animations_path": "res://SurvivalAnimals/Forest/Animations/owl_anims.res",
+  "behavior": "neutral",
+  "biome": "Forest",
+  "damage": 9.0,
+  "detect_range": 28.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "poultry_meat",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 1.0,
+      "item": "feathers",
+      "max": 4,
+      "min": 2
+    },
+    {
+      "chance": 0.7,
+      "item": "bone",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.4,
+      "item": "talon",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.25,
+      "item": "beak",
+      "max": 1,
+      "min": 1
+    }
+  ],
+  "flying": true,
+  "group_size": [
+    1.0,
+    1.0
+  ],
+  "health": 28.0,
+  "hover_height": 5.0,
+  "icon": "res://SurvivalAnimals/Forest/Icons/icon_owl.png",
+  "id": "owl",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Forest/Models/owl_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Forest/Models/owl_mesh_lod1.res",
+  "name": "Owl",
+  "prefab": "res://SurvivalAnimals/Forest/Prefabs/owl.tscn",
+  "retaliate": true,
+  "run_speed": 6.0,
+  "spawn_rate_per_min": 0.2,
+  "walk_speed": 1.0
+}

@@ -1,0 +1,72 @@
+{
+  "activity": "day",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "flee",
+    "idle",
+    "run",
+    "sleep",
+    "take_damage",
+    "walk"
+  ],
+  "animations_path": "res://SurvivalAnimals/Water/Animations/salmon_anims.res",
+  "behavior": "passive",
+  "biome": "Water",
+  "damage": 2.0,
+  "detect_range": 14.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "fish_fillet",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 1.0,
+      "item": "raw_meat",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.9,
+      "item": "fish_scale",
+      "max": 3,
+      "min": 1
+    },
+    {
+      "chance": 0.25,
+      "item": "roe",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.4,
+      "item": "bone",
+      "max": 1,
+      "min": 1
+    }
+  ],
+  "flee_at_health": 0.5,
+  "group_size": [
+    2.0,
+    4.0
+  ],
+  "health": 16.0,
+  "icon": "res://SurvivalAnimals/Water/Icons/icon_salmon.png",
+  "id": "salmon",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Water/Models/salmon_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Water/Models/salmon_mesh_lod1.res",
+  "name": "Salmon",
+  "prefab": "res://SurvivalAnimals/Water/Prefabs/salmon.tscn",
+  "run_speed": 6.0,
+  "spawn_rate_per_min": 0.35,
+  "swim_height": -0.35,
+  "swimming": true,
+  "walk_speed": 1.6
+}

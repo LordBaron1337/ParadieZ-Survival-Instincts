@@ -25,25 +25,22 @@
 [ext_resource type="Resource" path="res://Resources/Recipes/Torch.tres" id="25_recipe_torch"]
 [ext_resource type="PackedScene" path="res://Entities/ResourceNodes/resource_node.tscn" id="26_resource_node"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/DeathScreen.tscn" id="27_death_screen"]
-[ext_resource type="Terrain3DMaterial" path="res://World/Terrain/world_material.tres" id="30_world_mat"]
-[ext_resource type="Terrain3DAssets" path="res://World/Terrain/world_assets.tres" id="31_world_assets"]
+[ext_resource type="Terrain3DMaterial" uid="uid://b53e2d4sljqlo" path="res://World/Terrain/world_material.tres" id="30_world_mat"]
+[ext_resource type="Terrain3DAssets" uid="uid://c3yn2bmsu4dsi" path="res://World/Terrain/world_assets.tres" id="31_world_assets"]
 [ext_resource type="PackedScene" path="res://World/World.tscn" id="32_world"]
-[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/wood.tres" id="sitem_wood"]
-[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/stone.tres" id="sitem_stone"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/cloth.tres" id="sitem_cloth"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/leather.tres" id="sitem_leather"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/metal.tres" id="sitem_metal"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/stone.tres" id="sitem_stone"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/wood.tres" id="sitem_wood"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/armor_vest.tres" id="srec_armor_vest"]
-[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/forearm_guards.tres" id="srec_forearm_guards"]
-[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/knee_pads.tres" id="srec_knee_pads"]
-[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/leg_armor.tres" id="srec_leg_armor"]
-[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/shoulder_armor.tres" id="srec_shoulder_armor"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/axe.tres" id="srec_axe"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/beanie.tres" id="srec_beanie"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/belt.tres" id="srec_belt"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/bow.tres" id="srec_bow"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/cargo_pants.tres" id="srec_cargo_pants"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/fishing_rod.tres" id="srec_fishing_rod"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/forearm_guards.tres" id="srec_forearm_guards"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/fur_coat.tres" id="srec_fur_coat"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/gloves.tres" id="srec_gloves"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/hammer.tres" id="srec_hammer"]
@@ -51,14 +48,17 @@
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/helmet.tres" id="srec_helmet"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/hiking_boots.tres" id="srec_hiking_boots"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/hood.tres" id="srec_hood"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/knee_pads.tres" id="srec_knee_pads"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/knife.tres" id="srec_knife"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/knife_sheath.tres" id="srec_knife_sheath"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/large_backpack.tres" id="srec_large_backpack"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/leather_pants.tres" id="srec_leather_pants"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/leg_armor.tres" id="srec_leg_armor"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/medium_backpack.tres" id="srec_medium_backpack"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/pickaxe.tres" id="srec_pickaxe"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/rain_jacket.tres" id="srec_rain_jacket"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/saw.tres" id="srec_saw"]
+[ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/shoulder_armor.tres" id="srec_shoulder_armor"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/sleeping_bag.tres" id="srec_sleeping_bag"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/small_backpack.tres" id="srec_small_backpack"]
 [ext_resource type="Resource" path="res://SurvivalCharacter/ItemData/Recipes/spear.tres" id="srec_spear"]
@@ -80,12 +80,12 @@ shader_parameter/atm_darkness = 0.5
 shader_parameter/atm_sun_intensity = 18.0
 shader_parameter/atm_day_tint = Color(0.807843, 0.909804, 1, 1)
 shader_parameter/atm_horizon_light_tint = Color(0.980392, 0.635294, 0.462745, 1)
-shader_parameter/atm_night_tint = Color(0.005736745, 0.006804065, 0.00853842, 0.034020323)
+shader_parameter/atm_night_tint = Color(0, 0, 0, 0)
 shader_parameter/atm_level_params = Vector3(1, 0, 0)
 shader_parameter/atm_thickness = 0.7
 shader_parameter/atm_beta_ray = Vector3(5.804544e-06, 1.3562913e-05, 3.311258e-05)
 shader_parameter/atm_beta_mie = Vector3(3.038e-08, 3.038e-08, 3.038e-08)
-shader_parameter/sun_light_color = Color(0.9906392, 0.7767446, 0.6695633, 1)
+shader_parameter/sun_light_color = Color(1, 1, 1, 1)
 shader_parameter/sun_disk_color = Color(0.996094, 0.541334, 0.140076, 1)
 shader_parameter/sun_disk_intensity = 30.0
 shader_parameter/sun_disk_size = 0.02
@@ -99,7 +99,7 @@ shader_parameter/moon_texture_flip_u = false
 shader_parameter/moon_texture_flip_v = false
 shader_parameter/moon_size = 0.07
 shader_parameter/atm_moon_mie_tint = Color(0.137255, 0.184314, 0.292196, 1)
-shader_parameter/atm_moon_mie_intensity = 0.7
+shader_parameter/atm_moon_mie_intensity = 0.023814246654510488
 shader_parameter/atm_moon_partial_mie_phase = Vector3(0.36, 1.64, 1.6)
 shader_parameter/starmap_color = Color(0.709804, 0.709804, 0.709804, 0.854902)
 shader_parameter/starmap_texture = ExtResource("10_cegan")
@@ -107,7 +107,7 @@ shader_parameter/starmap_flip_u = false
 shader_parameter/starmap_flip_v = false
 shader_parameter/starmap_alignment = Vector3(2.68288, -0.25891, 0.40101)
 shader_parameter/star_rotation_offset = 9.38899
-shader_parameter/star_rotation = -10.163225791727317
+shader_parameter/star_rotation = -10.915982160901947
 shader_parameter/star_tilt = -1.2915436464758039
 shader_parameter/star_field_color = Color(1, 1, 1, 1)
 shader_parameter/star_field_texture = ExtResource("9_074og")
@@ -123,8 +123,8 @@ shader_parameter/cirrus_absorption = 2.0
 shader_parameter/cirrus_sky_tint_fade = 0.5
 shader_parameter/cirrus_size = 1.0
 shader_parameter/cirrus_uv = Vector2(0.16, 0.11)
-shader_parameter/cirrus_position1 = Vector2(0.44676602, 0.44676602)
-shader_parameter/cirrus_position2 = Vector2(0.44676602, 0.44676602)
+shader_parameter/cirrus_position1 = Vector2(0.09407263, 0.09407263)
+shader_parameter/cirrus_position2 = Vector2(0.09407263, 0.09407263)
 shader_parameter/cirrus_texture = ExtResource("5_w48qg")
 shader_parameter/cumulus_visible = true
 shader_parameter/cumulus_intensity = 0.6
@@ -134,7 +134,7 @@ shader_parameter/cumulus_absorption = 2.0
 shader_parameter/cumulus_noise_freq = 2.7
 shader_parameter/cumulus_sky_tint_fade = 0.0
 shader_parameter/cumulus_size = 0.5
-shader_parameter/cumulus_position = Vector2(27.30868, 27.30868)
+shader_parameter/cumulus_position = Vector2(0.4703231, 0.4703231)
 shader_parameter/cumulus_texture = ExtResource("6_vivmo")
 shader_parameter/cumulus_partial_mie_phase = Vector3(0.957564, 1.042436, 0.412)
 shader_parameter/cumulus_mie_intensity = 1.0
@@ -144,7 +144,7 @@ shader_parameter/azimuthal_grid_rotation_offset = 0.03
 shader_parameter/show_equatorial_grid = false
 shader_parameter/equatorial_grid_color = Color(0, 0.75, 1, 1)
 shader_parameter/equatorial_grid_rotation_offset = 0.03
-shader_parameter/moon_matrix = Basis(-0.8091106, -0.5648916, -0.16198005, -0.0339154, 0.32006517, -0.9467883, 0.5866769, -0.7605628, -0.27812663)
+shader_parameter/moon_matrix = Basis(-0.21516581, -0.9387465, -0.26918125, -0.07053248, 0.2898557, -0.9544678, 0.9740271, -0.18638283, -0.12857915)
 
 [sub_resource type="Sky" id="Sky_1u8w0"]
 sky_material = SubResource("ShaderMaterial_d13ii")
@@ -152,7 +152,7 @@ sky_material = SubResource("ShaderMaterial_d13ii")
 [sub_resource type="Environment" id="Environment_0odxb"]
 background_mode = 2
 sky = SubResource("Sky_1u8w0")
-ambient_light_color = Color(0.66166174, 0.5195688, 0.44876754, 1)
+ambient_light_color = Color(1, 1, 1, 1)
 ssr_enabled = true
 ssao_enabled = true
 ssil_enabled = true
@@ -176,45 +176,44 @@ data_directory = "res://World/TerrainData"
 material = ExtResource("30_world_mat")
 assets = ExtResource("31_world_assets")
 physics_material = SubResource("PhysicsMaterial_tn2yf")
-mesh_size = 64
 mesh_lods = 6
+mesh_size = 64
 displacement_sharpness = 0.5
 free_editor_textures = false
 top_level = true
 metadata/_edit_lock_ = true
 
-[node name="World" parent="." instance=ExtResource("32_world")]
+[node name="World" parent="." unique_id=468769725 instance=ExtResource("32_world")]
 
 [node name="Sky3D" type="WorldEnvironment" parent="." unique_id=203498944]
 environment = SubResource("Environment_0odxb")
 camera_attributes = SubResource("CameraAttributesPractical_lswn8")
 script = ExtResource("11_82xsv")
-current_time = 7.544479999859485
+current_time = 10.411946666526749
 wind_direction = 2.35619451204804
 metadata/_custom_type_script = "uid://deo0gxkmk2ahd"
 
 [node name="SunLight" type="DirectionalLight3D" parent="Sky3D" unique_id=554485997]
-transform = Transform3D(0.49121213, -0.23167893, 0.8396639, 0, 0.96397865, 0.26597968, -0.87104, -0.13065244, 0.473518, 0.8396639, 0.26597968, 0.473518)
-light_color = Color(0.9906392, 0.7767446, 0.6695633, 1)
+transform = Transform3D(0.86423665, -0.36064258, 0.35075918, 0, 0.69721586, 0.7168613, -0.50308555, -0.61953783, 0.60255945, 0.35075918, 0.7168613, 0.60255945)
 shadow_enabled = true
 
 [node name="MoonLight" type="DirectionalLight3D" parent="Sky3D" unique_id=1563052288]
-transform = Transform3D(0, -0.8098211, 0.5866769, -0.34344208, -0.5509916, -0.76056284, 0.9391739, -0.20148954, -0.27812666, 0.5866769, -0.76056284, -0.27812666)
+transform = Transform3D(0, -0.2264314, 0.97402716, -0.5678505, -0.8017527, -0.18638286, 0.82313174, -0.5531018, -0.12857917, 0.9740271, -0.18638285, -0.12857915)
 light_color = Color(0.572549, 0.776471, 0.956863, 1)
 light_energy = 0.0
 
 [node name="SkyDome" type="Node" parent="Sky3D" unique_id=1148462763]
 script = ExtResource("12_getpj")
-sun_azimuth = -2.0842772
-sun_altitude = -1.3015763
-moon_azimuth = -1.128106
-moon_altitude = -2.4349759
+sun_azimuth = -2.6144273
+sun_altitude = -0.77150625
+moon_azimuth = -1.4395474
+moon_altitude = -1.7582755
 wind_direction = 2.35619451204804
 
 [node name="TimeOfDay" type="Node" parent="Sky3D" unique_id=2104658089]
 script = ExtResource("13_ryguw")
 dome_path = NodePath("../SkyDome")
-current_time = 7.544479999859485
+current_time = 10.411946666526749
 day = 6
 
 [node name="PauseMenu" parent="." unique_id=1978512798 instance=ExtResource("15_pause")]

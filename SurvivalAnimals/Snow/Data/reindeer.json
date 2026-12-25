@@ -1,0 +1,76 @@
+{
+  "activity": "day",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "flee",
+    "idle",
+    "run",
+    "sleep",
+    "take_damage",
+    "walk"
+  ],
+  "animations_path": "res://SurvivalAnimals/Snow/Animations/reindeer_anims.res",
+  "behavior": "neutral",
+  "biome": "Snow",
+  "damage": 14.0,
+  "detect_range": 24.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "raw_meat",
+      "max": 5,
+      "min": 3
+    },
+    {
+      "chance": 1.0,
+      "item": "hide",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.5,
+      "item": "fur_pelt",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.7,
+      "item": "bone",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.45,
+      "item": "antler",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.4,
+      "item": "fat",
+      "max": 2,
+      "min": 1
+    }
+  ],
+  "group_size": [
+    2.0,
+    5.0
+  ],
+  "health": 95.0,
+  "icon": "res://SurvivalAnimals/Snow/Icons/icon_reindeer.png",
+  "id": "reindeer",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Snow/Models/reindeer_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Snow/Models/reindeer_mesh_lod1.res",
+  "name": "Reindeer",
+  "prefab": "res://SurvivalAnimals/Snow/Prefabs/reindeer.tscn",
+  "retaliate": true,
+  "run_speed": 8.5,
+  "spawn_rate_per_min": 0.1,
+  "walk_speed": 2.2
+}

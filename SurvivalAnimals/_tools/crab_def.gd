@@ -13,42 +13,42 @@ func define() -> void:
 	cells = sp["cells"]
 	S = f("size", 0.36)
 	bone("Root", "", Vector3(0, 0, 0))
-	bone("Body", "Root", Vector3(0, S * 0.26, 0))
-	bone("ClawL", "Body", Vector3(S * 0.34, S * 0.26, -S * 0.30))
-	bone("ClawR", "Body", Vector3(-S * 0.34, S * 0.26, -S * 0.30))
+	bone("Body", "Root", Vector3(0, S * 0.20, 0))
+	bone("ClawL", "Body", Vector3(S * 0.34, S * 0.22, -S * 0.30))
+	bone("ClawR", "Body", Vector3(-S * 0.34, S * 0.22, -S * 0.30))
 	for i in 4:
 		var z := -S * 0.24 + float(i) * S * 0.16
-		bone("LegL%d" % i, "Body", Vector3(S * 0.46, S * 0.24, z))
-		bone("LegR%d" % i, "Body", Vector3(-S * 0.46, S * 0.24, z))
+		bone("LegL%d" % i, "Body", Vector3(S * 0.44, S * 0.20, z))
+		bone("LegR%d" % i, "Body", Vector3(-S * 0.44, S * 0.20, z))
 
 
 func geometry(b: Buf) -> void:
 	# carapace
 	use(b, "shell", "Body")
-	ell(b, Vector3(0, S * 0.27, 0), Vector3(S * 0.56, S * 0.20, S * 0.42), 14, 8)
+	ell(b, Vector3(0, S * 0.24, 0), Vector3(S * 0.56, S * 0.20, S * 0.42), 14, 8)
 	use(b, "belly", "Body")
-	ell(b, Vector3(0, S * 0.19, 0), Vector3(S * 0.46, S * 0.09, S * 0.34), 10, 6)
+	ell(b, Vector3(0, S * 0.15, 0), Vector3(S * 0.46, S * 0.09, S * 0.34), 10, 6)
 	if cells.has("shell_light"):
 		use(b, "shell_light", "Body")
-		ell(b, Vector3(0, S * 0.40, -S * 0.04), Vector3(S * 0.26, S * 0.06, S * 0.20), 8, 5)
+		ell(b, Vector3(0, S * 0.38, -S * 0.04), Vector3(S * 0.26, S * 0.06, S * 0.20), 8, 5)
 	# eye stalks
 	use(b, "shell", "Body")
 	for sx in [1.0, -1.0]:
-		tube(b, [Vector3(sx * S * 0.14, S * 0.36, -S * 0.34), Vector3(sx * S * 0.16, S * 0.48, -S * 0.40)], [S * 0.035, S * 0.03], 6, false, false)
+		tube(b, [Vector3(sx * S * 0.13, S * 0.30, -S * 0.34), Vector3(sx * S * 0.15, S * 0.40, -S * 0.40)], [S * 0.04, S * 0.032], 6, false, false)
 		use(b, "eye", "Body")
-		ell(b, Vector3(sx * S * 0.16, S * 0.50, -S * 0.41), Vector3(S * 0.045, S * 0.045, S * 0.045), 8, 5)
+		ell(b, Vector3(sx * S * 0.15, S * 0.42, -S * 0.41), Vector3(S * 0.042, S * 0.042, S * 0.042), 8, 5)
 		use(b, "shell", "Body")
 	# claws
 	for side in [["L", 1.0], ["R", -1.0]]:
 		var s: String = side[0]
 		var sx: float = side[1]
 		use(b, "shell", "Claw" + s)
-		tube(b, [Vector3(sx * S * 0.30, S * 0.24, -S * 0.26), Vector3(sx * S * 0.42, S * 0.26, -S * 0.44), Vector3(sx * S * 0.46, S * 0.28, -S * 0.56)],
-			[S * 0.075, S * 0.065, S * 0.07], 7, true, false)
+		tube(b, [Vector3(sx * S * 0.30, S * 0.20, -S * 0.24), Vector3(sx * S * 0.40, S * 0.24, -S * 0.42), Vector3(sx * S * 0.44, S * 0.26, -S * 0.52)],
+			[S * 0.070, S * 0.062, S * 0.075], 7, true, false)
 		use(b, "claw", "Claw" + s)
-		ell(b, Vector3(sx * S * 0.48, S * 0.28, -S * 0.66), Vector3(S * 0.12, S * 0.09, S * 0.17), 10, 6)
-		ell(b, Vector3(sx * S * 0.44, S * 0.34, -S * 0.76), Vector3(S * 0.07, S * 0.05, S * 0.13), 8, 5)
-		ell(b, Vector3(sx * S * 0.52, S * 0.22, -S * 0.74), Vector3(S * 0.06, S * 0.04, S * 0.11), 8, 5)
+		ell(b, Vector3(sx * S * 0.46, S * 0.26, -S * 0.62), Vector3(S * 0.11, S * 0.08, S * 0.15), 10, 6)
+		ell(b, Vector3(sx * S * 0.43, S * 0.33, -S * 0.72), Vector3(S * 0.06, S * 0.045, S * 0.11), 8, 5)
+		ell(b, Vector3(sx * S * 0.50, S * 0.20, -S * 0.70), Vector3(S * 0.05, S * 0.035, S * 0.09), 8, 5)
 	# legs
 	for side in [["L", 1.0], ["R", -1.0]]:
 		var s: String = side[0]
@@ -56,10 +56,12 @@ func geometry(b: Buf) -> void:
 		for i in 4:
 			var z := -S * 0.24 + float(i) * S * 0.16
 			use(b, "leg", "Leg%s%d" % [s, i])
-			var p0 := Vector3(sx * S * 0.42, S * 0.24, z)
-			var p1 := Vector3(sx * S * 0.68, S * 0.34, z + (float(i) - 1.5) * S * 0.04)
-			var p2 := Vector3(sx * S * 0.80, 0.0, z + (float(i) - 1.5) * S * 0.07)
-			tube(b, [p0, p1, p2], [S * 0.055, S * 0.045, S * 0.012], 6, true, true)
+			var d: float = (float(i) - 1.5) * S * 0.05
+			var p0 := Vector3(sx * S * 0.42, S * 0.20, z)
+			var p1 := Vector3(sx * S * 0.60, S * 0.26, z + d * 0.6)
+			var p2 := Vector3(sx * S * 0.70, S * 0.05, z + d)
+			var p3 := Vector3(sx * S * 0.72, 0.0, z + d * 1.2)
+			tube(b, [p0, p1, p2, p3], [S * 0.075, S * 0.060, S * 0.035, S * 0.015], 6, true, true)
 
 
 func animations() -> Dictionary:

@@ -8,6 +8,8 @@ Run from the project root:  python SurvivalAnimals/_tools/paint_textures.py
 Nothing outside SurvivalAnimals/ is written.
 """
 import os
+import glob
+import json
 import math
 import random
 
@@ -77,7 +79,24 @@ ANIMALS = {
     "hawk": ("Meadow", HAWK_CELLS),
 }
 
-STROKES = {"fur": 220, "bristle": 330, "feather": 170, "flat": 70, "skin": 60}
+STROKES = {"fur": 220, "bristle": 330, "feather": 170, "flat": 70, "skin": 60,
+           "reptile": 190, "shell": 110}
+
+
+def load_specs():
+    """Read every biome spec file and return [(animal_id, biome, cells), ...]."""
+    out = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "_tools", "specs", "*.json"))):
+        with open(path, "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        biome = data.get("biome", "Forest")
+        for a in data.get("animals", []):
+            cells = []
+            for c in a["cells"]:
+                pat = c[3] if len(c) > 3 else None
+                cells.append((c[0], tuple(c[1]), c[2], pat))
+            out.append((a["id"], biome, cells))
+    return out
 
 
 def paint_cell(spec, seed):
@@ -166,7 +185,10 @@ def build_atlas(cells, seed):
 
 
 def main():
-    for animal, (biome, cells) in ANIMALS.items():
+    jobs = dict(ANIMALS)
+    for animal, biome, cells in load_specs():
+        jobs[animal] = (biome, cells)
+    for animal, (biome, cells) in jobs.items():
         folder = os.path.join(ROOT, biome, "Textures")
         os.makedirs(folder, exist_ok=True)
         atlas = build_atlas(cells, 1000 + sum(ord(c) for c in animal))

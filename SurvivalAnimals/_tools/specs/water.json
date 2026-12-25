@@ -1,0 +1,55 @@
+{
+"biome": "Water",
+"animals": [
+{"id": "shark", "name": "Shark", "builder": "fish", "behavior": "aggressive", "swimming": true, "health": 120, "damage": 30,
+ "walk_speed": 2.8, "run_speed": 9.0, "detect_range": 35, "activity": "day_night", "group_size": [1, 1], "spawn_rate_per_min": 0.05,
+ "drops": [["raw_meat", 3, 5, 1.0], ["fish_fillet", 2, 4, 0.9], ["fish_scale", 3, 6, 1.0], ["bone", 2, 2, 0.6], ["fat", 1, 2, 0.3], ["fang", 1, 3, 0.7]],
+ "shape": {"length": 1.90, "depth": 0.34, "tail_fin": 1.0, "swim_amp": 8.0, "tail_amp": 22.0},
+ "cells": [
+  ["back", [122, 134, 142], "skin"], ["belly", [224, 228, 228], "skin"], ["mouth", [96, 84, 80], "skin"],
+  ["eye", [24, 22, 20], "skin"], ["fin", [110, 122, 130], "skin"], ["gill", [104, 116, 124], "skin"]]},
+{"id": "salmon", "name": "Salmon", "builder": "fish", "behavior": "passive", "swimming": true, "health": 16, "damage": 2,
+ "walk_speed": 1.6, "run_speed": 6.0, "detect_range": 14, "activity": "day", "group_size": [2, 4], "spawn_rate_per_min": 0.35,
+ "drops": [["fish_fillet", 1, 2, 1.0], ["raw_meat", 1, 1, 1.0], ["fish_scale", 1, 3, 0.9], ["roe", 1, 2, 0.25], ["bone", 1, 1, 0.4]],
+ "shape": {"length": 0.70, "depth": 0.17, "tail_fin": 0.8, "swim_amp": 12.0, "tail_amp": 28.0},
+ "cells": [
+  ["back", [150, 160, 160], "skin"], ["belly", [234, 234, 230], "skin"], ["mouth", [90, 80, 78], "skin"],
+  ["eye", [22, 20, 18], "skin"], ["fin", [156, 148, 138], "skin"], ["gill", [140, 148, 148], "skin"]]},
+{"id": "pike", "name": "Pike", "builder": "fish", "behavior": "neutral", "swimming": true, "health": 32, "damage": 8,
+ "walk_speed": 2.0, "run_speed": 7.0, "detect_range": 20, "activity": "day_night", "group_size": [1, 2], "spawn_rate_per_min": 0.2,
+ "drops": [["fish_fillet", 1, 2, 1.0], ["raw_meat", 1, 2, 0.9], ["fish_scale", 2, 4, 0.9], ["bone", 1, 1, 0.5], ["fat", 1, 1, 0.2]],
+ "shape": {"length": 0.95, "depth": 0.16, "tail_fin": 0.75, "swim_amp": 10.0, "tail_amp": 26.0},
+ "cells": [
+  ["back", [112, 122, 74], "skin"], ["belly", [204, 204, 172], "skin"], ["mouth", [96, 86, 66], "skin"],
+  ["eye", [26, 22, 16], "skin"], ["fin", [124, 116, 72], "skin"], ["gill", [104, 114, 70], "skin"]]},
+{"id": "crab", "name": "Crab", "builder": "crab", "behavior": "neutral", "health": 22, "damage": 7,
+ "walk_speed": 1.2, "run_speed": 4.0, "detect_range": 12, "activity": "day_night", "group_size": [1, 3], "spawn_rate_per_min": 0.35,
+ "drops": [["crab_meat", 1, 2, 1.0], ["shell", 1, 2, 1.0], ["chitin_plate", 1, 2, 0.9], ["claw", 1, 2, 0.5]],
+ "shape": {"size": 0.36},
+ "cells": [
+  ["shell", [154, 82, 54], "shell"], ["shell_light", [178, 104, 66], "shell"], ["belly", [200, 156, 126], "shell"],
+  ["claw", [164, 90, 60], "shell"], ["leg", [134, 72, 48], "shell"], ["eye", [22, 18, 14], "skin"]]},
+{"id": "seal", "name": "Seal", "builder": "quad", "behavior": "neutral", "health": 90, "damage": 16,
+ "walk_speed": 1.4, "run_speed": 7.0, "detect_range": 24, "activity": "day", "group_size": [1, 3], "spawn_rate_per_min": 0.12,
+ "drops": [["raw_meat", 3, 5, 1.0], ["hide", 1, 2, 0.9], ["fur_pelt", 1, 1, 0.6], ["fat", 2, 4, 0.8], ["bone", 1, 2, 0.6]],
+ "shape": {"length": 1.20, "depth": 0.50, "thick": 1.0, "leg": 0.06, "leg_gap": 0.32, "head": 0.20, "neck": 0.05, "neck_pitch": 8,
+   "ear": "none", "tail": "stub", "tail_len": 0.10, "foot": "flipper", "attack": "bite",
+   "walk_amp": 26, "walk_dur": 0.8, "run_dur": 0.42, "run_power": 0.8, "flee_dur": 0.36},
+ "cells": [
+  ["coat", [144, 138, 126], "fur"], ["back", [120, 114, 104], "fur"], ["belly", [192, 186, 174], "fur"],
+  ["nose", [40, 36, 32], "skin"], ["eye", [22, 18, 16], "skin"], ["ear_in", [140, 134, 122], "fur"],
+  ["ear_out", [136, 130, 118], "fur"], ["leg", [134, 128, 116], "fur"], ["hoof", [70, 64, 58], "skin"],
+  ["paw", [126, 120, 110], "fur"]]},
+{"id": "otter", "name": "Otter", "builder": "quad", "behavior": "neutral", "health": 45, "damage": 12,
+ "walk_speed": 1.8, "run_speed": 7.0, "detect_range": 22, "activity": "day", "group_size": [1, 2], "spawn_rate_per_min": 0.15,
+ "drops": [["raw_meat", 2, 3, 1.0], ["fish_fillet", 1, 2, 0.7], ["hide", 1, 1, 0.8], ["fur_pelt", 1, 1, 0.85], ["bone", 1, 1, 0.5], ["fat", 1, 2, 0.4]],
+ "shape": {"length": 0.85, "depth": 0.28, "thick": 0.85, "leg": 0.10, "leg_gap": 0.14, "head": 0.15, "neck": 0.10, "neck_pitch": 14,
+   "ear": "round", "ear_size": 0.45, "tail": "thick", "tail_len": 0.45, "foot": "paw", "attack": "bite",
+   "walk_amp": 24, "walk_dur": 0.75, "run_dur": 0.4, "run_power": 0.9, "flee_dur": 0.34},
+ "cells": [
+  ["coat", [98, 74, 52], "fur"], ["back", [80, 60, 42], "fur"], ["belly", [158, 130, 96], "fur"],
+  ["nose", [38, 32, 26], "skin"], ["eye", [20, 16, 12], "skin"], ["ear_in", [150, 122, 92], "fur"],
+  ["ear_out", [92, 70, 48], "fur"], ["leg", [86, 64, 44], "fur"], ["hoof", [44, 36, 28], "skin"],
+  ["paw", [76, 56, 40], "fur"], ["tail_cell", [90, 68, 48], "fur"]]}
+]
+}

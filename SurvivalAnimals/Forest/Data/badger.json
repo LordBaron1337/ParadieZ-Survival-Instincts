@@ -1,0 +1,70 @@
+{
+  "activity": "day_night",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "flee",
+    "idle",
+    "run",
+    "sleep",
+    "take_damage",
+    "walk"
+  ],
+  "animations_path": "res://SurvivalAnimals/Forest/Animations/badger_anims.res",
+  "behavior": "neutral",
+  "biome": "Forest",
+  "damage": 14.0,
+  "detect_range": 16.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "raw_meat",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.7,
+      "item": "fur_pelt",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.6,
+      "item": "bone",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.4,
+      "item": "claw",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.3,
+      "item": "fat",
+      "max": 1,
+      "min": 1
+    }
+  ],
+  "group_size": [
+    1.0,
+    2.0
+  ],
+  "health": 55.0,
+  "icon": "res://SurvivalAnimals/Forest/Icons/icon_badger.png",
+  "id": "badger",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Forest/Models/badger_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Forest/Models/badger_mesh_lod1.res",
+  "name": "Badger",
+  "prefab": "res://SurvivalAnimals/Forest/Prefabs/badger.tscn",
+  "retaliate": true,
+  "run_speed": 6.0,
+  "spawn_rate_per_min": 0.2,
+  "walk_speed": 1.6
+}

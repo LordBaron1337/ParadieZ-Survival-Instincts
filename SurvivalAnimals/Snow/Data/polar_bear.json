@@ -1,0 +1,81 @@
+{
+  "activity": "day_night",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "flee",
+    "idle",
+    "run",
+    "sleep",
+    "take_damage",
+    "walk"
+  ],
+  "animations_path": "res://SurvivalAnimals/Snow/Animations/polar_bear_anims.res",
+  "behavior": "aggressive",
+  "biome": "Snow",
+  "damage": 36.0,
+  "detect_range": 26.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "raw_meat",
+      "max": 9,
+      "min": 6
+    },
+    {
+      "chance": 1.0,
+      "item": "hide",
+      "max": 4,
+      "min": 2
+    },
+    {
+      "chance": 0.85,
+      "item": "fur_pelt",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.9,
+      "item": "bone",
+      "max": 4,
+      "min": 2
+    },
+    {
+      "chance": 0.7,
+      "item": "claw",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.6,
+      "item": "fang",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.7,
+      "item": "fat",
+      "max": 5,
+      "min": 3
+    }
+  ],
+  "group_size": [
+    1.0,
+    1.0
+  ],
+  "health": 220.0,
+  "icon": "res://SurvivalAnimals/Snow/Icons/icon_polar_bear.png",
+  "id": "polar_bear",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Snow/Models/polar_bear_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Snow/Models/polar_bear_mesh_lod1.res",
+  "name": "Polar Bear",
+  "prefab": "res://SurvivalAnimals/Snow/Prefabs/polar_bear.tscn",
+  "run_speed": 9.0,
+  "spawn_rate_per_min": 0.05,
+  "walk_speed": 1.9
+}

@@ -4,7 +4,7 @@ extends "res://SurvivalAnimals/_tools/animal_kit.gd"
 var sp: Dictionary = {}
 
 var L := 1.2
-var D := 0.55
+var BD := 0.55
 var W := 0.45
 var leg_len := 0.55
 var leg_gap := 0.2
@@ -29,11 +29,11 @@ func st(key: String, def: String) -> String:
 func define() -> void:
 	cells = sp["cells"]
 	L = f("length", 1.2)
-	D = f("depth", 0.55)
-	W = D * f("thick", 0.8)
+	BD = f("depth", 0.55)
+	W = BD * f("thick", 0.8)
 	leg_len = f("leg", 0.55)
 	leg_gap = f("leg_gap", W * 0.55)
-	body_y = leg_len + D * 0.5
+	body_y = leg_len + BD * 0.5
 	head_s = f("head", 0.26)
 	tail_len = f("tail_len", L * 0.35)
 	tail_z = L * 0.46
@@ -41,7 +41,7 @@ func define() -> void:
 	foot_joint_y = leg_len * 0.16
 	var neck_len := f("neck", 0.32)
 	var pitch := deg_to_rad(f("neck_pitch", 40.0))
-	neck_pos = Vector3(0, body_y + D * 0.26, -L * 0.44)
+	neck_pos = Vector3(0, body_y + BD * 0.26, -L * 0.44)
 	head_pos = neck_pos + Vector3(0, sin(pitch), -cos(pitch)) * neck_len
 	bone("Root", "", Vector3(0, 0, 0))
 	bone("Body", "Root", Vector3(0, body_y, 0))
@@ -49,15 +49,15 @@ func define() -> void:
 	bone("Head", "Neck", head_pos)
 	bone("EarL", "Head", head_pos + Vector3(head_s * 0.5, head_s * 0.4, 0))
 	bone("EarR", "Head", head_pos + Vector3(-head_s * 0.5, head_s * 0.4, 0))
-	bone("Tail1", "Body", Vector3(0, body_y + D * 0.10, tail_z))
-	bone("Tail2", "Tail1", Vector3(0, body_y + D * 0.02, tail_z + tail_len * 0.6))
+	bone("Tail1", "Body", Vector3(0, body_y + BD * 0.10, tail_z))
+	bone("Tail2", "Tail1", Vector3(0, body_y + BD * 0.02, tail_z + tail_len * 0.6))
 	for side in [["L", 1.0], ["R", -1.0]]:
 		var s: String = side[0]
 		var sx: float = side[1]
-		bone("LegF%s_Up" % s, "Body", Vector3(sx * leg_gap, body_y - D * 0.30, -L * 0.32))
+		bone("LegF%s_Up" % s, "Body", Vector3(sx * leg_gap, body_y - BD * 0.30, -L * 0.32))
 		bone("LegF%s_Lo" % s, "LegF%s_Up" % s, Vector3(sx * leg_gap, knee_y, -L * 0.33))
 		bone("LegF%s_Hf" % s, "LegF%s_Lo" % s, Vector3(sx * leg_gap, foot_joint_y, -L * 0.33))
-		bone("LegB%s_Up" % s, "Body", Vector3(sx * leg_gap * 1.06, body_y - D * 0.28, L * 0.32))
+		bone("LegB%s_Up" % s, "Body", Vector3(sx * leg_gap * 1.06, body_y - BD * 0.28, L * 0.32))
 		bone("LegB%s_Lo" % s, "LegB%s_Up" % s, Vector3(sx * leg_gap * 1.06, knee_y, L * 0.30))
 		bone("LegB%s_Hf" % s, "LegB%s_Lo" % s, Vector3(sx * leg_gap * 1.06, foot_joint_y, L * 0.33))
 
@@ -65,34 +65,34 @@ func define() -> void:
 func geometry(b: Buf) -> void:
 	# ---- torso
 	use(b, "coat", "Body")
-	ell(b, Vector3(0, body_y, 0.0), Vector3(W * 0.5, D * 0.5, L * 0.5), 14, 9)
-	ell(b, Vector3(0, body_y + D * 0.04, -L * 0.29), Vector3(W * 0.52, D * 0.52, L * 0.27), 12, 8)
-	ell(b, Vector3(0, body_y + D * 0.02, L * 0.30), Vector3(W * 0.52, D * 0.50, L * 0.25), 12, 8)
+	ell(b, Vector3(0, body_y, 0.0), Vector3(W * 0.5, BD * 0.5, L * 0.5), 14, 9)
+	ell(b, Vector3(0, body_y + BD * 0.04, -L * 0.29), Vector3(W * 0.52, BD * 0.52, L * 0.27), 12, 8)
+	ell(b, Vector3(0, body_y + BD * 0.02, L * 0.30), Vector3(W * 0.52, BD * 0.50, L * 0.25), 12, 8)
 	use(b, "belly", "Body")
-	ell(b, Vector3(0, body_y - D * 0.31, 0.0), Vector3(W * 0.42, D * 0.30, L * 0.41), 10, 6)
+	ell(b, Vector3(0, body_y - BD * 0.31, 0.0), Vector3(W * 0.42, BD * 0.30, L * 0.41), 10, 6)
 	if cells.has("back"):
 		use(b, "back", "Body")
-		ell(b, Vector3(0, body_y + D * 0.31, 0.0), Vector3(W * 0.40, D * 0.30, L * 0.40), 10, 6)
+		ell(b, Vector3(0, body_y + BD * 0.31, 0.0), Vector3(W * 0.40, BD * 0.30, L * 0.40), 10, 6)
 	var hump := f("hump", 0.0)
 	if hump > 0.0:
 		use(b, sp.get("hump_cell", "coat"), "Body")
-		ell(b, Vector3(0, body_y + D * 0.34, -L * 0.20), Vector3(W * 0.48, D * 0.5 * hump, L * 0.24), 12, 8)
+		ell(b, Vector3(0, body_y + BD * 0.34, -L * 0.20), Vector3(W * 0.48, BD * 0.5 * hump, L * 0.24), 12, 8)
 	if cells.has("mane"):
 		use(b, "mane", "Body")
 		var mz0 := -L * 0.34
 		var mz1 := L * 0.18
-		tube(b, [Vector3(0, body_y + D * 0.42, mz0), Vector3(0, body_y + D * 0.48, (mz0 + mz1) * 0.5), Vector3(0, body_y + D * 0.40, mz1)],
+		tube(b, [Vector3(0, body_y + BD * 0.42, mz0), Vector3(0, body_y + BD * 0.48, (mz0 + mz1) * 0.5), Vector3(0, body_y + BD * 0.40, mz1)],
 			[W * 0.10, W * 0.12, W * 0.08], 7)
 	# wool fluff
 	if cells.has("wool"):
 		use(b, "wool", "Body")
 		for i in 9:
 			var a := TAU * float(i) / 9.0
-			var p := Vector3(cos(a) * W * 0.55, body_y + sin(a) * D * 0.5, -L * 0.24 + float(i % 3) * L * 0.24)
-			ell(b, p, Vector3(W * 0.30, D * 0.26, L * 0.20), 9, 5)
+			var p := Vector3(cos(a) * W * 0.55, body_y + sin(a) * BD * 0.5, -L * 0.24 + float(i % 3) * L * 0.24)
+			ell(b, p, Vector3(W * 0.30, BD * 0.26, L * 0.20), 9, 5)
 	# ---- neck, head, snout
 	use(b, "coat", "Neck")
-	tube(b, [Vector3(0, body_y + D * 0.16, -L * 0.44), neck_pos, head_pos + Vector3(0, -head_s * 0.05, -head_s * 0.25)],
+	tube(b, [Vector3(0, body_y + BD * 0.16, -L * 0.44), neck_pos, head_pos + Vector3(0, -head_s * 0.05, -head_s * 0.25)],
 		[maxf(W * 0.42, head_s * 0.78), head_s * 0.62, head_s * 0.5], 9, false, false)
 	use(b, "coat", "Head")
 	ell(b, head_pos + Vector3(0, head_s * 0.14, -head_s * 0.42), Vector3(head_s * 0.46, head_s * 0.48, head_s * 0.60), 12, 8)
@@ -144,10 +144,10 @@ func geometry(b: Buf) -> void:
 		for sx in [1.0, -1.0]:
 			var hb := head_pos + Vector3(sx * head_s * 0.32, head_s * 0.58, -head_s * 0.10)
 			if horn == "spike":
-				tube(b, [hb, hb + Vector3(sx * hs * 0.10, hs * 0.8, hs * 0.10), hb + Vector3(sx * hs * 0.16, hs * 1.35, hs * 0.25)], [head_s * 0.10, head_s * 0.06, head_s * 0.01], 6)
+				tube(b, [hb, hb + Vector3(sx * hs * 0.12, hs * 0.55, hs * 0.12), hb + Vector3(sx * hs * 0.20, hs * 0.95, hs * 0.28)], [head_s * 0.15, head_s * 0.10, head_s * 0.03], 6)
 			elif horn == "curved":
-				tube(b, [hb, hb + Vector3(sx * hs * 0.20, hs * 0.85, hs * 0.15), hb + Vector3(sx * hs * 0.30, hs * 1.55, hs * 0.45), hb + Vector3(sx * hs * 0.26, hs * 2.05, hs * 0.90)],
-					[head_s * 0.12, head_s * 0.09, head_s * 0.05, head_s * 0.015], 6)
+				tube(b, [hb, hb + Vector3(sx * hs * 0.22, hs * 0.60, hs * 0.14), hb + Vector3(sx * hs * 0.34, hs * 1.02, hs * 0.40), hb + Vector3(sx * hs * 0.30, hs * 1.30, hs * 0.72)],
+					[head_s * 0.17, head_s * 0.13, head_s * 0.08, head_s * 0.03], 6)
 			elif horn == "cow":
 				tube(b, [hb, hb + Vector3(sx * hs * 0.55, hs * 0.28, 0.0), hb + Vector3(sx * hs * 0.85, hs * 0.45, -hs * 0.10)], [head_s * 0.11, head_s * 0.07, head_s * 0.02], 6)
 			elif horn == "antler" or horn == "reindeer":
@@ -169,20 +169,20 @@ func geometry(b: Buf) -> void:
 	# ---- tail
 	var tail := st("tail", "short")
 	use(b, "coat" if not cells.has("tail_cell") else "tail_cell", "Tail1")
-	var t1 := Vector3(0, body_y + D * 0.10, tail_z)
-	var t2 := Vector3(0, body_y - D * 0.05, tail_z + tail_len * 0.55)
-	var t3 := Vector3(0, body_y - D * 0.20, tail_z + tail_len)
+	var t1 := Vector3(0, body_y + BD * 0.10, tail_z)
+	var t2 := Vector3(0, body_y - BD * 0.05, tail_z + tail_len * 0.55)
+	var t3 := Vector3(0, body_y - BD * 0.20, tail_z + tail_len)
 	if tail == "bushy" or tail == "thick":
 		tube(b, [t1, t2, t3], [W * 0.20, W * 0.26, W * 0.09], 8, true, true)
 	elif tail == "whip":
-		tube(b, [t1, Vector3(0, body_y + D * 0.02, tail_z + tail_len * 0.6), t3], [W * 0.09, W * 0.06, W * 0.02], 7, true, true)
+		tube(b, [t1, Vector3(0, body_y + BD * 0.02, tail_z + tail_len * 0.6), t3], [W * 0.09, W * 0.06, W * 0.02], 7, true, true)
 	elif tail == "curly":
-		tube(b, [t1, t2, t2 + Vector3(0, D * 0.18, tail_len * 0.25), t2 + Vector3(0, D * 0.40, tail_len * 0.05)],
+		tube(b, [t1, t2, t2 + Vector3(0, BD * 0.18, tail_len * 0.25), t2 + Vector3(0, BD * 0.40, tail_len * 0.05)],
 			[W * 0.08, W * 0.06, W * 0.05, W * 0.02], 6, true, true)
 	elif tail == "puff":
 		use(b, "belly" if not cells.has("tail_cell") else "tail_cell", "Tail2")
 		tube(b, [t1, t2], [W * 0.10, W * 0.09], 6, true, false)
-		ell(b, t3 + Vector3(0, D * 0.10, 0), Vector3(W * 0.16, W * 0.16, W * 0.12), 8, 5)
+		ell(b, t3 + Vector3(0, BD * 0.10, 0), Vector3(W * 0.16, W * 0.16, W * 0.12), 8, 5)
 	elif tail == "stub":
 		tube(b, [t1, t2], [W * 0.10, W * 0.05], 6, true, true)
 	else:
@@ -194,19 +194,19 @@ func geometry(b: Buf) -> void:
 	for side in [["L", 1.0], ["R", -1.0]]:
 		var s: String = side[0]
 		var sx: float = side[1]
-		var hip_f := Vector3(sx * leg_gap, body_y - D * 0.30, -L * 0.32)
-		var hip_b := Vector3(sx * leg_gap * 1.06, body_y - D * 0.28, L * 0.32)
+		var hip_f := Vector3(sx * leg_gap, body_y - BD * 0.30, -L * 0.32)
+		var hip_b := Vector3(sx * leg_gap * 1.06, body_y - BD * 0.28, L * 0.32)
 		use(b, "coat", "LegF%s_Up" % s)
-		ell(b, hip_f + Vector3(0, -D * 0.10, 0), Vector3(ur * 1.05, D * 0.36, D * 0.30), 9, 5)
+		ell(b, hip_f + Vector3(0, -BD * 0.10, 0), Vector3(ur * 1.05, BD * 0.36, BD * 0.30), 9, 5)
 		tube(b, [hip_f, Vector3(sx * leg_gap, knee_y, -L * 0.33)], [ur, ur * 0.72], 8, true, false)
 		use(b, "coat", "LegB%s_Up" % s)
-		ell(b, hip_b + Vector3(0, -D * 0.08, 0), Vector3(ur * 1.15, D * 0.40, D * 0.36), 9, 5)
+		ell(b, hip_b + Vector3(0, -BD * 0.08, 0), Vector3(ur * 1.15, BD * 0.40, BD * 0.36), 9, 5)
 		tube(b, [hip_b, Vector3(sx * leg_gap * 1.06, knee_y, L * 0.30)], [ur * 1.05, ur * 0.72], 8, true, false)
 		if foot == "flipper":
 			use(b, "coat", "LegF%s_Lo" % s)
-			ell(b, Vector3(sx * leg_gap, knee_y * 0.85, -L * 0.36), Vector3(W * 0.20, 0.03, D * 0.34), 8, 5)
+			ell(b, Vector3(sx * leg_gap, knee_y * 0.85, -L * 0.36), Vector3(W * 0.20, 0.03, BD * 0.34), 8, 5)
 			use(b, "coat", "LegB%s_Lo" % s)
-			ell(b, Vector3(sx * leg_gap * 1.06, knee_y * 0.85, L * 0.35), Vector3(W * 0.20, 0.03, D * 0.34), 8, 5)
+			ell(b, Vector3(sx * leg_gap * 1.06, knee_y * 0.85, L * 0.35), Vector3(W * 0.20, 0.03, BD * 0.34), 8, 5)
 			continue
 		use(b, "leg" if cells.has("leg") else "coat", "LegF%s_Lo" % s)
 		tube(b, [Vector3(sx * leg_gap, knee_y, -L * 0.33), Vector3(sx * leg_gap, foot_joint_y, -L * 0.33)], [ur * 0.68, ur * 0.55], 7, false, false)
@@ -276,7 +276,7 @@ func animations() -> Dictionary:
 		"Body": kf([[0, Vector3(0, -0.02, 0)], [f("eat_dur", 2.4), Vector3(0, -0.02, 0)]]),
 	})
 	# sleep: bedded down, legs folded
-	var drop := -(leg_len * 0.62 + D * 0.10)
+	var drop := -(leg_len * 0.62 + BD * 0.10)
 	out["sleep"] = make_anim(f("sleep_dur", 4.0), true, 10, {
 		"Body": kf([[0, Vector3(2, 0, 0)], [f("sleep_dur", 4.0), Vector3(2, 0, 0)]]),
 		"Neck": func(t): return Vector3(-46.0 + 1.5 * sn(t, f("sleep_dur", 4.0)), 16.0, 0),

@@ -1,4 +1,4 @@
-[gd_resource type="Terrain3DMaterial" format=3]
+[gd_resource type="Terrain3DMaterial" format=3 uid="uid://b53e2d4sljqlo"]
 
 [resource]
 _shader_parameters = {

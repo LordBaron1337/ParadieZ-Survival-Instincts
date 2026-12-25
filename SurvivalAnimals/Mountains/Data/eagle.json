@@ -1,0 +1,70 @@
+{
+  "activity": "day",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "fly",
+    "glide",
+    "idle",
+    "sleep",
+    "take_damage"
+  ],
+  "animations_path": "res://SurvivalAnimals/Mountains/Animations/eagle_anims.res",
+  "behavior": "aggressive",
+  "biome": "Mountains",
+  "damage": 16.0,
+  "detect_range": 45.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "poultry_meat",
+      "max": 3,
+      "min": 2
+    },
+    {
+      "chance": 1.0,
+      "item": "feathers",
+      "max": 6,
+      "min": 3
+    },
+    {
+      "chance": 0.8,
+      "item": "bone",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.5,
+      "item": "talon",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.35,
+      "item": "beak",
+      "max": 1,
+      "min": 1
+    }
+  ],
+  "flying": true,
+  "group_size": [
+    1.0,
+    1.0
+  ],
+  "health": 45.0,
+  "hover_height": 9.0,
+  "icon": "res://SurvivalAnimals/Mountains/Icons/icon_eagle.png",
+  "id": "eagle",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Mountains/Models/eagle_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Mountains/Models/eagle_mesh_lod1.res",
+  "name": "Golden Eagle",
+  "prefab": "res://SurvivalAnimals/Mountains/Prefabs/eagle.tscn",
+  "run_speed": 12.0,
+  "spawn_rate_per_min": 0.12,
+  "walk_speed": 1.2
+}

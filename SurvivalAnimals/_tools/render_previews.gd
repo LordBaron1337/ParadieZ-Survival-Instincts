@@ -1,20 +1,15 @@
 extends SceneTree
-## Renders the SurvivalAnimals preview images, animation frame strips and 512x512 icons.
+## Renders preview images (3 static views), animation frame strips and 512x512 icons
+## for every prefab in SurvivalAnimals/<Biome>/Prefabs/.
 ## Run (windowed, not headless):
-##   godot --path . -s res://SurvivalAnimals/_tools/render_previews.gd -- [deer boar hawk]
-## Writes frames to res://_tmp_animals/frames/ and icons to res://SurvivalAnimals/<biome>/Icons/.
+##   godot --path . -s res://SurvivalAnimals/_tools/render_previews.gd -- [deer fox ...]
+## Writes frames to res://_tmp_animals/frames/ and images to res://SurvivalAnimals/Previews/ and Icons/.
 
-const ANIMALS := {
-	"deer": {"biome": "Forest", "target": Vector3(0, 0.92, -0.10), "dist": 4.2, "fov": 30.0},
-	"boar": {"biome": "Forest", "target": Vector3(0, 0.58, 0.00), "dist": 3.6, "fov": 30.0},
-	"hawk": {"biome": "Meadow", "target": Vector3(0, 0.30, 0.00), "dist": 2.1, "fov": 30.0},
-}
-const ICONS := {
-	"deer": {"target": Vector3(0, 0.96, -0.10), "yaw": 36.0, "pitch": 6.0, "dist": 6.0, "fov": 26.0, "anim": "idle", "time": 0.4},
-	"boar": {"target": Vector3(0, 0.52, -0.05), "yaw": 40.0, "pitch": 8.0, "dist": 4.4, "fov": 26.0, "anim": "idle", "time": 0.4},
-	"hawk": {"target": Vector3(0.06, 0.25, 0.00), "yaw": 35.0, "pitch": 26.0, "dist": 3.9, "fov": 26.0, "anim": "glide", "time": 0.0},
-}
-const FRAMES := 6
+const ROOT := "res://SurvivalAnimals"
+const BIOMES := ["Forest", "Meadow", "Mountains", "Snow", "Red_Canyon", "Swamp", "Water"]
+const FRAMES := 4
+const VIEW_FOV := 30.0
+const ICON_FOV := 26.0
 const WIN := Vector2i(960, 540)
 
 var cam: Camera3D
@@ -23,19 +18,71 @@ var cur: Node3D = null
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
-	var kinds: Array = []
-	for k in ANIMALS:
-		if args.is_empty() or args.has(k):
-			kinds.append(k)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://_tmp_animals/frames"))
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://SurvivalAnimals/Previews"))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ROOT + "/Previews"))
 	DisplayServer.window_set_size(WIN)
 	await process_frame
 	await process_frame
 	_setup_stage()
-	for kind in kinds:
-		await _process_animal(kind)
+	for e in _entries():
+		var kind: String = e["kind"]
+		if not args.is_empty() and not args.has(kind):
+			continue
+		await _process_animal(kind, e["biome"], e["prefab"])
 	quit()
+
+
+func _entries() -> Array:
+	var out: Array = []
+	for biome in BIOMES:
+		var dir := "%s/%s/Prefabs" % [ROOT, biome]
+		var d := DirAccess.open(dir)
+		if d == null:
+			continue
+		var files := d.get_files()
+		files.sort()
+		for f in files:
+			if f.ends_with(".tscn"):
+				out.append({"kind": f.get_basename(), "biome": biome, "prefab": "%s/%s" % [dir, f]})
+	return out
+
+
+func _body_aabb(prefab: String) -> AABB:
+	var p: PackedScene = load(prefab)
+	var inst := p.instantiate() as Node3D
+	root.add_child(inst)
+	var bb := AABB()
+	var has := false
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var m := (mi as MeshInstance3D).mesh
+		if m == null:
+			continue
+		var ab := m.get_aabb()
+		bb = ab if not has else bb.merge(ab)
+		has = true
+	inst.queue_free()
+	if not has:
+		return AABB(Vector3(-0.5, 0, -0.5), Vector3(1, 1, 1))
+	return bb
+
+
+func _cfg(aabb: AABB, icon: bool) -> Dictionary:
+	var c := aabb.get_center()
+	var s := aabb.size
+	var big := maxf(maxf(s.y, s.z), s.x)
+	if icon:
+		return {
+			"target": c,
+			"yaw": 36.0,
+			"pitch": clampf(22.0 - big * 6.0, 6.0, 24.0),
+			"dist": maxf(big * 2.1, 1.0),
+			"fov": ICON_FOV,
+		}
+	return {
+		"target": c,
+		"dist": maxf(maxf(s.y * 2.0, s.z * 1.55), 1.1),
+		"fov": VIEW_FOV,
+	}
 
 
 func _setup_stage() -> void:
@@ -114,14 +161,19 @@ func _capture(path: String) -> void:
 	img.save_jpg(path, 0.92)
 
 
-func _process_animal(kind: String) -> void:
-	var cfg: Dictionary = ANIMALS[kind]
-	var biome: String = cfg["biome"]
-	var prefab_path := "res://SurvivalAnimals/%s/Prefabs/%s.tscn" % [biome, kind]
+func _anim_name(ap: AnimationPlayer, wanted: String, fallback := "idle") -> String:
+	if ap.has_animation(wanted):
+		return wanted
+	return fallback
+
+
+func _process_animal(kind: String, biome: String, prefab_path: String) -> void:
 	var packed: PackedScene = load(prefab_path)
 	if packed == null:
 		push_error("cannot load " + prefab_path)
 		return
+	var body := _body_aabb(prefab_path)
+	var cfg := _cfg(body, false)
 	cur = packed.instantiate() as Node3D
 	root.add_child(cur)
 	cur.set_physics_process(false)
@@ -130,16 +182,14 @@ func _process_animal(kind: String) -> void:
 	var sk := cur.get_node_or_null("Rig/Skeleton3D") as Skeleton3D
 	var ap := cur.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	var target: Vector3 = cfg["target"]
-	# static views: front, three-quarter, side
 	var views := [["front", 0.0, 8.0], ["three_quarter", 35.0, 10.0], ["side", 90.0, 8.0]]
 	for v in views:
 		_pose(ap, sk, "idle", 0.0)
 		_place_cam(target, v[1], v[2], cfg["dist"], cfg["fov"])
-		await _capture("res://SurvivalAnimals/Previews/%s_view_%s.jpg" % [kind, v[0]])
-	# animation frame strips
-	var order: Array = []
-	var data_path := "res://SurvivalAnimals/%s/Data/%s.json" % [biome, kind]
+		await _capture("%s/Previews/%s_view_%s.jpg" % [ROOT, kind, v[0]])
+	var data_path := "%s/%s/Data/%s.json" % [ROOT, biome, kind]
 	var data = JSON.parse_string(FileAccess.get_file_as_string(data_path))
+	var order: Array = []
 	if data is Dictionary:
 		order = data.get("animations", [])
 	for an in order:
@@ -149,23 +199,19 @@ func _process_animal(kind: String) -> void:
 		var dur := a.length
 		var loop := a.loop_mode != Animation.LOOP_NONE
 		for i in FRAMES:
-			var t := 0.0
-			if loop:
-				t = dur * float(i) / FRAMES
-			else:
-				t = dur * float(i) / float(FRAMES - 1)
+			var t := dur * float(i) / float(FRAMES) if loop else dur * float(i) / float(FRAMES - 1)
 			_pose(ap, sk, an, t)
 			_place_cam(target, 52.0, 12.0, cfg["dist"], cfg["fov"])
 			await _capture("res://_tmp_animals/frames/%s_%s_%d.png" % [kind, an, i])
-	print("rendered ", kind)
 	cur.queue_free()
 	await process_frame
 	await process_frame
-	await _render_icon(kind, biome, prefab_path)
+	await _render_icon(kind, biome, prefab_path, body)
+	print("rendered ", kind)
 
 
-func _render_icon(kind: String, biome: String, prefab_path: String) -> void:
-	var cfg: Dictionary = ICONS[kind]
+func _render_icon(kind: String, biome: String, prefab_path: String, body: AABB) -> void:
+	var cfg := _cfg(body, true)
 	var sv := SubViewport.new()
 	sv.size = Vector2i(512, 512)
 	sv.transparent_bg = true
@@ -203,7 +249,7 @@ func _render_icon(kind: String, biome: String, prefab_path: String) -> void:
 	var icam := Camera3D.new()
 	icam.fov = float(cfg["fov"])
 	icam.near = 0.05
-	icam.far = 100.0
+	icam.far = 200.0
 	var tgt: Vector3 = cfg["target"]
 	var yaw := deg_to_rad(float(cfg["yaw"]))
 	var pitch := deg_to_rad(float(cfg["pitch"]))
@@ -215,12 +261,13 @@ func _render_icon(kind: String, biome: String, prefab_path: String) -> void:
 	await process_frame
 	var sk := inst.get_node_or_null("Rig/Skeleton3D") as Skeleton3D
 	var ap := inst.get_node_or_null("AnimationPlayer") as AnimationPlayer
-	_pose(ap, sk, String(cfg["anim"]), float(cfg["time"]))
+	var anim := _anim_name(ap, "glide", "idle")
+	_pose(ap, sk, anim, 0.0)
 	for i in 6:
 		await process_frame
 	await RenderingServer.frame_post_draw
 	var img: Image = sv.get_texture().get_image()
-	img.save_png("res://SurvivalAnimals/%s/Icons/icon_%s.png" % [biome, kind])
+	img.save_png("%s/%s/Icons/icon_%s.png" % [ROOT, biome, kind])
 	print("icon ", kind, " ", img.get_size())
 	sv.queue_free()
 	await process_frame

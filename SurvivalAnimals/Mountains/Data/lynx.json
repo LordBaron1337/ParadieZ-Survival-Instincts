@@ -1,0 +1,69 @@
+{
+  "activity": "day_night",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "flee",
+    "idle",
+    "run",
+    "sleep",
+    "take_damage",
+    "walk"
+  ],
+  "animations_path": "res://SurvivalAnimals/Mountains/Animations/lynx_anims.res",
+  "behavior": "aggressive",
+  "biome": "Mountains",
+  "damage": 20.0,
+  "detect_range": 28.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "raw_meat",
+      "max": 3,
+      "min": 2
+    },
+    {
+      "chance": 0.95,
+      "item": "fur_pelt",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.7,
+      "item": "bone",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.4,
+      "item": "fang",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.5,
+      "item": "claw",
+      "max": 2,
+      "min": 1
+    }
+  ],
+  "group_size": [
+    1.0,
+    1.0
+  ],
+  "health": 70.0,
+  "icon": "res://SurvivalAnimals/Mountains/Icons/icon_lynx.png",
+  "id": "lynx",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Mountains/Models/lynx_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Mountains/Models/lynx_mesh_lod1.res",
+  "name": "Lynx",
+  "prefab": "res://SurvivalAnimals/Mountains/Prefabs/lynx.tscn",
+  "run_speed": 9.0,
+  "spawn_rate_per_min": 0.12,
+  "walk_speed": 2.0
+}

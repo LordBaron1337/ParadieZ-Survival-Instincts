@@ -1,0 +1,71 @@
+{
+  "activity": "day",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "fly",
+    "glide",
+    "idle",
+    "sleep",
+    "take_damage"
+  ],
+  "animations_path": "res://SurvivalAnimals/Red_Canyon/Animations/vulture_anims.res",
+  "behavior": "neutral",
+  "biome": "Red_Canyon",
+  "damage": 12.0,
+  "detect_range": 40.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "poultry_meat",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 1.0,
+      "item": "feathers",
+      "max": 6,
+      "min": 3
+    },
+    {
+      "chance": 0.8,
+      "item": "bone",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.45,
+      "item": "talon",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.3,
+      "item": "beak",
+      "max": 1,
+      "min": 1
+    }
+  ],
+  "flying": true,
+  "group_size": [
+    1.0,
+    2.0
+  ],
+  "health": 38.0,
+  "hover_height": 10.0,
+  "icon": "res://SurvivalAnimals/Red_Canyon/Icons/icon_vulture.png",
+  "id": "vulture",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Red_Canyon/Models/vulture_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Red_Canyon/Models/vulture_mesh_lod1.res",
+  "name": "Vulture",
+  "prefab": "res://SurvivalAnimals/Red_Canyon/Prefabs/vulture.tscn",
+  "retaliate": true,
+  "run_speed": 9.0,
+  "spawn_rate_per_min": 0.12,
+  "walk_speed": 1.0
+}

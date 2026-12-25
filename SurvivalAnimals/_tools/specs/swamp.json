@@ -1,0 +1,48 @@
+{
+"biome": "Swamp",
+"animals": [
+{"id": "crocodile", "name": "Crocodile", "builder": "quad", "behavior": "aggressive", "health": 150, "damage": 34,
+ "walk_speed": 1.5, "run_speed": 6.0, "detect_range": 22, "activity": "day_night", "group_size": [1, 1], "spawn_rate_per_min": 0.08,
+ "drops": [["raw_meat", 4, 6, 1.0], ["hide", 1, 2, 0.8], ["reptile_scale", 3, 6, 1.0], ["bone", 2, 3, 0.8], ["fang", 1, 3, 0.6], ["fat", 1, 2, 0.4]],
+ "shape": {"length": 1.55, "depth": 0.40, "thick": 1.0, "leg": 0.16, "leg_gap": 0.30, "head": 0.26, "neck": 0.10, "neck_pitch": 6,
+   "snout": 0.50, "snout_w": 1.5, "ear": "none", "tail": "whip", "tail_len": 0.95, "foot": "claw", "attack": "bite",
+   "walk_amp": 24, "walk_dur": 0.9, "run_dur": 0.5, "run_power": 0.8, "flee_dur": 0.45},
+ "cells": [
+  ["coat", [78, 88, 60], "reptile"], ["back", [62, 70, 48], "reptile"], ["belly", [132, 134, 104], "reptile"],
+  ["nose", [46, 44, 32], "skin"], ["eye", [28, 24, 16], "skin"], ["eye_ring", [196, 168, 76], "skin"],
+  ["ear_in", [78, 88, 60], "reptile"], ["ear_out", [78, 88, 60], "reptile"], ["leg", [70, 80, 54], "reptile"],
+  ["hoof", [58, 58, 42], "skin"], ["paw", [66, 74, 52], "reptile"]]},
+{"id": "frog", "name": "Frog", "builder": "frog", "behavior": "passive", "health": 8, "damage": 2,
+ "walk_speed": 0.8, "run_speed": 3.5, "detect_range": 10, "activity": "day_night", "group_size": [1, 3], "spawn_rate_per_min": 0.4,
+ "drops": [["raw_meat", 1, 1, 1.0], ["venom_gland", 1, 1, 0.15], ["bone", 1, 1, 0.3], ["fat", 1, 1, 0.15]],
+ "shape": {"size": 0.17},
+ "cells": [
+  ["coat", [96, 118, 66], "skin"], ["back", [78, 100, 54], "skin"], ["belly", [176, 174, 126], "skin"],
+  ["eye", [24, 20, 14], "skin"], ["eye_ring", [204, 178, 72], "skin"], ["paw", [110, 122, 78], "skin"]]},
+{"id": "turtle", "name": "Turtle", "builder": "turtle", "behavior": "passive", "health": 40, "damage": 3,
+ "walk_speed": 0.6, "run_speed": 1.6, "detect_range": 12, "activity": "day", "group_size": [1, 2], "spawn_rate_per_min": 0.3,
+ "drops": [["raw_meat", 1, 2, 1.0], ["shell", 1, 1, 1.0], ["bone", 1, 2, 0.6], ["fat", 1, 1, 0.2]],
+ "shape": {"size": 0.34},
+ "cells": [
+  ["shell", [98, 82, 58], "reptile"], ["shell_rim", [134, 116, 88], "reptile"], ["shell_light", [120, 102, 74], "reptile"],
+  ["belly", [190, 174, 144], "reptile"], ["skin", [110, 112, 88], "reptile"], ["beak", [72, 66, 52], "skin"],
+  ["eye", [24, 20, 14], "skin"], ["paw", [100, 98, 78], "skin"]]},
+{"id": "heron", "name": "Heron", "builder": "bird", "behavior": "neutral", "health": 26, "damage": 8,
+ "walk_speed": 1.4, "run_speed": 6.0, "detect_range": 24, "activity": "day", "group_size": [1, 1], "spawn_rate_per_min": 0.25,
+ "drops": [["poultry_meat", 1, 2, 1.0], ["feathers", 2, 4, 1.0], ["bone", 1, 1, 0.6], ["beak", 1, 1, 0.3], ["talon", 1, 1, 0.2]],
+ "shape": {"length": 0.55, "depth": 0.24, "leg": 0.55, "head": 0.09, "neck": 0.38, "wing": 0.55, "tail_len": 0.16,
+   "beak": "straight", "beak_len": 0.26, "beak_w": 0.8, "peck": 42, "foot_tuck": 10, "flap": 40, "fingers": 4},
+ "cells": [
+  ["back", [144, 152, 156], "feather"], ["chest", [222, 222, 214], "feather", "streaks"], ["head", [184, 190, 190], "feather"],
+  ["beak", [200, 168, 86], "skin"], ["beak_tip", [60, 54, 44], "skin"], ["talon", [96, 92, 84], "skin"],
+  ["eye", [28, 22, 16], "skin"], ["eye_ring", [206, 178, 88], "skin"], ["tail_rufous", [134, 142, 148], "feather"],
+  ["wing", [136, 144, 150], "feather"], ["wing_tip", [64, 68, 72], "feather"], ["tail_band", [70, 74, 78], "feather"]]},
+{"id": "water_snake", "name": "Water Snake", "builder": "snake", "behavior": "neutral", "health": 24, "damage": 10,
+ "walk_speed": 1.8, "run_speed": 4.5, "detect_range": 14, "activity": "day_night", "group_size": [1, 1], "spawn_rate_per_min": 0.24,
+ "drops": [["raw_meat", 1, 2, 1.0], ["reptile_scale", 2, 4, 1.0], ["bone", 1, 1, 0.6], ["venom_gland", 1, 1, 0.3], ["fat", 1, 1, 0.2]],
+ "shape": {"length": 1.0, "radius": 0.045, "segments": 9},
+ "cells": [
+  ["coat", [106, 118, 78], "reptile"], ["band", [78, 88, 58], "reptile"], ["head", [98, 110, 72], "reptile"],
+  ["eye", [26, 22, 14], "skin"], ["tongue", [180, 88, 88], "skin"]]}
+]
+}

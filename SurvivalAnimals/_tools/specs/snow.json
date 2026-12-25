@@ -15,8 +15,8 @@
 {"id": "reindeer", "name": "Reindeer", "builder": "quad", "behavior": "neutral", "health": 95, "damage": 14,
  "walk_speed": 2.2, "run_speed": 8.5, "detect_range": 24, "activity": "day", "group_size": [2, 5], "spawn_rate_per_min": 0.1,
  "drops": [["raw_meat", 3, 5, 1.0], ["hide", 1, 2, 1.0], ["fur_pelt", 1, 1, 0.5], ["bone", 1, 2, 0.7], ["antler", 1, 1, 0.45], ["fat", 1, 2, 0.4]],
- "shape": {"length": 1.15, "depth": 0.52, "thick": 0.8, "leg": 0.60, "head": 0.22, "neck": 0.38, "neck_pitch": 45,
-   "ear": "deer", "ear_size": 1.0, "horn": "reindeer", "horn_size": 1.1, "mane": true, "tail": "stub", "tail_len": 0.12, "foot": "hoof", "attack": "butt",
+ "shape": {"length": 1.15, "depth": 0.52, "thick": 0.8, "leg": 0.60, "leg_thick": 0.6, "head": 0.22, "neck": 0.38, "neck_pitch": 45,
+   "ear": "deer", "ear_size": 1.0, "horn": "reindeer", "horn_size": 0.5, "mane": true, "tail": "stub", "tail_len": 0.12, "foot": "hoof", "attack": "butt",
    "walk_amp": 22, "walk_dur": 1.0, "run_dur": 0.45, "run_power": 0.95, "flee_dur": 0.38},
  "cells": [
   ["coat", [116, 96, 76], "fur"], ["back", [94, 76, 60], "fur"], ["belly", [196, 184, 166], "fur"],

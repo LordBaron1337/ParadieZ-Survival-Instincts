@@ -26,7 +26,7 @@
 {"id": "horse", "name": "Wild Horse", "builder": "quad", "behavior": "neutral", "health": 110, "damage": 16,
  "walk_speed": 2.6, "run_speed": 11.0, "detect_range": 28, "activity": "day", "group_size": [2, 5], "spawn_rate_per_min": 0.1,
  "drops": [["raw_meat", 4, 6, 1.0], ["hide", 2, 3, 1.0], ["bone", 2, 3, 0.8], ["fat", 1, 2, 0.4]],
- "shape": {"length": 1.45, "depth": 0.58, "thick": 0.70, "leg": 0.80, "leg_gap": 0.20, "head": 0.24, "neck": 0.55, "neck_pitch": 55,
+ "shape": {"length": 1.45, "depth": 0.58, "thick": 0.70, "leg": 0.80, "leg_gap": 0.20, "leg_thick": 0.6, "head": 0.24, "neck": 0.55, "neck_pitch": 55,
    "ear": "pointy", "ear_size": 0.9, "mane": true, "tail": "whip", "tail_len": 0.55, "foot": "hoof", "attack": "butt",
    "walk_amp": 22, "walk_dur": 1.0, "run_dur": 0.42, "run_power": 1.0, "flee_dur": 0.36},
  "cells": [
@@ -37,8 +37,8 @@
 {"id": "cow", "name": "Cow", "builder": "quad", "behavior": "passive", "health": 100, "damage": 10,
  "walk_speed": 1.4, "run_speed": 5.0, "detect_range": 16, "activity": "day", "group_size": [1, 3], "spawn_rate_per_min": 0.12,
  "drops": [["raw_meat", 5, 7, 1.0], ["hide", 2, 3, 1.0], ["bone", 2, 3, 0.8], ["fat", 1, 2, 0.5]],
- "shape": {"length": 1.35, "depth": 0.62, "thick": 0.95, "leg": 0.62, "leg_gap": 0.24, "head": 0.26, "neck": 0.35, "neck_pitch": 35,
-   "ear": "round", "ear_size": 0.8, "horn": "cow", "horn_size": 0.7, "tail": "whip", "tail_len": 0.50, "foot": "hoof", "attack": "butt",
+ "shape": {"length": 1.35, "depth": 0.62, "thick": 0.95, "leg": 0.62, "leg_gap": 0.24, "leg_thick": 0.6, "head": 0.26, "neck": 0.35, "neck_pitch": 35,
+   "ear": "round", "ear_size": 0.8, "horn": "cow", "horn_size": 0.35, "tail": "whip", "tail_len": 0.50, "foot": "hoof", "attack": "butt",
    "walk_amp": 16, "walk_dur": 1.25, "run_dur": 0.6, "run_power": 0.7, "flee_dur": 0.5},
  "cells": [
   ["coat", [156, 126, 96], "fur"], ["back", [112, 84, 60], "fur"], ["belly", [202, 184, 158], "fur"],
@@ -58,8 +58,8 @@
 {"id": "goat", "name": "Goat", "builder": "quad", "behavior": "neutral", "health": 50, "damage": 10,
  "walk_speed": 1.6, "run_speed": 6.5, "detect_range": 18, "activity": "day", "group_size": [1, 3], "spawn_rate_per_min": 0.22,
  "drops": [["raw_meat", 2, 3, 1.0], ["hide", 1, 1, 0.8], ["bone", 1, 2, 0.6], ["horn", 1, 1, 0.35], ["fat", 1, 1, 0.3]],
- "shape": {"length": 0.85, "depth": 0.36, "thick": 0.75, "leg": 0.40, "head": 0.15, "neck": 0.24, "neck_pitch": 50,
-   "ear": "pointy", "ear_size": 1.1, "horn": "spike", "horn_size": 0.8, "tail": "stub", "tail_len": 0.10, "foot": "hoof", "attack": "butt",
+ "shape": {"length": 0.85, "depth": 0.36, "thick": 0.75, "leg": 0.40, "leg_thick": 0.7, "head": 0.15, "neck": 0.24, "neck_pitch": 50,
+   "ear": "pointy", "ear_size": 1.1, "horn": "spike", "horn_size": 0.4, "tail": "stub", "tail_len": 0.10, "foot": "hoof", "attack": "butt",
    "walk_amp": 20, "walk_dur": 0.95, "run_dur": 0.46, "run_power": 0.9, "flee_dur": 0.38},
  "cells": [
   ["coat", [152, 136, 112], "fur"], ["back", [128, 112, 90], "fur"], ["belly", [196, 184, 160], "fur"],

@@ -1,0 +1,64 @@
+{
+  "activity": "day_night",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "flee",
+    "idle",
+    "run",
+    "sleep",
+    "take_damage",
+    "walk"
+  ],
+  "animations_path": "res://SurvivalAnimals/Swamp/Animations/frog_anims.res",
+  "behavior": "passive",
+  "biome": "Swamp",
+  "damage": 2.0,
+  "detect_range": 10.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "raw_meat",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.15,
+      "item": "venom_gland",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.3,
+      "item": "bone",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.15,
+      "item": "fat",
+      "max": 1,
+      "min": 1
+    }
+  ],
+  "flee_at_health": 0.5,
+  "group_size": [
+    1.0,
+    3.0
+  ],
+  "health": 8.0,
+  "icon": "res://SurvivalAnimals/Swamp/Icons/icon_frog.png",
+  "id": "frog",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Swamp/Models/frog_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Swamp/Models/frog_mesh_lod1.res",
+  "name": "Frog",
+  "prefab": "res://SurvivalAnimals/Swamp/Prefabs/frog.tscn",
+  "run_speed": 3.5,
+  "spawn_rate_per_min": 0.4,
+  "walk_speed": 0.8
+}

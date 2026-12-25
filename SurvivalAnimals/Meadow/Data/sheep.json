@@ -1,0 +1,70 @@
+{
+  "activity": "day",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "flee",
+    "idle",
+    "run",
+    "sleep",
+    "take_damage",
+    "walk"
+  ],
+  "animations_path": "res://SurvivalAnimals/Meadow/Animations/sheep_anims.res",
+  "behavior": "passive",
+  "biome": "Meadow",
+  "damage": 4.0,
+  "detect_range": 14.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "raw_meat",
+      "max": 3,
+      "min": 2
+    },
+    {
+      "chance": 1.0,
+      "item": "wool_tuft",
+      "max": 4,
+      "min": 2
+    },
+    {
+      "chance": 0.5,
+      "item": "hide",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.6,
+      "item": "bone",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.3,
+      "item": "fat",
+      "max": 1,
+      "min": 1
+    }
+  ],
+  "flee_at_health": 0.5,
+  "group_size": [
+    2.0,
+    5.0
+  ],
+  "health": 55.0,
+  "icon": "res://SurvivalAnimals/Meadow/Icons/icon_sheep.png",
+  "id": "sheep",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Meadow/Models/sheep_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Meadow/Models/sheep_mesh_lod1.res",
+  "name": "Sheep",
+  "prefab": "res://SurvivalAnimals/Meadow/Prefabs/sheep.tscn",
+  "run_speed": 4.5,
+  "spawn_rate_per_min": 0.2,
+  "walk_speed": 1.2
+}

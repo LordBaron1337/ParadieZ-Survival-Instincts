@@ -1,0 +1,70 @@
+{
+  "activity": "day",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "flee",
+    "idle",
+    "run",
+    "sleep",
+    "take_damage",
+    "walk"
+  ],
+  "animations_path": "res://SurvivalAnimals/Mountains/Animations/ibex_anims.res",
+  "behavior": "neutral",
+  "biome": "Mountains",
+  "damage": 16.0,
+  "detect_range": 22.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "raw_meat",
+      "max": 4,
+      "min": 2
+    },
+    {
+      "chance": 0.9,
+      "item": "hide",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.7,
+      "item": "bone",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.5,
+      "item": "horn",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.3,
+      "item": "fat",
+      "max": 1,
+      "min": 1
+    }
+  ],
+  "group_size": [
+    1.0,
+    3.0
+  ],
+  "health": 75.0,
+  "icon": "res://SurvivalAnimals/Mountains/Icons/icon_ibex.png",
+  "id": "ibex",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Mountains/Models/ibex_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Mountains/Models/ibex_mesh_lod1.res",
+  "name": "Ibex",
+  "prefab": "res://SurvivalAnimals/Mountains/Prefabs/ibex.tscn",
+  "retaliate": true,
+  "run_speed": 7.5,
+  "spawn_rate_per_min": 0.15,
+  "walk_speed": 1.8
+}

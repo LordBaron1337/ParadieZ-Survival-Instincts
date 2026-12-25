@@ -4,8 +4,8 @@
 {"id": "mountain_goat", "name": "Mountain Goat", "builder": "quad", "behavior": "neutral", "health": 60, "damage": 12,
  "walk_speed": 1.5, "run_speed": 6.0, "detect_range": 20, "activity": "day", "group_size": [1, 3], "spawn_rate_per_min": 0.18,
  "drops": [["raw_meat", 2, 3, 1.0], ["hide", 1, 2, 0.9], ["bone", 1, 2, 0.6], ["horn", 1, 1, 0.4], ["fat", 1, 1, 0.3]],
- "shape": {"length": 1.0, "depth": 0.44, "thick": 0.90, "leg": 0.44, "head": 0.18, "neck": 0.25, "neck_pitch": 42,
-   "ear": "pointy", "ear_size": 1.0, "horn": "curved", "horn_size": 0.9, "tail": "stub", "tail_len": 0.10, "foot": "hoof", "attack": "butt",
+ "shape": {"length": 1.0, "depth": 0.44, "thick": 0.90, "leg": 0.44, "leg_thick": 0.7, "head": 0.18, "neck": 0.25, "neck_pitch": 42,
+   "ear": "pointy", "ear_size": 1.0, "horn": "curved", "horn_size": 0.45, "tail": "stub", "tail_len": 0.10, "foot": "hoof", "attack": "butt",
    "walk_amp": 18, "walk_dur": 1.0, "run_dur": 0.48, "run_power": 0.9, "flee_dur": 0.4},
  "cells": [
   ["coat", [224, 220, 210], "fur"], ["back", [198, 194, 184], "fur"], ["belly", [238, 234, 226], "fur"],
@@ -15,8 +15,8 @@
 {"id": "ibex", "name": "Ibex", "builder": "quad", "behavior": "neutral", "health": 75, "damage": 16,
  "walk_speed": 1.8, "run_speed": 7.5, "detect_range": 22, "activity": "day", "group_size": [1, 3], "spawn_rate_per_min": 0.15,
  "drops": [["raw_meat", 2, 4, 1.0], ["hide", 1, 2, 0.9], ["bone", 1, 2, 0.7], ["horn", 1, 2, 0.5], ["fat", 1, 1, 0.3]],
- "shape": {"length": 1.1, "depth": 0.48, "thick": 0.8, "leg": 0.50, "head": 0.19, "neck": 0.28, "neck_pitch": 45,
-   "ear": "pointy", "ear_size": 1.0, "horn": "curved", "horn_size": 1.5, "tail": "stub", "tail_len": 0.10, "foot": "hoof", "attack": "butt",
+ "shape": {"length": 1.1, "depth": 0.48, "thick": 0.8, "leg": 0.50, "leg_thick": 0.7, "head": 0.19, "neck": 0.28, "neck_pitch": 45,
+   "ear": "pointy", "ear_size": 1.0, "horn": "curved", "horn_size": 0.55, "tail": "stub", "tail_len": 0.10, "foot": "hoof", "attack": "butt",
    "walk_amp": 19, "walk_dur": 0.95, "run_dur": 0.46, "run_power": 0.95, "flee_dur": 0.38},
  "cells": [
   ["coat", [134, 116, 92], "fur"], ["back", [112, 94, 72], "fur"], ["belly", [190, 178, 156], "fur"],

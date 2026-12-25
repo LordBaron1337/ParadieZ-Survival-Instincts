@@ -1,0 +1,192 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://SurvivalAnimals/Core/animal_base.gd" id="1_65jr3"]
+[ext_resource type="ArrayMesh" path="res://SurvivalAnimals/Swamp/Models/frog_mesh.res" id="2_47o2r"]
+[ext_resource type="ArrayMesh" path="res://SurvivalAnimals/Swamp/Models/frog_mesh_lod1.res" id="3_kquyr"]
+[ext_resource type="AnimationLibrary" path="res://SurvivalAnimals/Swamp/Animations/frog_anims.res" id="4_0uj4y"]
+
+[sub_resource type="Skin" id="Skin_3l30e"]
+bind_count = 13
+bind/0/name = &""
+bind/0/bone = 0
+bind/0/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+bind/1/name = &""
+bind/1/bone = 1
+bind/1/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1054, -0.02)
+bind/2/name = &""
+bind/2/bone = 2
+bind/2/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1139, 0.0935)
+bind/3/name = &""
+bind/3/bone = 3
+bind/3/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0935, -0.0969, 0.051)
+bind/4/name = &""
+bind/4/bone = 4
+bind/4/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.102, -0.02, 0.0765)
+bind/5/name = &""
+bind/5/bone = 5
+bind/5/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0935, -0.102, -0.0374)
+bind/6/name = &""
+bind/6/bone = 6
+bind/6/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1615, -0.05797, -0.0714)
+bind/7/name = &""
+bind/7/bone = 7
+bind/7/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1615, -0.02, -0.0204)
+bind/8/name = &""
+bind/8/bone = 8
+bind/8/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0935, -0.0969, 0.051)
+bind/9/name = &""
+bind/9/bone = 9
+bind/9/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.102, -0.02, 0.0765)
+bind/10/name = &""
+bind/10/bone = 10
+bind/10/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0935, -0.102, -0.0374)
+bind/11/name = &""
+bind/11/bone = 11
+bind/11/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1615, -0.05797, -0.0714)
+bind/12/name = &""
+bind/12/bone = 12
+bind/12/pose = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1615, -0.02, -0.0204)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xb0h1"]
+radius = 0.13472812
+height = 0.26945624
+
+[node name="Frog" type="CharacterBody3D" unique_id=868249659]
+script = ExtResource("1_65jr3")
+metadata/animal_id = "frog"
+metadata/biome = "Swamp"
+metadata/data_path = "res://SurvivalAnimals/Swamp/Data/frog.json"
+
+[node name="Rig" type="Node3D" parent="." unique_id=1779959697]
+
+[node name="Skeleton3D" type="Skeleton3D" parent="Rig" unique_id=274391416]
+bones/0/name = "Root"
+bones/0/parent = -1
+bones/0/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+bones/0/enabled = true
+bones/0/position = Vector3(0, 0, 0)
+bones/0/rotation = Quaternion(0, 0, 0, 1)
+bones/0/scale = Vector3(1, 1, 1)
+bones/0/skin_scale = Vector3(1, 1, 1)
+bones/1/name = "Body"
+bones/1/parent = 0
+bones/1/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1054, 0.02)
+bones/1/enabled = true
+bones/1/position = Vector3(0, 0.1054, 0.02)
+bones/1/rotation = Quaternion(0, 0, 0, 1)
+bones/1/scale = Vector3(1, 1, 1)
+bones/1/skin_scale = Vector3(1, 1, 1)
+bones/2/name = "Head"
+bones/2/parent = 1
+bones/2/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008499995, -0.1135)
+bones/2/enabled = true
+bones/2/position = Vector3(0, 0.008499995, -0.1135)
+bones/2/rotation = Quaternion(0, 0, 0, 1)
+bones/2/scale = Vector3(1, 1, 1)
+bones/2/skin_scale = Vector3(1, 1, 1)
+bones/3/name = "LegFL_Up"
+bones/3/parent = 1
+bones/3/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0935, -0.008500002, -0.070999995)
+bones/3/enabled = true
+bones/3/position = Vector3(0.0935, -0.008500002, -0.070999995)
+bones/3/rotation = Quaternion(0, 0, 0, 1)
+bones/3/scale = Vector3(1, 1, 1)
+bones/3/skin_scale = Vector3(1, 1, 1)
+bones/4/name = "LegFL_Lo"
+bones/4/parent = 3
+bones/4/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008499995, -0.076900005, -0.0255)
+bones/4/enabled = true
+bones/4/position = Vector3(0.008499995, -0.076900005, -0.0255)
+bones/4/rotation = Quaternion(0, 0, 0, 1)
+bones/4/scale = Vector3(1, 1, 1)
+bones/4/skin_scale = Vector3(1, 1, 1)
+bones/5/name = "LegBL_Up"
+bones/5/parent = 1
+bones/5/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0935, -0.0034000054, 0.0174)
+bones/5/enabled = true
+bones/5/position = Vector3(0.0935, -0.0034000054, 0.0174)
+bones/5/rotation = Quaternion(0, 0, 0, 1)
+bones/5/scale = Vector3(1, 1, 1)
+bones/5/skin_scale = Vector3(1, 1, 1)
+bones/6/name = "LegBL_Lo"
+bones/6/parent = 5
+bones/6/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.068, -0.04403, 0.034)
+bones/6/enabled = true
+bones/6/position = Vector3(0.068, -0.04403, 0.034)
+bones/6/rotation = Quaternion(0, 0, 0, 1)
+bones/6/scale = Vector3(1, 1, 1)
+bones/6/skin_scale = Vector3(1, 1, 1)
+bones/7/name = "LegBL_Hf"
+bones/7/parent = 6
+bones/7/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03797, -0.051)
+bones/7/enabled = true
+bones/7/position = Vector3(0, -0.03797, -0.051)
+bones/7/rotation = Quaternion(0, 0, 0, 1)
+bones/7/scale = Vector3(1, 1, 1)
+bones/7/skin_scale = Vector3(1, 1, 1)
+bones/8/name = "LegFR_Up"
+bones/8/parent = 1
+bones/8/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0935, -0.008500002, -0.070999995)
+bones/8/enabled = true
+bones/8/position = Vector3(-0.0935, -0.008500002, -0.070999995)
+bones/8/rotation = Quaternion(0, 0, 0, 1)
+bones/8/scale = Vector3(1, 1, 1)
+bones/8/skin_scale = Vector3(1, 1, 1)
+bones/9/name = "LegFR_Lo"
+bones/9/parent = 8
+bones/9/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.008499995, -0.076900005, -0.0255)
+bones/9/enabled = true
+bones/9/position = Vector3(-0.008499995, -0.076900005, -0.0255)
+bones/9/rotation = Quaternion(0, 0, 0, 1)
+bones/9/scale = Vector3(1, 1, 1)
+bones/9/skin_scale = Vector3(1, 1, 1)
+bones/10/name = "LegBR_Up"
+bones/10/parent = 1
+bones/10/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0935, -0.0034000054, 0.0174)
+bones/10/enabled = true
+bones/10/position = Vector3(-0.0935, -0.0034000054, 0.0174)
+bones/10/rotation = Quaternion(0, 0, 0, 1)
+bones/10/scale = Vector3(1, 1, 1)
+bones/10/skin_scale = Vector3(1, 1, 1)
+bones/11/name = "LegBR_Lo"
+bones/11/parent = 10
+bones/11/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.068, -0.04403, 0.034)
+bones/11/enabled = true
+bones/11/position = Vector3(-0.068, -0.04403, 0.034)
+bones/11/rotation = Quaternion(0, 0, 0, 1)
+bones/11/scale = Vector3(1, 1, 1)
+bones/11/skin_scale = Vector3(1, 1, 1)
+bones/12/name = "LegBR_Hf"
+bones/12/parent = 11
+bones/12/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03797, -0.051)
+bones/12/enabled = true
+bones/12/position = Vector3(0, -0.03797, -0.051)
+bones/12/rotation = Quaternion(0, 0, 0, 1)
+bones/12/scale = Vector3(1, 1, 1)
+bones/12/skin_scale = Vector3(1, 1, 1)
+
+[node name="Body" type="MeshInstance3D" parent="Rig/Skeleton3D" unique_id=57069818]
+custom_aabb = AABB(-0.59246874, -0.39900002, -0.57, 1.1849375, 0.99450004, 1.1294)
+visibility_range_end = 26.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("2_47o2r")
+skin = SubResource("Skin_3l30e")
+skeleton = NodePath("..")
+
+[node name="BodyLOD1" type="MeshInstance3D" parent="Rig/Skeleton3D" unique_id=779689224]
+cast_shadow = 0
+custom_aabb = AABB(-0.59246874, -0.39900002, -0.57, 1.1849375, 0.99450004, 1.1294)
+visibility_range_begin = 26.0
+visibility_range_end = 70.0
+visibility_range_fade_mode = 1
+mesh = ExtResource("3_kquyr")
+skin = SubResource("Skin_3l30e")
+skeleton = NodePath("..")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1376449578]
+libraries/ = ExtResource("4_0uj4y")
+autoplay = &"idle"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1431724055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09825, -0.17)
+shape = SubResource("CapsuleShape3D_xb0h1")

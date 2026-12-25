@@ -127,9 +127,8 @@ instances, player moved 12.5 m on the terrain collider and stayed on the floor, 
 
 ## 8. Known limitations / next steps
 
-* Waterfall curtains on the steep chasm falls (Tarn Falls, Gorge) clip the rock walls at close
-  range; the spray particle billboard is visible as a flat disc up close. Needs a dedicated art pass
-  (curved curtain fitted to the channel + softer spray sprite).
+* Waterfall curtains now follow terrain; remaining spray uses layered particles. If the 40/24-particle
+  spray is still too heavy on low-end GPUs, reduce `amount` in `water_builder.gd::_fall()`.
 * The foliage meshes are the project's stylized FBX assets; they have one LOD each in the scatter
   (auto-LOD is generated for trees/rocks/cliffs), no impostor billboards.
 * Volumetric fog + SDFGI + SSR are enabled, as before; on low-end GPUs reduce
@@ -139,3 +138,49 @@ instances, player moved 12.5 m on the terrain collider and stayed on the floor, 
   the swamp.
 * `Assets/Trees`, `Assets/Rocks`, `Assets/Vegetation` GLBs are untextured, material-less meshes and
   are still unused.
+
+## 9. Performance and visual polish pass (Dec 2026)
+
+### Waterfalls
+* `water_builder.gd::_fall()` now samples `World/Data/height.f32` and fits both the top and bottom
+  edges of each curtain to the real terrain, with a 12 m downstream run. Curtain vertices are clamped
+  above the terrain, so Tarn Falls and the Gorge falls no longer clip or float at the banks.
+* The flat disc spray was replaced with layered effects: 40-particle fast spray, 24-particle soft
+  volumetric mist, a foam patch and 5 wet-rock spheres at the base. Effects are unshaded billboards
+  with small particle counts.
+* `waterfall.gdshader` unchanged; `water.gdshader` improved (depth colour, shoreline foam, cascade
+  white water, fresnel, subtle vertex swell).
+
+### Vegetation materials
+* `World/Tools/polish_foliage_materials.gd` polishes all 47 baked mesh scenes in place: solid parts
+  get roughness/normal/anisotropic filtering; leaf-like surfaces use `World/Shaders/foliage.gdshader`
+  with albedo, normal, backlight translucency and wind sway. FBX geometry is unchanged.
+
+### Scatter tuning
+* `World/Tools/build_scatter.gd`: chunk sizes adjusted (grass 512, plants 256, pebbles 256, etc.),
+  visibility ranges trimmed 8-28% for the densest small-prop layers, shadows disabled for small props,
+  and LOD generation extended to bushes, boulders, cliffs, deadwood and shore rocks.
+* Instance count unchanged: 20 scatter nodes, 373 093 multimesh instances.
+
+### Measured performance (headless real-scene probe, 1280x720, same views)
+
+| View | Before FPS | After FPS | Before draw calls | After draw calls | Before process ms | After process ms |
+|---|---:|---:|---:|---:|---:|---:|
+| 01_meadow_camp | 38.3 | 58.0 | 670 | 621 | 60.0 | 26.3 |
+| 02_dense_forest | 24.2 | 45.6 | 467 | 414 | 60.1 | 24.9 |
+| 04_lake_mirror | 17.7 | 53.8 | 976 | 947 | 63.4 | 31.4 |
+| 05_river_gorge | 65.1 | 111.4 | 451 | 461 | 30.8 | 20.2 |
+| 06_swamp_mire | 50.9 | 54.0 | 210 | 189 | 34.9 | 24.1 |
+| 07_mountains | 34.4 | 130.0 | 400 | 392 | 33.6 | 18.3 |
+| 09_coast_wreck | 44.9 | 62.1 | 337 | 279 | 33.2 | 22.2 |
+| 11_canyon | 54.5 | 107.0 | 541 | 530 | 30.0 | 17.0 |
+
+Video memory stayed about 1950 MB; static memory about 625 MB. Primitive counts were essentially
+unchanged (dense forest 127.2M -> 125.5M). Before/after screenshots are in
+`World/Screenshots/before/` and `World/Screenshots/`.
+
+### Validation
+* `main.tscn` loads with no script errors; Proton Scatter reports 20 nodes and 373 093 instances.
+* `world_probe.tscn` completed: 12 screenshots saved, player moved 12.5 m on the terrain collider and
+  stayed on the floor.
+* Performance probe outputs: `World/Perf/baseline.json` and `World/Perf/after.json`.
