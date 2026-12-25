@@ -1,4 +1,3 @@
-@tool
 extends Node3D
 
 const WaterBuilder := preload("res://World/Scripts/water_builder.gd")
@@ -14,9 +13,6 @@ const HEIGHT_PATH := "res://World/Data/height.f32"
 
 
 func _ready() -> void:
-	# In the editor, build once so water/landmarks show in the 3D preview.
-	if Engine.is_editor_hint() and has_node("Water"):
-		return
 	if not FileAccess.file_exists(META_PATH):
 		push_warning("World data missing: " + META_PATH)
 		return
@@ -35,7 +31,7 @@ func _ready() -> void:
 
 	WaterBuilder.build(self, m)
 	LandmarkBuilder.build(self, m)
-	CaveBuilder.build(self, m)
+	# Caves disabled: mesh caves do not fit Terrain3D heightmap terrain.
 	BorderBuilder.build(self, m)
 	# Vegetation and environmental scatter is the WorldScatter child (Proton Scatter).
 	_apply_atmosphere()
