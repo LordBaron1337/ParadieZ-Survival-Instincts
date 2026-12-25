@@ -21,6 +21,8 @@ const FIRE_Y := 0.84
 @onready var btn_quit: Button = %BtnQuit
 
 var btn_settings: Button
+var btn_save: Button
+var _status_label: Label
 var _settings: Control
 var _tabs: TabContainer
 var _tween: Tween
@@ -51,6 +53,25 @@ func _ready() -> void:
 		var holder := btn_resume.get_parent()
 		holder.add_child(btn_settings)
 		holder.move_child(btn_settings, btn_resume.get_index() + 1)
+
+	btn_save = Button.new()
+	btn_save.name = "BtnSave"
+	btn_save.text = "SAVE GAME"
+	btn_save.theme_type_variation = btn_resume.theme_type_variation
+	btn_save.alignment = btn_resume.alignment
+	btn_save.size_flags_horizontal = btn_resume.size_flags_horizontal
+	var save_holder := btn_resume.get_parent()
+	save_holder.add_child(btn_save)
+	save_holder.move_child(btn_save, btn_resume.get_index() + 1)
+	btn_save.pressed.connect(_on_save_pressed)
+
+	_status_label = Label.new()
+	_status_label.name = "SaveStatus"
+	_status_label.text = ""
+	_status_label.add_theme_font_size_override("font_size", 13)
+	_status_label.add_theme_color_override("font_color", COL_MOSS)
+	save_holder.add_child(_status_label)
+	save_holder.move_child(_status_label, btn_save.get_index() + 1)
 
 	_style_menu()
 	_build_backdrop()
@@ -103,6 +124,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func open() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_save_game()
+	if _status_label != null:
+		_status_label.text = ""
 
 	subtitle.text = "SAFE FOR NOW  •  %s" % str(GameSettings.player_name).to_upper()
 	margin.visible = true
@@ -155,9 +179,23 @@ func close() -> void:
 
 
 func _on_menu_pressed() -> void:
+	_save_game()
 	GameSettings.save_settings()
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+func _on_save_pressed() -> void:
+	var saved := _save_game()
+	if _status_label != null:
+		_status_label.text = "Progress saved." if saved else "Nothing to save right now."
+
+
+func _save_game() -> bool:
+	var manager := get_node_or_null("/root/SaveManager")
+	if manager == null:
+		return false
+	return bool(manager.call("save_game"))
 
 
 # =============================================================
@@ -215,6 +253,7 @@ func _style_menu() -> void:
 func _menu_buttons() -> Array[Button]:
 	var buttons: Array[Button] = [
 		btn_resume,
+		btn_save,
 		btn_settings,
 		btn_menu,
 		btn_quit
