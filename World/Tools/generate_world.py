@@ -141,6 +141,9 @@ CAVES = [
     ("Smugglers' Grotto", 1290, 1090, 310, 70, 5.0),
     ("Mossy Hollow", -1010, -700, 65, 75, 5.0),
     ("Gorge Grotto", -660, 915, 120, 60, 4.5),
+    ("Frostbite Den", 430, -1260, 160, 85, 5.2),
+    ("Redstone Burrow", -1260, 120, 45, 70, 4.8),
+    ("Whispering Pit", -420, -530, 280, 65, 4.6),
 ]
 
 # Trails connecting the spawn with the landmarks (through-points; smoothed later)
@@ -156,6 +159,9 @@ TRAILS = [
     [("Forgotten Shrine", None), ((-833.9, -855.4), None)],
     [("Mire Stilt Hut", None), ("Sunken Temple", None)],
     [("Mountain Shelter", None), ((13.7, -797.2), None)],
+    [("Old Stone Circle", None), ((360.0, -980.0), None)],
+    [("Canyon Camp", None), ((-1130.0, -20.0), None)],
+    [("Mountain Shelter", None), ((-470.0, -620.0), None)],
 ]
 TRAIL_VIA = {
     2: [(150, -150), (250, -320)],
@@ -165,6 +171,9 @@ TRAIL_VIA = {
     7: [(-762, -806), (-805, -840)],
     8: [(-390, 1005), (-545, 958), (-660, 899), (-745, 780)],
     9: [(-282, -562), (-206, -676), (-112, -762)],
+    10: [(500, -700), (460, -860)],
+    11: [(-1210, -70)],
+    12: [(-390, -500)],
 }
 
 
