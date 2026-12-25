@@ -1,3 +1,4 @@
+@tool
 extends Node3D
 
 const WaterBuilder := preload("res://World/Scripts/water_builder.gd")
@@ -12,6 +13,9 @@ const HEIGHT_PATH := "res://World/Data/height.f32"
 
 
 func _ready() -> void:
+	# Build in editor too so water and landmarks show in the 3D preview.
+	if Engine.is_editor_hint() and has_node("Water"):
+		return
 	if not FileAccess.file_exists(META_PATH):
 		push_warning("World data missing: " + META_PATH)
 		return
