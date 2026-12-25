@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Resources/ItemData.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/Items/stone.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = "stone"
+name = "Stone"
+description = "A sturdy rock. Can be shaped into simple tools."
+icon = ExtResource("2_icon")
+max_stack = 64
+weight = 0.6
+category = "Resource"

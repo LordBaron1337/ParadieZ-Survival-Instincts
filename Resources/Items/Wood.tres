@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Resources/ItemData.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/Items/wood.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = "wood"
+name = "Wood"
+description = "A piece of timber gathered from fallen branches. Useful for crafting tools."
+icon = ExtResource("2_icon")
+max_stack = 64
+weight = 0.8
+category = "Resource"

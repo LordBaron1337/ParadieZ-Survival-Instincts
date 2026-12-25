@@ -15,6 +15,16 @@
 [ext_resource type="Script" uid="uid://cjmkcj8hwm7ts" path="res://addons/sky_3d/src/TimeOfDay.gd" id="13_ryguw"]
 [ext_resource type="PackedScene" uid="uid://dwme8bchs1ar3" path="res://Scenes/hud.tscn" id="14_w48qg"]
 [ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="15_pause"]
+[ext_resource type="Script" uid="uid://dgd55ccpukrhi" path="res://Scripts/InventoryManager.gd" id="16_inventory_mgr"]
+[ext_resource type="Script" uid="uid://bgkr3jgku2a0y" path="res://Resources/Recipes/RecipeResource.gd" id="17_recipe_class"]
+[ext_resource type="Resource" path="res://Resources/Items/Wood.tres" id="18_item_wood"]
+[ext_resource type="Resource" path="res://Resources/Items/Stone.tres" id="19_item_stone"]
+[ext_resource type="Resource" path="res://Resources/Items/Stick.tres" id="20_item_stick"]
+[ext_resource type="Resource" path="res://Resources/Items/Flint.tres" id="21_item_flint"]
+[ext_resource type="Resource" path="res://Resources/Items/Metal.tres" id="22_item_metal"]
+[ext_resource type="Resource" path="res://Resources/Recipes/WoodenAxe.tres" id="23_recipe_axe"]
+[ext_resource type="Resource" path="res://Resources/Recipes/StonePickaxe.tres" id="24_recipe_pickaxe"]
+[ext_resource type="Resource" path="res://Resources/Recipes/Torch.tres" id="25_recipe_torch"]
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_h2yge"]
 _shader_parameters = {
@@ -209,3 +219,14 @@ month = 4
 [node name="PauseMenu" parent="." unique_id=1978512798 instance=ExtResource("15_pause")]
 
 [node name="HUD" parent="." unique_id=830705404 instance=ExtResource("14_w48qg")]
+
+[node name="InventoryManager" type="Node" parent="."]
+script = ExtResource("16_inventory_mgr")
+recipes = Array[ExtResource("17_recipe_class")]([ExtResource("23_recipe_axe"), ExtResource("24_recipe_pickaxe"), ExtResource("25_recipe_torch")])
+starting_items = {
+ExtResource("18_item_wood"): 4,
+ExtResource("19_item_stone"): 4,
+ExtResource("20_item_stick"): 2,
+ExtResource("21_item_flint"): 2,
+ExtResource("22_item_metal"): 2
+}

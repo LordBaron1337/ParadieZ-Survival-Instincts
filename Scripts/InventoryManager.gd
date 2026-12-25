@@ -8,6 +8,7 @@ const INVENTORY_SLOT_COUNT: int = 40
 
 @export var max_capacity: float = 100.0
 @export var recipes: Array[RecipeResource] = []
+@export var starting_items: Dictionary = {}
 
 var inventory_slots: Array = []
 var recipe_registry: Dictionary = {}
@@ -17,6 +18,11 @@ var total_weight: float = 0.0
 func _ready() -> void:
 	initialize_inventory()
 	_initialize_recipes()
+
+	for item_reference in starting_items:
+		var item := _resolve_item(item_reference)
+		if item != null:
+			add_item(item, int(starting_items[item_reference]))
 
 
 func initialize_inventory() -> void:

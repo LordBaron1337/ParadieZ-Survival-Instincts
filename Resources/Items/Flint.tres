@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemResource" format=3]
+
+[ext_resource type="Script" path="res://Resources/ItemData.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/Items/flint.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_script")
+item_id = "flint"
+name = "Flint"
+description = "A sharp stone used for starting fires and shaping tools."
+icon = ExtResource("2_icon")
+max_stack = 32
+weight = 0.3
+category = "Resource"

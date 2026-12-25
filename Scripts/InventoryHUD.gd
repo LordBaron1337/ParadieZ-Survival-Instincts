@@ -1,121 +1,163 @@
 extends Control
 
+const ITEM_SLOT_SCENE_PATH: String = "res://Scenes/UI/ItemSlot.tscn"
+const SLOT_COUNT: int = 40
+
+var inventory_manager: Node = null
+var slots: Array = []
+var selected_slot_index: int = -1
+
+@onready var inventory_grid: GridContainer = $MainContainer/MainContent/InventoryPanel/InventoryGrid
+@onready var weight_label: Label = $MainContainer/HeaderPanel/WeightLabel
+@onready var details_label: Label = $MainContainer/MainContent/LeftPanel/ItemDetails
+@onready var crafting_panel: Control = $MainContainer/MainContent/RightPanel/CraftingScroll/CraftingPanelContent
+
+
 func _ready() -> void:
-	# Apply theme to the entire inventory UI
-	# Note: Theme loading is disabled due to resource issues
-	# theme = preload("res://Themes/InventoryTheme.tres")
-	
-	_on_inventory_toggled()
+	_find_inventory_manager()
+	_create_slots()
 
-func _update_slot(slot_index: int) -> void:
-	var inventory_grid = get_node_or_null("MainContainer/MainContent/InventoryPanel/InventoryGrid")
+	if inventory_manager != null and inventory_manager.has_signal("inventory_changed"):
+		if not inventory_manager.inventory_changed.is_connected(refresh):
+			inventory_manager.inventory_changed.connect(refresh)
+
+	refresh()
+
+
+func _find_inventory_manager() -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	inventory_manager = scene.find_child("InventoryManager", true, false)
+
+
+func _create_slots() -> void:
 	if inventory_grid == null:
-		push_warning("InventoryHUD: InventoryGrid nicht gefunden!")
-		return
-		
-	var slot = inventory_grid.get_node_or_null("ItemSlot_" + str(slot_index))
-	var inventory_manager = get_node_or_null("InventoryManager")
-
-	if slot == null or inventory_manager == null:
-		push_warning("InventoryHUD: Slot oder InventoryManager nicht gefunden: " + str(slot_index))
+		push_error("InventoryHUD: InventoryGrid nicht gefunden!")
 		return
 
-	if slot_index < 0 or slot_index >= inventory_manager.inventory_slots.size():
-		push_warning("InventoryHUD: Ungültiger Slot-Index: " + str(slot_index))
+	var packed_slot := load(ITEM_SLOT_SCENE_PATH) as PackedScene
+	if packed_slot == null:
+		push_error("InventoryHUD: ItemSlot.tscn konnte nicht geladen werden!")
 		return
 
-	var inventory_slot = inventory_manager.inventory_slots[slot_index]
+	for i in range(SLOT_COUNT):
+		var slot := packed_slot.instantiate() as Panel
+		if slot == null:
+			continue
 
-	if inventory_slot["item"] != null:
-		slot.set_icon(inventory_slot["item"].icon)
-		slot.set_quantity(inventory_slot["quantity"])
-	else:
-		slot.set_icon(null)
-		slot.set_quantity(0)
+		slot.name = "ItemSlot_" + str(i)
+		slot.set("slot_index", i)
+		inventory_grid.add_child(slot)
 
-func _on_item_added(item_data, quantity) -> void:
-	var inventory_manager = get_node_or_null("InventoryManager")
+		if slot.has_signal("item_selected"):
+			slot.connect("item_selected", _on_slot_selected)
+		if slot.has_signal("item_dropped"):
+			slot.connect("item_dropped", _on_slot_dropped)
+
+		slots.append(slot)
+
+
+func refresh() -> void:
 	if inventory_manager == null:
+		_find_inventory_manager()
+
+	_update_slots()
+	_update_weight()
+	_update_details()
+
+	if is_instance_valid(crafting_panel):
+		if crafting_panel.has_method("update_recipe_list"):
+			crafting_panel.call("update_recipe_list")
+		if crafting_panel.has_method("update_recipe_details"):
+			crafting_panel.call("update_recipe_details")
+
+
+func _update_slots() -> void:
+	if inventory_manager == null or not "inventory_slots" in inventory_manager:
 		return
 
-	for slot in inventory_manager.inventory_slots:
-		if slot["item"] == item_data:
-			_update_slot(slot["slot_index"])
+	var data_slots: Array = inventory_manager.inventory_slots
 
-func _on_item_removed(item_data, quantity) -> void:
-	var inventory_manager = get_node_or_null("InventoryManager")
-	if inventory_manager == null:
+	for i in range(slots.size()):
+		var slot: Panel = slots[i]
+		if slot == null or not is_instance_valid(slot):
+			continue
+
+		if i >= data_slots.size():
+			slot.clear()
+			continue
+
+		var entry: Dictionary = data_slots[i]
+		var item = entry.get("item", null)
+		var quantity: int = int(entry.get("quantity", 0))
+
+		if item != null and item is ItemResource:
+			slot.set_item(item, quantity)
+		else:
+			slot.clear()
+
+		slot.set_selected(i == selected_slot_index)
+
+
+func _update_weight() -> void:
+	if weight_label == null or inventory_manager == null:
 		return
 
-	for slot in inventory_manager.inventory_slots:
-		if slot["item"] == item_data:
-			_update_slot(slot["slot_index"])
+	var weight: float = float(inventory_manager.get("total_weight"))
+	var capacity: float = float(inventory_manager.get("max_capacity"))
+	weight_label.text = "Weight: %.1f / %.1f kg" % [weight, capacity]
 
-func _on_weight_updated() -> void:
-	var inventory_manager = get_node_or_null("InventoryManager")
-	var weight_label = get_node_or_null("MainContainer/HeaderPanel/WeightLabel")
 
-	if inventory_manager == null or weight_label == null:
+func _update_details() -> void:
+	if details_label == null:
 		return
 
-	weight_label.text = "Weight: " + str(inventory_manager.total_weight) + " kg"
-
-func _on_slot_changed(slot_index: int) -> void:
-	_update_slot(slot_index)
-
-func _craft_recipe(recipe_name: String) -> void:
-	var crafting_system = get_node_or_null("CraftingSystem")
-	var inventory_manager = get_node_or_null("InventoryManager")
-	
-	if crafting_system == null or inventory_manager == null:
-		return
-	
-	# Check if player can craft this recipe
-	var can_craft_result = crafting_system.can_craft(recipe_name, inventory_manager.inventory_items)
-	
-	if can_craft_result == true:
-		# Craft the item
-		crafting_system.craft(recipe_name)
-		
-		# Update UI to reflect changes
-		for i in range(40):
-			_update_slot(i)
-	else:
-		# Show error or notification about missing ingredients
-		push_warning("Cannot craft " + recipe_name + ": " + str(can_craft_result))
-
-func _on_inventory_toggled() -> void:
-	var inventory_manager = get_node_or_null("InventoryManager")
-
-	if inventory_manager == null:
+	if (
+		selected_slot_index < 0
+		or inventory_manager == null
+		or selected_slot_index >= inventory_manager.inventory_slots.size()
+	):
+		details_label.text = "Select an item to inspect it."
 		return
 
-	for i in range(40):
-		_update_slot(i)
-	
-	# Update crafting panel
-	_update_crafting_panel()
-
-func _update_crafting_panel() -> void:
-	var crafting_system = get_node_or_null("CraftingSystem")
-	var crafting_panel_content = get_node_or_null("MainContainer/MainContent/RightPanel/CraftingScroll/CraftingPanelContent")
-	
-	if crafting_system == null or crafting_panel_content == null:
+	var entry: Dictionary = inventory_manager.inventory_slots[selected_slot_index]
+	var item = entry.get("item", null)
+	if item == null:
+		details_label.text = "Select an item to inspect it."
 		return
-	
-	# Clear existing recipes
-	for child in crafting_panel_content.get_children():
-		child.queue_free()
-	
-	# Add recipe buttons for each available recipe
-	for recipe_name in crafting_system.recipes.keys():
-		var recipe = crafting_system.recipes[recipe_name]
-		
-		var recipe_button = Button.new()
-		recipe_button.text = recipe.name
-		recipe_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		
-		# Connect button to craft function
-		recipe_button.pressed.connect(func(): _craft_recipe(recipe_name))
-		
-		crafting_panel_content.add_child(recipe_button)
+
+	details_label.text = "%s  x%d\n%s\nWeight: %.1f kg" % [
+		item.name,
+		int(entry.get("quantity", 0)),
+		item.description,
+		item.weight,
+	]
+
+
+func _on_slot_selected(slot: Panel) -> void:
+	var index: int = int(slot.get("slot_index"))
+	selected_slot_index = -1 if selected_slot_index == index else index
+
+	for i in range(slots.size()):
+		if is_instance_valid(slots[i]):
+			slots[i].set_selected(i == selected_slot_index)
+
+	_update_details()
+
+
+func _on_slot_dropped(slot: Panel) -> void:
+	if inventory_manager == null or not inventory_manager.has_method("remove_item"):
+		return
+
+	var index: int = int(slot.get("slot_index"))
+	if index < 0 or index >= inventory_manager.inventory_slots.size():
+		return
+
+	var entry: Dictionary = inventory_manager.inventory_slots[index]
+	var item = entry.get("item", null)
+	if item == null:
+		return
+
+	inventory_manager.call("remove_item", item, 1)
+	refresh()

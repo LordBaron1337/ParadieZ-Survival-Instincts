@@ -1,208 +1,170 @@
 [gd_scene format=3 uid="uid://dtmxr4nqeo8iy"]
 
-[ext_resource type="Script" uid="uid://byrfhcjn7fxkd" path="res://Scripts/InventoryHUD.gd" id="1"]
-[ext_resource type="Theme" uid="uid://9876543210abc" path="res://Themes/InventoryTheme.tres" id="2"]
+[ext_resource type="Script" uid="uid://byrfhcjn7fxkd" path="res://Scripts/InventoryHUD.gd" id="1_hud"]
+[ext_resource type="Script" uid="uid://go3pt5heqgth" path="res://Scripts/CraftingPanel.gd" id="2_crafting"]
+[ext_resource type="Theme" uid="uid://hkdumtsx6ehg" path="res://Themes/InventoryTheme.tres" id="3_theme"]
 
 [node name="InventoryUI" type="Control"]
-size_flags_horizontal = 1
-size_flags_vertical = 1
-theme = ExtResource("2")
-custom_minimum_size = Vector2(800, 600)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+theme = ExtResource("3_theme")
+script = ExtResource("1_hud")
 
 [node name="Background" type="Panel" parent="."]
-anchor_left = 0.0
-anchor_top = 0.0
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-size_flags_horizontal = 1
-size_flags_vertical = 1
-custom_minimum_size = Vector2(800, 600)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-custom_color = Color(0.1, 0.1, 0.1, 1.0)
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
 
 [node name="MainContainer" type="VBoxContainer" parent="."]
-anchor_left = 0.0
-anchor_top = 0.0
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-size_flags_horizontal = 1
-size_flags_vertical = 1
-layout_mode = 2
-custom_minimum_size = Vector2(800, 600)
-theme = ExtResource("2")
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
 
 [node name="HeaderPanel" type="HBoxContainer" parent="MainContainer"]
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 0.0
-size_flags_horizontal = 1
-size_flags_vertical = 0
-custom_minimum_size = Vector2(800, 50)
-theme = ExtResource("2")
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
 
 [node name="TitleLabel" type="Label" parent="MainContainer/HeaderPanel"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "INVENTORY"
-font_size = 24
-size_flags_horizontal = 1
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="WeightLabel" type="Label" parent="MainContainer/HeaderPanel"]
-text = "Weight: 0 kg"
-font_size = 16
-size_flags_horizontal = 1
+layout_mode = 2
+text = "Weight: 0.0 / 100.0 kg"
 horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="MainContent" type="HBoxContainer" parent="MainContainer"]
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-size_flags_horizontal = 1
-size_flags_vertical = 1
 layout_mode = 2
-custom_minimum_size = Vector2(800, 500)
-theme = ExtResource("2")
+size_flags_vertical = 3
+theme_override_constants/separation = 12
 
 [node name="LeftPanel" type="VBoxContainer" parent="MainContainer/MainContent"]
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 1.0
-size_flags_horizontal = 0
-size_flags_vertical = 1
 layout_mode = 2
-custom_minimum_size = Vector2(300, 500)
-theme = ExtResource("2")
+custom_minimum_size = Vector2(280, 0)
+size_flags_vertical = 3
+theme_override_constants/separation = 8
 
 [node name="PreviewLabel" type="Label" parent="MainContainer/MainContent/LeftPanel"]
-text = "PREVIEW"
-font_size = 18
-size_flags_horizontal = 1
+layout_mode = 2
+text = "ITEM DETAILS"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="PreviewContainer" type="SubViewportContainer" parent="MainContainer/MainContent/LeftPanel"]
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-size_flags_horizontal = 1
-size_flags_vertical = 1
-custom_minimum_size = Vector2(250, 300)
-theme = ExtResource("2")
+layout_mode = 2
+custom_minimum_size = Vector2(250, 260)
+size_flags_vertical = 3
+stretch = true
 
 [node name="PreviewSubViewport" type="SubViewport" parent="MainContainer/MainContent/LeftPanel/PreviewContainer"]
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-size_flags_horizontal = 1
-size_flags_vertical = 1
-custom_minimum_size = Vector2(250, 300)
+size = Vector2(250, 260)
+handle_input_locally = false
 transparent = false
 
 [node name="PreviewCamera" type="Camera3D" parent="MainContainer/MainContent/LeftPanel/PreviewContainer/PreviewSubViewport"]
-position = Vector3(0, 1.5, 3)
-rotation = Vector3(0, 0, 0)
-fov = 45
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 3)
+fov = 45.0
 near = 0.1
 far = 100.0
 
-[node name="PreviewContainer#CharacterModel" type="Node3D" parent="MainContainer/MainContent/LeftPanel/PreviewContainer/PreviewSubViewport"]
-position = Vector3(0, 0, 0)
-rotation = Vector3(0, 0, 0)
+[node name="ItemDetails" type="Label" parent="MainContainer/MainContent/LeftPanel"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 70)
+text = "Select an item to inspect it."
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 0
 
 [node name="InventoryPanel" type="VBoxContainer" parent="MainContainer/MainContent"]
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-size_flags_horizontal = 1
-size_flags_vertical = 1
 layout_mode = 2
-custom_minimum_size = Vector2(500, 400)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-theme = ExtResource("2")
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
 
 [node name="InventoryLabel" type="Label" parent="MainContainer/MainContent/InventoryPanel"]
-text = "INVENTORY"
-font_size = 18
-size_flags_horizontal = 1
+layout_mode = 2
+text = "BACKPACK"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="InventoryGrid" type="GridContainer" parent="MainContainer/MainContent/InventoryPanel"]
-script = ExtResource("1")
 layout_mode = 2
 columns = 8
-size_flags_horizontal = 1
-size_flags_vertical = 1
-custom_minimum_size = Vector2(500, 300)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
 
 [node name="RightPanel" type="VBoxContainer" parent="MainContainer/MainContent"]
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 1.0
-size_flags_horizontal = 0
-size_flags_vertical = 1
 layout_mode = 2
-custom_minimum_size = Vector2(250, 400)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-theme = ExtResource("2")
+custom_minimum_size = Vector2(260, 0)
+size_flags_vertical = 3
+theme_override_constants/separation = 8
 
 [node name="CraftingLabel" type="Label" parent="MainContainer/MainContent/RightPanel"]
+layout_mode = 2
 text = "CRAFTING"
-font_size = 18
-size_flags_horizontal = 1
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CraftingScroll" type="ScrollContainer" parent="MainContainer/MainContent/RightPanel"]
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-size_flags_horizontal = 1
-size_flags_vertical = 1
-custom_minimum_size = Vector2(250, 300)
-theme = ExtResource("2")
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
 [node name="CraftingPanelContent" type="VBoxContainer" parent="MainContainer/MainContent/RightPanel/CraftingScroll"]
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 0.0
-size_flags_horizontal = 1
-size_flags_vertical = 0
-custom_minimum_size = Vector2(250, 300)
-theme = ExtResource("2")
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+script = ExtResource("2_crafting")
+
+[node name="RecipeList" type="VBoxContainer" parent="MainContainer/MainContent/RightPanel/CraftingScroll/CraftingPanelContent"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RecipeName" type="Label" parent="MainContainer/MainContent/RightPanel/CraftingScroll/CraftingPanelContent"]
+layout_mode = 2
+text = ""
+autowrap_mode = 3
+
+[node name="RecipeDescription" type="Label" parent="MainContainer/MainContent/RightPanel/CraftingScroll/CraftingPanelContent"]
+layout_mode = 2
+text = ""
+autowrap_mode = 3
+
+[node name="IngredientList" type="VBoxContainer" parent="MainContainer/MainContent/RightPanel/CraftingScroll/CraftingPanelContent"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="CraftButton" type="Button" parent="MainContainer/MainContent/RightPanel/CraftingScroll/CraftingPanelContent"]
+layout_mode = 2
+disabled = true
+text = "Craft"
 
 [node name="FooterPanel" type="HBoxContainer" parent="MainContainer"]
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 0.0
-size_flags_horizontal = 1
-size_flags_vertical = 0
-custom_minimum_size = Vector2(800, 30)
-theme = ExtResource("2")
+layout_mode = 2
+custom_minimum_size = Vector2(0, 28)
 
 [node name="StatusInfo" type="Label" parent="MainContainer/FooterPanel"]
-text = "Press TAB or ESC to close inventory"
-font_size = 14
-size_flags_horizontal = 1
+layout_mode = 2
+size_flags_horizontal = 3
+text = "TAB / ESC: close    |    Left click: select    |    Right click: drop 1"
 horizontal_alignment = 1
 vertical_alignment = 1

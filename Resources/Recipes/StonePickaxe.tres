@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeResource" format=3]
+
+[ext_resource type="Script" path="res://Resources/Recipes/RecipeResource.gd" id="1_script"]
+[ext_resource type="Resource" path="res://Resources/Items/StonePickaxe.tres" id="2_result"]
+
+[resource]
+script = ExtResource("1_script")
+recipe_id = "stone_pickaxe"
+display_name = "Stone Pickaxe"
+description = "A sturdy pickaxe for mining ore."
+result_item = ExtResource("2_result")
+result_quantity = 1
+ingredients = {
+"res://Resources/Items/Stone.tres": 3,
+"res://Resources/Items/Metal.tres": 2,
+"res://Resources/Items/Stick.tres": 1
+}
+crafting_category = "Tools"
+crafting_time = 0
