@@ -206,12 +206,29 @@ var _prompt_panel: PanelContainer = null
 var _prompt_label: Label = null
 var _prompt_timer: float = 0.0
 
+# Multiplayer: true for network proxies of other players. They never read
+# input or run their own physics; they follow network state instead.
+var is_remote: bool = false
+var remote_profile: Dictionary = {}
+
+const NET_SYNC_INTERVAL: float = 0.05
+var _net_send_timer: float = 0.0
+var _net_has_state: bool = false
+var _net_state_pos: Vector3 = Vector3.ZERO
+var _net_state_yaw: float = 0.0
+var _net_state_clip: String = ""
+var _net_state_speed_scale: float = 1.0
+
 
 # =============================================================
 # START
 # =============================================================
 
 func _ready() -> void:
+	if is_remote:
+		_setup_remote_player()
+		return
+
 	_apply_customization()
 	_build_interaction_prompt()
 	_camera_pivot_base_position = pivot.position
@@ -226,6 +243,122 @@ func _ready() -> void:
 
 	_setup_extra_animations()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var cam := get_node_or_null("CameraPivot/SpringArm3D/Camera3D") as Camera3D
+	if cam != null:
+		cam.current = true
+
+
+# =============================================================
+# MULTIPLAYER REMOTE PROXY
+# =============================================================
+
+func _setup_remote_player() -> void:
+	_apply_customization(remote_profile)
+
+	var cam := get_node_or_null("CameraPivot/SpringArm3D/Camera3D") as Camera3D
+	if cam != null:
+		cam.current = false
+		cam.set_process(false)
+		cam.set_process_unhandled_input(false)
+
+	set_physics_process(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)
+
+	if stats != null:
+		stats.remove_from_group("player_stats")
+		stats.set_process(false)
+		stats.set_physics_process(false)
+
+	if inventory_system != null:
+		inventory_system.set_process(false)
+		inventory_system.set_process_input(false)
+
+	_setup_extra_animations()
+	_build_name_tag()
+
+	_net_state_pos = global_position
+	_net_state_yaw = rotation.y
+
+
+func _build_name_tag() -> void:
+	var label := Label3D.new()
+	label.name = "NameTag"
+	label.text = str(remote_profile.get("name", "Survivor"))
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.pixel_size = 0.004
+	label.font_size = 48
+	label.outline_size = 10
+	label.outline_modulate = Color(0.03, 0.035, 0.025, 0.9)
+	label.no_depth_test = true
+	label.position = Vector3(0.0, 2.2, 0.0)
+	add_child(label)
+
+
+func set_network_profile(profile: Dictionary) -> void:
+	if not is_remote:
+		return
+	remote_profile = profile
+	_apply_customization(remote_profile)
+	var tag := get_node_or_null("NameTag") as Label3D
+	if tag != null:
+		tag.text = str(profile.get("name", "Survivor"))
+
+
+func apply_network_state(state: Dictionary) -> void:
+	if not is_remote:
+		return
+
+	var pos_value = state.get("pos", null)
+	if pos_value is Vector3:
+		_net_state_pos = pos_value
+	_net_state_yaw = float(state.get("yaw", _net_state_yaw))
+	_net_state_clip = str(state.get("clip", _net_state_clip))
+	_net_state_speed_scale = clampf(float(state.get("speed_scale", 1.0)), 0.1, 3.0)
+
+	if not _net_has_state:
+		_net_has_state = true
+		global_position = _net_state_pos
+		rotation.y = _net_state_yaw
+
+	if anim_player != null:
+		if _net_state_clip != "" and _net_state_clip != anim_player.current_animation:
+			if anim_player.has_animation(_net_state_clip):
+				anim_player.play(_net_state_clip, 0.15)
+		anim_player.speed_scale = _net_state_speed_scale
+
+
+func _update_remote_player(delta: float) -> void:
+	if not _net_has_state:
+		return
+	var weight := clampf(delta * 12.0, 0.0, 1.0)
+	global_position = global_position.lerp(_net_state_pos, weight)
+	rotation.y = lerp_angle(rotation.y, _net_state_yaw, weight)
+
+
+func _net_send_tick(delta: float) -> void:
+	if is_remote:
+		return
+	var network = get_node_or_null("/root/NetworkManager")
+	if network == null or not network.get("online"):
+		return
+	_net_send_timer += delta
+	if _net_send_timer < NET_SYNC_INTERVAL:
+		return
+	_net_send_timer = 0.0
+
+	var clip := ""
+	var speed_scale := 1.0
+	if anim_player != null:
+		clip = anim_player.current_animation
+		speed_scale = anim_player.speed_scale
+
+	network.call("send_local_state", {
+		"pos": global_position,
+		"yaw": rotation.y,
+		"clip": clip,
+		"speed_scale": speed_scale,
+	})
 
 
 # =============================================================
@@ -240,27 +373,37 @@ func _get_game_settings() -> Node:
 # CHARAKTERANPASSUNG
 # =============================================================
 
-func _apply_customization() -> void:
+func _apply_customization(profile: Dictionary = {}) -> void:
 	if model == null:
 		return
 
-	var gs := _get_game_settings()
+	var skin := Color(0.86, 0.72, 0.62, 1.0)
+	var body_color := Color(0.2, 0.36, 0.52, 1.0)
+	var visor_color := Color(0.08, 0.1, 0.14, 1.0)
+	var accent_color := Color(0.18, 0.2, 0.24, 1.0)
 
-	if gs == null:
-		return
-
-	var skin: Color = (
-		gs.get_skin_color()
-		if gs.has_method("get_skin_color")
-		else Color(0.86, 0.72, 0.62, 1.0)
-	)
+	var source := profile if not profile.is_empty() else remote_profile
+	if not source.is_empty():
+		skin = source.get("skin", skin)
+		body_color = source.get("body_color", body_color)
+		visor_color = source.get("visor_color", visor_color)
+		accent_color = source.get("accent_color", accent_color)
+	else:
+		var gs := _get_game_settings()
+		if gs == null:
+			return
+		if gs.has_method("get_skin_color"):
+			skin = gs.get_skin_color()
+		body_color = gs.body_color
+		visor_color = gs.visor_color
+		accent_color = gs.accent_color
 
 	var colors := {
-		"jacket": gs.body_color,
-		"pants": (gs.body_color as Color).darkened(0.12),
+		"jacket": body_color,
+		"pants": body_color.darkened(0.12),
 		"skin": skin,
-		"visor": gs.visor_color,
-		"accent": gs.accent_color,
+		"visor": visor_color,
+		"accent": accent_color,
 	}
 
 	var copies := {}
@@ -304,6 +447,8 @@ func _notification(what: int) -> void:
 # =============================================================
 
 func _input(event: InputEvent) -> void:
+	if is_remote:
+		return
 
 	# Das Inventar verwaltet seine eigene Eingabe.
 	if _inventory_is_open():
@@ -391,6 +536,10 @@ func _apply_look(look: Vector2) -> void:
 # =============================================================
 
 func _process(delta: float) -> void:
+	if is_remote:
+		_update_remote_player(delta)
+		return
+
 	_update_interaction_hud(delta)
 	_update_camera_bob(delta)
 
@@ -443,6 +592,10 @@ func _process(delta: float) -> void:
 # =============================================================
 
 func _physics_process(delta: float) -> void:
+	if is_remote:
+		return
+
+	_net_send_tick(delta)
 
 	# Während das Inventar geöffnet ist:
 	if _inventory_is_open():

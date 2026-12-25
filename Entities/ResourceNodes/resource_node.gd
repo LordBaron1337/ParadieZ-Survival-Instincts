@@ -65,9 +65,35 @@ func interact(player: Node) -> Dictionary:
 	uses_left -= 1
 	if uses_left <= 0:
 		_deplete()
+	_broadcast_uses_left()
 
 	gathered.emit(self, item, added)
 	return {"ok": true, "message": "+%d %s" % [added, item.name]}
+
+
+func _broadcast_uses_left() -> void:
+	var network := get_node_or_null("/root/NetworkManager")
+	if network == null or not network.get("online"):
+		return
+	_net_set_uses_left.rpc(uses_left)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _net_set_uses_left(new_uses: int) -> void:
+	_apply_uses_left(new_uses)
+
+
+func _apply_uses_left(new_uses: int) -> void:
+	if new_uses == uses_left:
+		return
+	uses_left = new_uses
+	var active := uses_left > 0
+	if _visual != null:
+		_visual.visible = active
+	if _collider != null:
+		_collider.set_deferred("disabled", not active)
+	if not active and respawn_time > 0.0 and _respawn_timer != null and _respawn_timer.is_stopped():
+		_respawn_timer.start(respawn_time)
 
 
 func _has_required_tool(manager: Node) -> bool:
@@ -123,6 +149,7 @@ func _respawn() -> void:
 		_visual.visible = true
 	if _collider != null:
 		_collider.set_deferred("disabled", false)
+	_broadcast_uses_left()
 
 
 func _build_visual() -> void:

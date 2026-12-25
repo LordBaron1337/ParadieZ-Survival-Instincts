@@ -26,6 +26,9 @@ func delete_save() -> void:
 
 
 func save_game() -> bool:
+	var network := get_node_or_null("/root/NetworkManager")
+	if network != null and network.get("online"):
+		return false
 	if not _is_game_scene():
 		return false
 

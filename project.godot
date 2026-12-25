@@ -19,6 +19,8 @@ config/icon="res://icon.svg"
 
 GameSettings="*res://Scripts/game_settings.gd"
 SaveManager="*res://Scripts/save_manager.gd"
+NetworkManager="*res://Scripts/network_manager.gd"
+SteamManager="*res://Scripts/steam_manager.gd"
 
 [display]
 

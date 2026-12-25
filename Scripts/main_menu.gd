@@ -77,6 +77,12 @@ const GAME_SCENE_PATH: String = "res://main.tscn"
 
 var _btn_continue: Button = null
 var _current_settings_tab: String = "gameplay"
+var _net_address_edit: LineEdit
+var _net_port_edit: LineEdit
+var _btn_host: Button
+var _btn_join: Button
+var _btn_steam_host: Button
+var _btn_steam_join: Button
 
 # Gameplay controls added at runtime so both menus show the same options.
 var _smoothing_check: CheckBox
@@ -89,6 +95,8 @@ func _ready() -> void:
 	_connect_menu_buttons()
 	_setup_continue_button()
 	_connect_character_controls()
+	_build_multiplayer_controls()
+	_connect_network_signals()
 	_connect_settings_controls()
 	_setup_character_options()
 	_setup_settings_options()
@@ -293,15 +301,24 @@ func _on_back_to_main_pressed() -> void:
 
 
 func _on_enter_zone_pressed() -> void:
+	if not _commit_character():
+		return
+	SaveManager.delete_save()
+	NetworkManager.leave_game()
+	_transition_to_game()
+
+
+## Validate the form and store the character data for the next scene.
+func _commit_character() -> bool:
 	var survivor_name := player_name_edit.text.strip_edges()
 	if survivor_name.is_empty():
 		play_status.text = "Please enter a survivor name."
 		player_name_edit.grab_focus()
-		return
+		return false
 	if not ResourceLoader.exists(GAME_SCENE_PATH):
 		play_status.text = "Game scene not found: " + GAME_SCENE_PATH
 		push_error("Main menu: game scene does not exist: " + GAME_SCENE_PATH)
-		return
+		return false
 
 	# Keep character creation data available to the next scene.
 	var character_data := {
@@ -318,9 +335,211 @@ func _on_enter_zone_pressed() -> void:
 	GameSettings.accent_color = accent_color_picker.color
 	GameSettings.visor_color = visor_color_picker.color
 	SaveManager.pending_load = false
-	SaveManager.delete_save()
 	_save_settings()
+	return true
+
+
+# =============================================================
+# MULTIPLAYER (LAN / online co-op)
+# =============================================================
+
+func _build_multiplayer_controls() -> void:
+	var form := btn_create.get_parent().get_parent() as VBoxContainer
+	if form == null:
+		return
+
+	var row := HBoxContainer.new()
+	row.name = "MultiplayerRow"
+	row.add_theme_constant_override("separation", 12)
+	form.add_child(row)
+
+	var spacer := form.get_node_or_null("Spacer")
+	if spacer != null:
+		form.move_child(row, spacer.get_index())
+
+	var addr_label := Label.new()
+	addr_label.text = "Host address"
+	addr_label.custom_minimum_size = Vector2(160, 0)
+	addr_label.add_theme_color_override("font_color", Color(0.726, 0.651, 0.772, 1))
+	row.add_child(addr_label)
+
+	_net_address_edit = LineEdit.new()
+	_net_address_edit.name = "HostAddressEdit"
+	_net_address_edit.text = "127.0.0.1"
+	_net_address_edit.placeholder_text = "127.0.0.1"
+	_net_address_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_net_address_edit)
+
+	var port_label := Label.new()
+	port_label.text = "Port"
+	port_label.add_theme_color_override("font_color", Color(0.726, 0.651, 0.772, 1))
+	row.add_child(port_label)
+
+	_net_port_edit = LineEdit.new()
+	_net_port_edit.name = "PortEdit"
+	_net_port_edit.text = str(NetworkManager.DEFAULT_PORT)
+	_net_port_edit.custom_minimum_size = Vector2(90, 0)
+	_net_port_edit.max_length = 5
+	row.add_child(_net_port_edit)
+
+	var actions := btn_create.get_parent()
+	_btn_host = Button.new()
+	_btn_host.name = "BtnHost"
+	_btn_host.custom_minimum_size = Vector2(120, 42)
+	_btn_host.text = "Host Game"
+	actions.add_child(_btn_host)
+	_btn_host.pressed.connect(_on_host_pressed)
+
+	_btn_join = Button.new()
+	_btn_join.name = "BtnJoin"
+	_btn_join.custom_minimum_size = Vector2(120, 42)
+	_btn_join.text = "Join Game"
+	actions.add_child(_btn_join)
+	_btn_join.pressed.connect(_on_join_pressed)
+
+	# Steam transport row (uses SteamMultiplayerPeer + Steam lobbies).
+	var steam_row := HBoxContainer.new()
+	steam_row.name = "SteamRow"
+	steam_row.add_theme_constant_override("separation", 12)
+	form.add_child(steam_row)
+	if spacer != null:
+		form.move_child(steam_row, spacer.get_index())
+
+	_btn_steam_host = Button.new()
+	_btn_steam_host.name = "BtnSteamHost"
+	_btn_steam_host.custom_minimum_size = Vector2(170, 42)
+	_btn_steam_host.text = "Host on Steam"
+	_btn_steam_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	steam_row.add_child(_btn_steam_host)
+	_btn_steam_host.pressed.connect(_on_steam_host_pressed)
+
+	_btn_steam_join = Button.new()
+	_btn_steam_join.name = "BtnSteamJoin"
+	_btn_steam_join.custom_minimum_size = Vector2(170, 42)
+	_btn_steam_join.text = "Join Steam Lobby"
+	_btn_steam_join.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	steam_row.add_child(_btn_steam_join)
+	_btn_steam_join.pressed.connect(_on_steam_join_pressed)
+
+
+func _connect_network_signals() -> void:
+	if not NetworkManager.connected_to_server.is_connected(_on_network_connected):
+		NetworkManager.connected_to_server.connect(_on_network_connected)
+	if not NetworkManager.connection_failed.is_connected(_on_network_failed):
+		NetworkManager.connection_failed.connect(_on_network_failed)
+	if not SteamManager.steam_host_ready.is_connected(_on_steam_host_ready):
+		SteamManager.steam_host_ready.connect(_on_steam_host_ready)
+	if not SteamManager.steam_join_ready.is_connected(_on_steam_join_ready):
+		SteamManager.steam_join_ready.connect(_on_steam_join_ready)
+	if not SteamManager.steam_error.is_connected(_on_steam_error):
+		SteamManager.steam_error.connect(_on_steam_error)
+
+
+func _on_host_pressed() -> void:
+	play_status.text = ""
+	if not _commit_character():
+		return
+	var port := _parse_network_port()
+	if port <= 0:
+		return
+	var err := NetworkManager.host(port)
+	if err != OK:
+		play_status.text = "Could not host on port %d (error %d)." % [port, err]
+		return
+	SaveManager.delete_save()
 	_transition_to_game()
+
+
+func _on_join_pressed() -> void:
+	play_status.text = ""
+	if not _commit_character():
+		return
+	var port := _parse_network_port()
+	if port <= 0:
+		return
+	var address := _net_address_edit.text.strip_edges()
+	if address.is_empty():
+		address = "127.0.0.1"
+	SaveManager.delete_save()
+	_set_network_buttons_enabled(false)
+	play_status.text = "Connecting to %s:%d..." % [address, port]
+	var err := NetworkManager.join(address, port)
+	if err != OK:
+		_set_network_buttons_enabled(true)
+		play_status.text = "Could not start the connection (error %d)." % err
+
+
+func _parse_network_port() -> int:
+	var text := _net_port_edit.text.strip_edges()
+	var port := int(text) if text.is_valid_int() else 0
+	if port < 1 or port > 65535:
+		play_status.text = "Enter a port between 1 and 65535."
+		return 0
+	return port
+
+
+func _set_network_buttons_enabled(enabled: bool) -> void:
+	if _btn_host != null:
+		_btn_host.disabled = not enabled
+	if _btn_join != null:
+		_btn_join.disabled = not enabled
+	if _btn_steam_host != null:
+		_btn_steam_host.disabled = not enabled
+	if _btn_steam_join != null:
+		_btn_steam_join.disabled = not enabled
+
+
+func _on_steam_host_pressed() -> void:
+	play_status.text = ""
+	if not _commit_character():
+		return
+	if not SteamManager.available:
+		play_status.text = "Steam is not available in this build."
+		return
+	_set_network_buttons_enabled(false)
+	play_status.text = "Creating Steam lobby..."
+	if not SteamManager.host_lobby():
+		_set_network_buttons_enabled(true)
+
+
+func _on_steam_join_pressed() -> void:
+	play_status.text = ""
+	if not _commit_character():
+		return
+	if not SteamManager.available:
+		play_status.text = "Steam is not available in this build."
+		return
+	_set_network_buttons_enabled(false)
+	play_status.text = "Looking for a Steam lobby..."
+	if not SteamManager.join_first_lobby():
+		_set_network_buttons_enabled(true)
+
+
+func _on_steam_host_ready(_lobby_id: int) -> void:
+	_set_network_buttons_enabled(true)
+	play_status.text = "Steam lobby ready."
+	_transition_to_game()
+
+
+func _on_steam_join_ready(_host_steam_id: int) -> void:
+	play_status.text = "Connecting to Steam host..."
+
+
+func _on_steam_error(reason: String) -> void:
+	_set_network_buttons_enabled(true)
+	play_status.text = reason
+
+
+func _on_network_connected() -> void:
+	_set_network_buttons_enabled(true)
+	play_status.text = "Connected."
+	_transition_to_game()
+
+
+
+func _on_network_failed() -> void:
+	_set_network_buttons_enabled(true)
+	play_status.text = "Could not connect to the host."
 
 
 func _transition_to_game() -> void:

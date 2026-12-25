@@ -229,4 +229,8 @@ func _on_menu_pressed() -> void:
 	if settings != null and settings.has_method("save_settings"):
 		settings.call("save_settings")
 
+	var network := get_node_or_null("/root/NetworkManager")
+	if network != null:
+		network.call("leave_game")
+
 	get_tree().change_scene_to_file(MENU_SCENE)

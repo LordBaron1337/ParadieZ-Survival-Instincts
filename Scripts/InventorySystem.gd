@@ -10,6 +10,13 @@ const INVENTORY_SCENE_PATH: String = "res://Scenes/UI/InventoryUI.tscn"
 
 
 func _ready() -> void:
+	# Remote network proxies have no local inventory UI.
+	var owner_player := get_parent()
+	if owner_player != null and bool(owner_player.get("is_remote")):
+		set_process(false)
+		set_process_input(false)
+		return
+
 	_find_main_hud()
 	_initialize_inventory()
 	call_deferred("_find_main_hud")
@@ -54,6 +61,9 @@ func _initialize_inventory() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	var owner_player := get_parent()
+	if owner_player != null and bool(owner_player.get("is_remote")):
+		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 

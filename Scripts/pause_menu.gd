@@ -181,6 +181,9 @@ func close() -> void:
 func _on_menu_pressed() -> void:
 	_save_game()
 	GameSettings.save_settings()
+	var network := get_node_or_null("/root/NetworkManager")
+	if network != null:
+		network.call("leave_game")
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MENU_SCENE)
 
