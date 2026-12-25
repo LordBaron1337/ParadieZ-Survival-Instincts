@@ -1,9 +1,9 @@
 extends Control
 
-const PARCHMENT := Color(0.93, 0.89, 0.82, 1)
-const ASH := Color(0.58, 0.51, 0.64, 1)
-const CORAL := Color(1.0, 0.369, 0.478, 1)
-const MOSS := Color(0.62, 0.77, 0.54, 1)
+const PARCHMENT := Color(0.90, 0.92, 0.90, 1)
+const ASH := Color(0.52, 0.58, 0.60, 1)
+const CORAL := Color(0.33, 0.80, 0.74, 1)
+const MOSS := Color(0.50, 0.82, 0.60, 1)
 
 @export var recipe_list: VBoxContainer
 @export var recipe_name: Label
@@ -123,7 +123,7 @@ func _add_recipe_item(recipe: RecipeResource) -> void:
 	var recipe_button := Button.new()
 	recipe_button.text = "  " + recipe.display_name
 	recipe_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	recipe_button.custom_minimum_size = Vector2(0, 40)
+	recipe_button.custom_minimum_size = Vector2(0, 36)
 	recipe_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	recipe_button.pressed.connect(_on_recipe_selected.bind(recipe))
 	recipe_list.add_child(recipe_button)
@@ -141,13 +141,13 @@ func _refresh_recipe_buttons() -> void:
 		button.add_theme_color_override("font_hover_color", PARCHMENT)
 		if is_current:
 			var active := StyleBoxFlat.new()
-			active.bg_color = Color(0.28, 0.15, 0.22, 1)
+			active.bg_color = Color(0.10, 0.16, 0.17, 1)
 			active.border_width_left = 2
 			active.border_color = CORAL
 			active.content_margin_left = 12.0
-			active.content_margin_top = 8.0
+			active.content_margin_top = 7.0
 			active.content_margin_right = 10.0
-			active.content_margin_bottom = 8.0
+			active.content_margin_bottom = 7.0
 			active.corner_radius_top_left = 4
 			active.corner_radius_top_right = 4
 			active.corner_radius_bottom_right = 4
@@ -195,9 +195,9 @@ func update_recipe_details() -> void:
 func _add_ingredient_row(ingredient: ItemResource, required: int) -> void:
 	var row := PanelContainer.new()
 	var row_style := StyleBoxFlat.new()
-	row_style.bg_color = Color(0.09, 0.06, 0.12, 0.9)
-	row_style.border_width_left = 1
-	row_style.border_color = Color(0.42, 0.32, 0.25, 0.7)
+	row_style.bg_color = Color(0.07, 0.085, 0.10, 0.92)
+	row_style.border_width_left = 2
+	row_style.border_color = Color(0.33, 0.80, 0.74, 0.45)
 	row_style.content_margin_left = 8.0
 	row_style.content_margin_top = 5.0
 	row_style.content_margin_right = 10.0
@@ -224,7 +224,7 @@ func _add_ingredient_row(ingredient: ItemResource, required: int) -> void:
 	name_label.text = ingredient.name
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.add_theme_color_override("font_color", PARCHMENT)
-	name_label.add_theme_font_size_override("font_size", 15)
+	name_label.add_theme_font_size_override("font_size", 14)
 	hbox.add_child(name_label)
 
 	var available: int = 0
@@ -235,7 +235,7 @@ func _add_ingredient_row(ingredient: ItemResource, required: int) -> void:
 	count_label.text = "%d / %d" % [available, required]
 	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	count_label.add_theme_color_override("font_color", MOSS if available >= required else CORAL)
-	count_label.add_theme_font_size_override("font_size", 15)
+	count_label.add_theme_font_size_override("font_size", 14)
 	hbox.add_child(count_label)
 
 	ingredient_list.add_child(row)

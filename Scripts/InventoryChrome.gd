@@ -1,30 +1,33 @@
 extends Control
-## Machined corner hardware drawn over the field-case console.
+## Subtle machined edge accents drawn over the main console.
 
-const BRASS := Color(0.86, 0.71, 0.49, 0.9)
-const BRASS_FAINT := Color(0.86, 0.71, 0.49, 0.28)
-const CORAL := Color(1.0, 0.369, 0.478, 0.95)
+const ACCENT := Color(0.33, 0.80, 0.74, 0.95)
+const FAINT := Color(0.82, 0.88, 0.90, 0.20)
+
+var _accent: Color = ACCENT
+
+
+func set_accent(color: Color) -> void:
+	_accent = color
+	queue_redraw()
 
 
 func _draw() -> void:
 	var s := get_rect().size
-	var pad := 3.0
-	var len := 22.0
-	var x1 := s.x - pad
-	var y1 := s.y - pad
+	var pad := 2.0
+	var length := 18.0
 
 	for corner in [
 		[Vector2(pad, pad), Vector2(1, 1)],
-		[Vector2(x1, pad), Vector2(-1, 1)],
-		[Vector2(x1, y1), Vector2(-1, -1)],
-		[Vector2(pad, y1), Vector2(1, -1)],
+		[Vector2(s.x - pad, pad), Vector2(-1, 1)],
+		[Vector2(s.x - pad, s.y - pad), Vector2(-1, -1)],
+		[Vector2(pad, s.y - pad), Vector2(1, -1)],
 	]:
 		var p: Vector2 = corner[0]
 		var d: Vector2 = corner[1]
-		draw_line(p, p + Vector2(d.x * len, 0), BRASS, 2.0)
-		draw_line(p, p + Vector2(0, d.y * len), BRASS, 2.0)
-		var inner := p + Vector2(d.x * 5.0, d.y * 5.0)
-		draw_line(inner, inner + Vector2(d.x * (len - 8.0), 0), BRASS_FAINT, 1.0)
+		draw_line(p, p + Vector2(d.x * length, 0), FAINT, 1.0)
+		draw_line(p, p + Vector2(0, d.y * length), FAINT, 1.0)
 
-	# Single coral signal bar on the top-left rail.
-	draw_rect(Rect2(26.0, 4.0, 18.0, 3.0), CORAL)
+	# Accent tab on the top rail, mirrored faint tab on the bottom rail.
+	draw_rect(Rect2(24.0, 0.0, 36.0, 2.0), _accent)
+	draw_rect(Rect2(s.x - 60.0, s.y - 2.0, 36.0, 2.0), Color(_accent.r, _accent.g, _accent.b, 0.40))

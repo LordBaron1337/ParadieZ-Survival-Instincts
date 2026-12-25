@@ -412,3 +412,98 @@ func craft(recipe: RecipeResource) -> bool:
 
 func update_total_weight() -> void:
 	total_weight = _calculate_weight(inventory_slots)
+
+
+## Move or swap the contents of two slots. Stacks merge up to max_stack.
+func move_item(from_index: int, to_index: int) -> bool:
+	if from_index == to_index:
+		return false
+	if from_index < 0 or to_index < 0:
+		return false
+	if from_index >= inventory_slots.size() or to_index >= inventory_slots.size():
+		return false
+
+	var source: Dictionary = inventory_slots[from_index]
+	var target: Dictionary = inventory_slots[to_index]
+	var source_item = source["item"]
+	if source_item == null or not (source_item is ItemResource):
+		return false
+
+	var source_qty: int = int(source["quantity"])
+	if target["item"] == source_item:
+		var room: int = maxi(int(source_item.max_stack) - int(target["quantity"]), 0)
+		if room <= 0:
+			return false
+		var moved: int = mini(room, source_qty)
+		target["quantity"] = int(target["quantity"]) + moved
+		source["quantity"] = source_qty - moved
+		if int(source["quantity"]) <= 0:
+			source["item"] = null
+			source["quantity"] = 0
+	elif target["item"] == null:
+		target["item"] = source_item
+		target["quantity"] = source_qty
+		source["item"] = null
+		source["quantity"] = 0
+	else:
+		var target_item = target["item"]
+		var target_qty: int = int(target["quantity"])
+		target["item"] = source_item
+		target["quantity"] = source_qty
+		source["item"] = target_item
+		source["quantity"] = target_qty
+
+	update_total_weight()
+	inventory_changed.emit()
+	inventory_updated.emit()
+	return true
+
+
+## Reorder owned items. mode: name_az, name_za, weight, category, stack.
+func sort_inventory(mode: String) -> void:
+	var used: Array = []
+	var empty: Array = []
+	for slot in inventory_slots:
+		var item = slot.get("item", null)
+		if item != null and int(slot.get("quantity", 0)) > 0:
+			used.append(slot)
+		else:
+			slot["item"] = null
+			slot["quantity"] = 0
+			empty.append(slot)
+
+	if used.size() > 1:
+		used.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return _slot_sorts_before(a, b, mode)
+		)
+
+	var merged: Array = used + empty
+	for i in range(merged.size()):
+		merged[i]["slot_index"] = i
+	inventory_slots = merged
+
+	update_total_weight()
+	inventory_changed.emit()
+	inventory_updated.emit()
+
+
+func _slot_sorts_before(a: Dictionary, b: Dictionary, mode: String) -> bool:
+	var item_a = a["item"]
+	var item_b = b["item"]
+	if not (item_a is ItemResource) or not (item_b is ItemResource):
+		return false
+	match mode:
+		"name_za":
+			return item_a.name.to_lower() > item_b.name.to_lower()
+		"weight":
+			return (item_a.weight * int(a["quantity"])) > (item_b.weight * int(b["quantity"]))
+		"category":
+			if item_a.category != item_b.category:
+				return item_a.category.to_lower() < item_b.category.to_lower()
+			return item_a.name.to_lower() < item_b.name.to_lower()
+		"stack":
+			if int(a["quantity"]) != int(b["quantity"]):
+				return int(a["quantity"]) > int(b["quantity"])
+			return item_a.name.to_lower() < item_b.name.to_lower()
+		_:
+			return item_a.name.to_lower() < item_b.name.to_lower()
