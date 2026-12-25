@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://Resources/Recipes/WoodenAxe.tres" id="23_recipe_axe"]
 [ext_resource type="Resource" path="res://Resources/Recipes/StonePickaxe.tres" id="24_recipe_pickaxe"]
 [ext_resource type="Resource" path="res://Resources/Recipes/Torch.tres" id="25_recipe_torch"]
+[ext_resource type="PackedScene" path="res://Entities/ResourceNodes/resource_node.tscn" id="26_resource_node"]
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_h2yge"]
 _shader_parameters = {
@@ -230,3 +231,62 @@ ExtResource("20_item_stick"): 2,
 ExtResource("21_item_flint"): 2,
 ExtResource("22_item_metal"): 2
 }
+
+[node name="ResourceNodes" type="Node3D" parent="."]
+
+[node name="Tree_01" parent="ResourceNodes" instance=ExtResource("26_resource_node")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -4)
+display_name = "Tree"
+item = ExtResource("18_item_wood")
+min_quantity = 2
+max_quantity = 3
+max_uses = 4
+respawn_time = 90.0
+
+[node name="Tree_02" parent="ResourceNodes" instance=ExtResource("26_resource_node")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -3)
+display_name = "Fallen Branches"
+item = ExtResource("20_item_stick")
+min_quantity = 2
+max_quantity = 3
+max_uses = 3
+respawn_time = 75.0
+
+[node name="Tree_03" parent="ResourceNodes" instance=ExtResource("26_resource_node")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 2)
+display_name = "Tree"
+item = ExtResource("18_item_wood")
+min_quantity = 2
+max_quantity = 3
+max_uses = 4
+respawn_time = 90.0
+
+[node name="Rock_01" parent="ResourceNodes" instance=ExtResource("26_resource_node")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 2.5)
+display_name = "Rock"
+item = ExtResource("19_item_stone")
+min_quantity = 1
+max_quantity = 2
+max_uses = 3
+respawn_time = 60.0
+visual_kind = 1
+
+[node name="Rock_02" parent="ResourceNodes" instance=ExtResource("26_resource_node")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 4)
+display_name = "Flint Rock"
+item = ExtResource("21_item_flint")
+min_quantity = 1
+max_quantity = 1
+max_uses = 2
+respawn_time = 120.0
+visual_kind = 1
+
+[node name="Bush_01" parent="ResourceNodes" instance=ExtResource("26_resource_node")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -5.5)
+display_name = "Bush"
+item = ExtResource("20_item_stick")
+min_quantity = 1
+max_quantity = 2
+max_uses = 2
+respawn_time = 45.0
+visual_kind = 2
