@@ -1,0 +1,70 @@
+{
+  "activity": "day",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "flee",
+    "idle",
+    "run",
+    "sleep",
+    "take_damage",
+    "walk"
+  ],
+  "animations_path": "res://SurvivalAnimals/Forest/Animations/deer_anims.res",
+  "behavior": "passive",
+  "biome": "Forest",
+  "damage": 8,
+  "detect_range": 22.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "raw_meat",
+      "max": 4,
+      "min": 2
+    },
+    {
+      "chance": 1.0,
+      "item": "hide",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.7,
+      "item": "bone",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.4,
+      "item": "antler",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.25,
+      "item": "fat",
+      "max": 1,
+      "min": 1
+    }
+  ],
+  "flee_at_health": 0.5,
+  "group_size": [
+    1,
+    4
+  ],
+  "health": 50,
+  "icon": "res://SurvivalAnimals/Forest/Icons/icon_deer.png",
+  "id": "deer",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Forest/Models/deer_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Forest/Models/deer_mesh_lod1.res",
+  "name": "Deer",
+  "prefab": "res://SurvivalAnimals/Forest/Prefabs/deer.tscn",
+  "run_speed": 8.0,
+  "spawn_rate_per_min": 0.4,
+  "walk_speed": 2.2
+}

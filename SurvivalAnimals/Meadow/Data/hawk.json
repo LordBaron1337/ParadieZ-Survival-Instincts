@@ -1,0 +1,71 @@
+{
+  "activity": "day",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "fly",
+    "glide",
+    "idle",
+    "sleep",
+    "take_damage"
+  ],
+  "animations_path": "res://SurvivalAnimals/Meadow/Animations/hawk_anims.res",
+  "behavior": "neutral",
+  "biome": "Meadow",
+  "damage": 10,
+  "detect_range": 35.0,
+  "dive_speed": 16.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "poultry_meat",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 1.0,
+      "item": "feathers",
+      "max": 4,
+      "min": 2
+    },
+    {
+      "chance": 0.8,
+      "item": "bone",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.45,
+      "item": "talon",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.3,
+      "item": "beak",
+      "max": 1,
+      "min": 1
+    }
+  ],
+  "flying": true,
+  "group_size": [
+    1,
+    2
+  ],
+  "health": 30,
+  "hover_height": 4.0,
+  "icon": "res://SurvivalAnimals/Meadow/Icons/icon_hawk.png",
+  "id": "hawk",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Meadow/Models/hawk_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Meadow/Models/hawk_mesh_lod1.res",
+  "name": "Hawk",
+  "prefab": "res://SurvivalAnimals/Meadow/Prefabs/hawk.tscn",
+  "run_speed": 9.0,
+  "spawn_rate_per_min": 0.3,
+  "walk_speed": 1.2
+}

@@ -24,8 +24,8 @@ SS = 2  # supersampling inside one cell
 # ---------------------------------------------------------------- cell tables
 # (name, base colour, style, pattern)
 DEER_CELLS = [
-    ("coat",      (142, 96, 60),   "fur",   None),
-    ("coat_dark", (104, 68, 44),   "fur",   None),
+    ("coat",      (134, 96, 68),   "fur",   None),
+    ("coat_dark", (98, 68, 48),    "fur",   None),
     ("belly",     (212, 190, 154), "fur",   None),
     ("mane",      (88, 58, 38),    "fur",   None),
     ("hoof",      (40, 32, 28),    "skin",  None),
@@ -35,28 +35,28 @@ DEER_CELLS = [
     ("ear_in",    (198, 154, 126), "fur",   None),
     ("leg",       (76, 50, 34),    "fur",   None),
     ("rump",      (228, 212, 182), "fur",   None),
-    ("ear_out",   (130, 86, 54),   "fur",   None),
+    ("ear_out",   (124, 88, 60),   "fur",   None),
 ]
 
 BOAR_CELLS = [
-    ("coat",     (80, 64, 50),    "bristle", None),
-    ("mane",     (104, 86, 64),   "bristle", "streaks"),
-    ("belly",    (116, 100, 84),  "bristle", None),
-    ("snout",    (152, 122, 110), "skin",    None),
+    ("coat",     (98, 80, 62),    "bristle", None),
+    ("mane",     (124, 102, 76),  "bristle", "streaks"),
+    ("belly",    (130, 112, 94),  "bristle", None),
+    ("snout",    (158, 128, 116), "skin",    None),
     ("hoof",     (30, 26, 24),    "skin",    None),
     ("tusk",     (226, 212, 176), "flat",    None),
     ("nose",     (42, 32, 30),    "skin",    None),
     ("eye",      (14, 10, 8),     "skin",    None),
     ("ear_in",   (152, 112, 100), "skin",    None),
-    ("leg",      (62, 48, 38),    "bristle", None),
-    ("tail",     (66, 52, 40),    "bristle", None),
-    ("hump",     (64, 50, 38),    "bristle", None),
-    ("ear_out",  (72, 58, 46),    "bristle", None),
+    ("leg",      (78, 62, 50),    "bristle", None),
+    ("tail",     (82, 66, 52),    "bristle", None),
+    ("hump",     (82, 64, 50),    "bristle", None),
+    ("ear_out",  (90, 72, 58),    "bristle", None),
 ]
 
 HAWK_CELLS = [
     ("back",       (128, 86, 52),   "feather", None),
-    ("wing",       (114, 76, 46),   "feather", "barring"),
+    ("wing",       (108, 74, 48),   "feather", None),
     ("chest",      (218, 196, 158), "feather", "streaks"),
     ("head",       (94, 62, 38),    "feather", None),
     ("beak",       (216, 162, 62),  "skin",    None),

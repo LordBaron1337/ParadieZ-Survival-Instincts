@@ -1,0 +1,70 @@
+{
+  "activity": "day_night",
+  "animations": [
+    "attack",
+    "death",
+    "eat",
+    "flee",
+    "idle",
+    "run",
+    "sleep",
+    "take_damage",
+    "walk"
+  ],
+  "animations_path": "res://SurvivalAnimals/Forest/Animations/boar_anims.res",
+  "behavior": "neutral",
+  "biome": "Forest",
+  "damage": 18,
+  "detect_range": 15.0,
+  "drops": [
+    {
+      "chance": 1.0,
+      "item": "raw_meat",
+      "max": 5,
+      "min": 3
+    },
+    {
+      "chance": 0.85,
+      "item": "thick_hide",
+      "max": 1,
+      "min": 1
+    },
+    {
+      "chance": 0.8,
+      "item": "bone",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.5,
+      "item": "tusk",
+      "max": 2,
+      "min": 1
+    },
+    {
+      "chance": 0.4,
+      "item": "fat",
+      "max": 2,
+      "min": 1
+    }
+  ],
+  "group_size": [
+    1,
+    3
+  ],
+  "health": 90,
+  "icon": "res://SurvivalAnimals/Forest/Icons/icon_boar.png",
+  "id": "boar",
+  "lod": {
+    "lod0_end": 26.0,
+    "lod1_end": 70.0
+  },
+  "mesh": "res://SurvivalAnimals/Forest/Models/boar_mesh.res",
+  "mesh_lod1": "res://SurvivalAnimals/Forest/Models/boar_mesh_lod1.res",
+  "name": "Wild Boar",
+  "prefab": "res://SurvivalAnimals/Forest/Prefabs/boar.tscn",
+  "retaliate": true,
+  "run_speed": 7.0,
+  "spawn_rate_per_min": 0.3,
+  "walk_speed": 1.8
+}
