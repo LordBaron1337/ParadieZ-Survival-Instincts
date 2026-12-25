@@ -387,7 +387,7 @@ def build_height(g):
     # ---- small rolling detail everywhere (kept tiny near water later)
     h += 0.55 * fbm(X, Z, 0.03, 3, 97) + 0.16 * fbm(X, Z, 0.11, 2, 98)
 
-    print("  base+peaks built in %.1fs, raw range %.1f..%.1f" % (time.time() - t0, float(h.min()), float(h.max())))
+    print("  base+peaks built in %.1fs, raw range %.1f..%.1f" % (time.time() - t0, float(h.min()), float(h.max())), flush=True)
 
             # ---- lake basins
     for lk in LAKES:
@@ -448,7 +448,7 @@ def build_height(g):
         hum = 0.75 + 0.95 * fbm(X, Z, 0.018, 4, 26) + 0.35 * np.abs(fbm(X, Z, 0.05, 3, 27)) + 0.25 * fbm(X, Z, 0.15, 2, 28)
         hs = lerp(h, hum, swamp)
         h = hs
-    print("  lakes/sea/rivers/swamp in %.1fs" % (time.time() - t0))
+    print("  lakes/sea/rivers/swamp in %.1fs" % (time.time() - t0), flush=True)
 
     # store biome weights for texturing
     g.biome_w = {k: v.astype(np.float32) for k, v in wnorm.items()}
@@ -486,7 +486,7 @@ def build_height(g):
     h += land * (0.22 * fbm(X, Z, 0.07, 3, 99) + 0.06 * fbm(X, Z, 0.21, 2, 100))
 
     g.h = h.astype(np.float32)
-    print("  height done in %.1fs: range %.2f .. %.2f" % (time.time() - t0, float(h.min()), float(h.max())))
+    print("  height done in %.1fs: range %.2f .. %.2f" % (time.time() - t0, float(h.min()), float(h.max())), flush=True)
     save_height_cache(g)
     return g.h
 
@@ -1568,37 +1568,58 @@ def write_metadata(g, manifest):
         json.dump(meta, f, indent=1)
 
 
+def _step(msg, t0):
+    print("[%.1fs] %s" % (time.time() - t0, msg), flush=True)
+
+
 def main():
     t0 = time.time()
     os.makedirs(DATA_DIR, exist_ok=True)
+    _step("start: create grid", t0)
     g = Grid()
-    if not ("--reuse" in sys.argv and load_height_cache(g)):
+    if "--reuse" in sys.argv and load_height_cache(g):
+        _step("height cache loaded", t0)
+    else:
+        _step("build height (this takes longest)...", t0)
         build_height(g)
     g.lakes = LAKES
     g.meshes = mesh_table()
+    _step("write height preview", t0)
     preview_height(g)
-    print("  height %.1fs" % (time.time() - t0))
+    _step("height done", t0)
 
+    _step("make terrain textures", t0)
     make_textures()
+    _step("build masks", t0)
     build_masks(g)
+    _step("paint control map", t0)
     paint_control(g)
+    _step("write terrain files", t0)
     write_terrain_files(g)
-    print("  textures+maps %.1fs" % (time.time() - t0))
+    _step("terrain data written", t0)
 
+    _step("place caves", t0)
     place_caves(g)
+    _step("build river data", t0)
     river_water_data(g)
+    _step("find ponds", t0)
     find_ponds(g)
+    _step("write map previews", t0)
     preview_maps(g)
 
+    _step("scatter instances", t0)
     scatter_instances(g)
+    _step("write instance files", t0)
     manifest = write_instances(g)
+    _step("write scatter masks", t0)
     write_scatter_masks(g)
+    _step("write metadata", t0)
     write_metadata(g, manifest)
     total = sum(m["count"] for m in manifest)
-    print("  scatter %.1fs: %d instances over %d meshes" % (time.time() - t0, total, len(manifest)))
+    _step("done: %d instances over %d meshes" % (total, len(manifest)), t0)
     for m in manifest:
-        print("    %3d %-24s %6d" % (m["id"], m["name"], m["count"]))
-    print("done in %.1fs" % (time.time() - t0))
+        print("    %3d %-24s %6d" % (m["id"], m["name"], m["count"]), flush=True)
+    _step("finished", t0)
 
 
 def preview_maps(g):
