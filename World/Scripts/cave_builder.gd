@@ -12,8 +12,10 @@ static func build(parent: Node3D, meta: Dictionary) -> void:
 		var c: Dictionary = caves[i]
 		var node := Node3D.new()
 		node.name = "Cave_%02d_%s" % [i, String(c["name"]).replace("'", "").replace(" ", "")]
-		node.position = Vector3(float(c["x"]), float(c["y"]), float(c["z"]))
-		node.rotation.y = atan2(float(c["dir_x"]), float(c["dir_z"]))
+		var dir := Vector3(float(c["dir_x"]), 0.0, float(c["dir_z"])).normalized()
+		# Nudge the mouth slightly out of the slope so the entrance is visible.
+		node.position = Vector3(float(c["x"]), float(c["y"]) + 0.4, float(c["z"])) - dir * 2.5
+		node.rotation.y = atan2(dir.x, dir.z)
 		parent.add_child(node)
 		_build_cave(node, c, 4242 + i * 97)
 
@@ -23,7 +25,8 @@ static func _build_cave(node: Node3D, c: Dictionary, seed_v: int) -> void:
 	rng.seed = seed_v
 	var length := float(c["length"])
 	var mouth_w := float(c["width"])
-	var rock := WorldMaterials.cave_rock()
+	var rock := WorldMaterials.cave_rock().duplicate() as StandardMaterial3D
+	rock.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var outer_rock := WorldMaterials.rock()
 
 	# ---- tunnel profile helpers
