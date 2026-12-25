@@ -1,5 +1,9 @@
-
 extends Control
+
+const PARCHMENT := Color(0.93, 0.89, 0.82, 1)
+const ASH := Color(0.58, 0.51, 0.64, 1)
+const CORAL := Color(1.0, 0.369, 0.478, 1)
+const MOSS := Color(0.62, 0.77, 0.54, 1)
 
 @export var recipe_list: VBoxContainer
 @export var recipe_name: Label
@@ -9,6 +13,8 @@ extends Control
 
 var inventory_manager: Node = null
 var selected_recipe: RecipeResource = null
+var _recipe_buttons: Dictionary = {}
+var _built_recipe_ids: String = ""
 
 
 func _ready() -> void:
@@ -20,14 +26,25 @@ func _ready() -> void:
 			craft_button.pressed.connect(_on_craft_button_pressed)
 
 	if inventory_manager == null:
-		push_warning("CraftingPanel: InventoryManager not found.")
 		return
 
 	if inventory_manager.has_signal("inventory_changed"):
-		if not inventory_manager.inventory_changed.is_connected(update_recipe_details):
-			inventory_manager.inventory_changed.connect(update_recipe_details)
+		if not inventory_manager.inventory_changed.is_connected(_on_inventory_changed):
+			inventory_manager.inventory_changed.connect(_on_inventory_changed)
 
 	update_recipe_list()
+	call_deferred("_deferred_init")
+
+
+func _deferred_init() -> void:
+	if inventory_manager == null:
+		_find_inventory_manager()
+		if inventory_manager != null:
+			if inventory_manager.has_signal("inventory_changed"):
+				if not inventory_manager.inventory_changed.is_connected(_on_inventory_changed):
+					inventory_manager.inventory_changed.connect(_on_inventory_changed)
+			update_recipe_list()
+			update_recipe_details()
 
 
 func _find_ui_nodes() -> void:
@@ -49,15 +66,16 @@ func _find_ui_nodes() -> void:
 
 func _find_inventory_manager() -> void:
 	var scene := get_tree().current_scene
+	if scene != null:
+		inventory_manager = scene.find_child("InventoryManager", true, false)
+		if inventory_manager != null:
+			return
+	inventory_manager = get_tree().root.find_child("InventoryManager", true, false)
 
-	if scene == null:
-		return
 
-	inventory_manager = scene.find_child(
-		"InventoryManager",
-		true,
-		false
-	)
+func _on_inventory_changed() -> void:
+	_refresh_recipe_buttons()
+	update_recipe_details()
 
 
 func update_recipe_list() -> void:
@@ -68,6 +86,7 @@ func update_recipe_list() -> void:
 	for child in recipe_list.get_children():
 		recipe_list.remove_child(child)
 		child.queue_free()
+	_recipe_buttons.clear()
 
 	if inventory_manager == null:
 		_find_inventory_manager()
@@ -79,29 +98,74 @@ func update_recipe_list() -> void:
 		push_warning("CraftingPanel: Recipe registry is missing.")
 		return
 
-	for recipe in inventory_manager.recipe_registry.values():
+	var registry: Dictionary = inventory_manager.recipe_registry
+	var ids: Array = registry.keys()
+	ids.sort()
+	var signature: String = str(ids)
+	if signature == _built_recipe_ids and not _recipe_buttons.is_empty():
+		_refresh_recipe_buttons()
+		update_recipe_details()
+		return
+
+	_built_recipe_ids = signature
+	for recipe in registry.values():
 		if recipe is RecipeResource:
 			_add_recipe_item(recipe)
+
+	if selected_recipe == null and not _recipe_buttons.is_empty():
+		selected_recipe = _recipe_buttons.keys()[0] as RecipeResource
+
+	_refresh_recipe_buttons()
+	update_recipe_details()
 
 
 func _add_recipe_item(recipe: RecipeResource) -> void:
 	var recipe_button := Button.new()
-	recipe_button.text = recipe.display_name
+	recipe_button.text = "  " + recipe.display_name
+	recipe_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	recipe_button.custom_minimum_size = Vector2(0, 40)
 	recipe_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-
-	recipe_button.pressed.connect(
-		_on_recipe_selected.bind(recipe)
-	)
-
+	recipe_button.pressed.connect(_on_recipe_selected.bind(recipe))
 	recipe_list.add_child(recipe_button)
+	_recipe_buttons[recipe] = recipe_button
+
+
+func _refresh_recipe_buttons() -> void:
+	for recipe in _recipe_buttons.keys():
+		var button: Button = _recipe_buttons[recipe]
+		if not is_instance_valid(button):
+			continue
+		var craftable := _can_craft(recipe)
+		var is_current: bool = selected_recipe == recipe
+		button.add_theme_color_override("font_color", CORAL if is_current else (PARCHMENT if craftable else ASH))
+		button.add_theme_color_override("font_hover_color", PARCHMENT)
+		if is_current:
+			var active := StyleBoxFlat.new()
+			active.bg_color = Color(0.28, 0.15, 0.22, 1)
+			active.border_width_left = 2
+			active.border_color = CORAL
+			active.content_margin_left = 12.0
+			active.content_margin_top = 8.0
+			active.content_margin_right = 10.0
+			active.content_margin_bottom = 8.0
+			active.corner_radius_top_left = 4
+			active.corner_radius_top_right = 4
+			active.corner_radius_bottom_right = 4
+			active.corner_radius_bottom_left = 4
+			button.add_theme_stylebox_override("normal", active)
+		else:
+			button.remove_theme_stylebox_override("normal")
 
 
 func _on_recipe_selected(recipe: RecipeResource) -> void:
 	selected_recipe = recipe
+	_refresh_recipe_buttons()
 	update_recipe_details()
 
 
 func update_recipe_details() -> void:
+	_refresh_recipe_buttons()
+
 	if selected_recipe == null:
 		return
 
@@ -118,63 +182,79 @@ func update_recipe_details() -> void:
 
 		for item_reference in selected_recipe.ingredients:
 			var ingredient: ItemResource = _resolve_item(item_reference)
-			var required: int = int(
-				selected_recipe.ingredients[item_reference]
-			)
+			var required: int = int(selected_recipe.ingredients[item_reference])
 
 			if ingredient == null:
 				continue
-
-			var row := HBoxContainer.new()
-
-			if ingredient.icon != null:
-				var icon := TextureRect.new()
-				icon.texture = ingredient.icon
-				icon.custom_minimum_size = Vector2(32, 32)
-				icon.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
-				icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				row.add_child(icon)
-
-			var available: int = 0
-
-			if inventory_manager != null:
-				available = inventory_manager.get_item_quantity(ingredient)
-
-			var quantity_label := Label.new()
-			quantity_label.text = (
-				ingredient.name
-				+ "  "
-				+ str(available)
-				+ " / "
-				+ str(required)
-			)
-
-			if available < required:
-				quantity_label.modulate = Color(1.0, 0.35, 0.3)
-			else:
-				quantity_label.modulate = Color(0.75, 0.9, 0.7)
-
-			row.add_child(quantity_label)
-			ingredient_list.add_child(row)
+			_add_ingredient_row(ingredient, required)
 
 	if craft_button != null:
 		craft_button.disabled = not _has_required_ingredients()
 
 
+func _add_ingredient_row(ingredient: ItemResource, required: int) -> void:
+	var row := PanelContainer.new()
+	var row_style := StyleBoxFlat.new()
+	row_style.bg_color = Color(0.09, 0.06, 0.12, 0.9)
+	row_style.border_width_left = 1
+	row_style.border_color = Color(0.42, 0.32, 0.25, 0.7)
+	row_style.content_margin_left = 8.0
+	row_style.content_margin_top = 5.0
+	row_style.content_margin_right = 10.0
+	row_style.content_margin_bottom = 5.0
+	row_style.corner_radius_top_left = 4
+	row_style.corner_radius_top_right = 4
+	row_style.corner_radius_bottom_right = 4
+	row_style.corner_radius_bottom_left = 4
+	row.add_theme_stylebox_override("panel", row_style)
+
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 12)
+	row.add_child(hbox)
+
+	if ingredient.icon != null:
+		var icon := TextureRect.new()
+		icon.texture = ingredient.icon
+		icon.custom_minimum_size = Vector2(34, 34)
+		icon.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		hbox.add_child(icon)
+
+	var name_label := Label.new()
+	name_label.text = ingredient.name
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.add_theme_color_override("font_color", PARCHMENT)
+	name_label.add_theme_font_size_override("font_size", 15)
+	hbox.add_child(name_label)
+
+	var available: int = 0
+	if inventory_manager != null:
+		available = inventory_manager.get_item_quantity(ingredient)
+
+	var count_label := Label.new()
+	count_label.text = "%d / %d" % [available, required]
+	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	count_label.add_theme_color_override("font_color", MOSS if available >= required else CORAL)
+	count_label.add_theme_font_size_override("font_size", 15)
+	hbox.add_child(count_label)
+
+	ingredient_list.add_child(row)
+
+
 func _has_required_ingredients() -> bool:
-	if selected_recipe == null or inventory_manager == null:
+	return selected_recipe != null and _can_craft(selected_recipe)
+
+
+func _can_craft(recipe: RecipeResource) -> bool:
+	if recipe == null or inventory_manager == null:
 		return false
 
-	for item_reference in selected_recipe.ingredients:
+	for item_reference in recipe.ingredients:
 		var ingredient: ItemResource = _resolve_item(item_reference)
-
 		if ingredient == null:
 			return false
 
-		var required: int = int(
-			selected_recipe.ingredients[item_reference]
-		)
-
+		var required: int = int(recipe.ingredients[item_reference])
 		if inventory_manager.get_item_quantity(ingredient) < required:
 			return false
 
@@ -197,8 +277,6 @@ func _on_craft_button_pressed() -> void:
 		return
 
 	if inventory_manager.craft(selected_recipe):
-		print("Crafting successful!")
 		update_recipe_details()
 	else:
-		print("Crafting failed!")
 		update_recipe_details()

@@ -11,13 +11,23 @@ var item_data: ItemResource = null
 var is_selected: bool = false
 var is_hovered: bool = false
 
-const NORMAL_STYLE = preload("res://Themes/InventoryTheme/SlotStyle.tres")
-const HOVER_STYLE = preload("res://Themes/InventoryTheme/HoverSlotStyle.tres")
-const SELECTED_STYLE = preload("res://Themes/InventoryTheme/SelectedSlotStyle.tres")
+const NORMAL_STYLE := preload("res://Themes/InventoryTheme/SlotStyle.tres")
+const HOVER_STYLE := preload("res://Themes/InventoryTheme/HoverSlotStyle.tres")
+const SELECTED_STYLE := preload("res://Themes/InventoryTheme/SelectedSlotStyle.tres")
+
+@onready var icon_rect: TextureRect = $Icon
+@onready var shadow_rect: TextureRect = $IconShadow
+@onready var quantity_plate: Panel = $QuantityPlate
+@onready var quantity_label: Label = $QuantityPlate/Quantity
+@onready var frame: Control = $Frame
+
+var _icon_tween: Tween = null
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	icon_rect.pivot_offset_ratio = Vector2(0.5, 0.5)
+	shadow_rect.pivot_offset_ratio = Vector2(0.5, 0.5)
 	_update_visual_style()
 	_update_icon()
 	_update_quantity()
@@ -39,6 +49,7 @@ func set_item(new_item: ItemResource, new_quantity: int) -> void:
 	)
 	_update_icon()
 	_update_quantity()
+	frame.set_state(is_hovered, is_selected, item_data != null)
 
 
 func clear() -> void:
@@ -68,28 +79,48 @@ func _update_visual_style() -> void:
 	else:
 		add_theme_stylebox_override("panel", NORMAL_STYLE)
 
+	frame.set_state(is_hovered, is_selected, item_data != null)
+
 
 func _update_icon() -> void:
-	var icon_rect = get_node_or_null("Icon") as TextureRect
-	if icon_rect:
-		icon_rect.texture = icon
-		icon_rect.visible = icon != null
+	if icon_rect == null:
+		return
+	icon_rect.texture = icon
+	shadow_rect.texture = icon
+	var visible_icon := icon != null
+	icon_rect.visible = visible_icon
+	shadow_rect.visible = visible_icon
 
 
 func _update_quantity() -> void:
-	var quantity_label = get_node_or_null("Quantity") as Label
-	if quantity_label:
-		quantity_label.text = str(quantity) if quantity > 1 else ""
+	if quantity_label == null:
+		return
+	var show_stack := quantity > 1
+	quantity_plate.visible = show_stack
+	quantity_label.text = str(quantity) if show_stack else ""
+
+
+func _animate_icon(target_scale: float) -> void:
+	if icon_rect == null or not is_instance_valid(icon_rect):
+		return
+	if _icon_tween != null and _icon_tween.is_running():
+		_icon_tween.kill()
+	_icon_tween = create_tween()
+	_icon_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_icon_tween.tween_property(icon_rect, "scale", Vector2.ONE * target_scale, 0.12)
+	_icon_tween.parallel().tween_property(shadow_rect, "scale", Vector2.ONE * target_scale, 0.12)
 
 
 func _on_mouse_entered() -> void:
 	is_hovered = true
 	_update_visual_style()
+	_animate_icon(1.07 if item_data != null else 1.0)
 
 
 func _on_mouse_exited() -> void:
 	is_hovered = false
 	_update_visual_style()
+	_animate_icon(1.0)
 
 
 func _gui_input(event: InputEvent) -> void:

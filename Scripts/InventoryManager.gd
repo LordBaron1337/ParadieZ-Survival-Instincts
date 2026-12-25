@@ -3,6 +3,7 @@ extends Node
 
 signal inventory_changed
 signal inventory_updated
+signal equipment_changed
 
 const INVENTORY_SLOT_COUNT: int = 40
 
@@ -13,6 +14,18 @@ const INVENTORY_SLOT_COUNT: int = 40
 var inventory_slots: Array = []
 var recipe_registry: Dictionary = {}
 var total_weight: float = 0.0
+var equipped_items: Dictionary = {}
+
+
+## Attach or detach gear for a named slot and notify 3D character previews.
+func set_equipped_item(slot: String, item: ItemResource) -> void:
+	if slot.is_empty():
+		return
+	if item == null:
+		equipped_items.erase(slot)
+	else:
+		equipped_items[slot] = item
+	equipment_changed.emit()
 
 
 func _ready() -> void:
@@ -130,6 +143,7 @@ func add_item(item_data: ItemResource, quantity: int = 1) -> int:
 		update_total_weight()
 		inventory_changed.emit()
 		inventory_updated.emit()
+		equipment_changed.emit()
 
 	return added
 
@@ -163,6 +177,7 @@ func remove_item(item_data: ItemResource, quantity: int = 1) -> int:
 		update_total_weight()
 		inventory_changed.emit()
 		inventory_updated.emit()
+		equipment_changed.emit()
 
 	return removed
 
@@ -340,6 +355,7 @@ func craft(recipe: RecipeResource) -> bool:
 
 	inventory_changed.emit()
 	inventory_updated.emit()
+	equipment_changed.emit()
 
 	print("Crafting successful: ", recipe.display_name)
 

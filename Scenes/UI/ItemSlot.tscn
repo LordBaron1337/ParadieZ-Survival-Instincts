@@ -1,15 +1,59 @@
 [gd_scene format=3 uid="uid://itemslot_12345"]
 
 [ext_resource type="Script" uid="uid://gk3w7ow6ycaj" path="res://Scripts/ItemSlot.gd" id="1_slot"]
+[ext_resource type="Script" path="res://Scripts/InventorySlotFrame.gd" id="2_frame"]
+
+[sub_resource type="StyleBoxFlat" id="QuantityPlate"]
+bg_color = Color(0.055, 0.035, 0.075, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.56, 0.36, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [node name="ItemSlot" type="Panel"]
-custom_minimum_size = Vector2(60, 60)
+custom_minimum_size = Vector2(64, 64)
 size_flags_horizontal = 3
 size_flags_vertical = 3
 mouse_filter = 0
 script = ExtResource("1_slot")
 
+[node name="IconShadow" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 9.0
+offset_right = -6.0
+offset_bottom = -7.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+modulate = Color(0, 0, 0, 0.5)
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Icon" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 7.0
+offset_right = -8.0
+offset_bottom = -9.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Frame" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -17,10 +61,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("2_frame")
 
-[node name="Quantity" type="Label" parent="."]
+[node name="QuantityPlate" type="Panel" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -29,10 +73,22 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 0
 grow_vertical = 0
-offset_left = -32.0
-offset_top = -22.0
-offset_right = -2.0
-offset_bottom = -2.0
+offset_left = -31.0
+offset_top = -23.0
+offset_right = -4.0
+offset_bottom = -4.0
 mouse_filter = 2
-horizontal_alignment = 2
-vertical_alignment = 2
+theme_override_styles/panel = SubResource("QuantityPlate")
+
+[node name="Quantity" type="Label" parent="QuantityPlate"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93, 0.89, 0.82, 1)
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+vertical_alignment = 1
