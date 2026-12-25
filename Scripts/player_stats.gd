@@ -40,6 +40,12 @@ signal stamina_recovered
 @export var regen_min_hunger: float = 50.0
 @export var regen_min_thirst: float = 50.0
 
+@export_group("Wiederbeleben")
+@export var respawn_health_ratio: float = 0.6
+@export var respawn_hunger_ratio: float = 0.6
+@export var respawn_thirst_ratio: float = 0.6
+@export var respawn_stamina_ratio: float = 1.0
+
 
 # =============================================================
 # INTERNE WERTE
@@ -52,6 +58,7 @@ var stamina: float
 var is_dead: bool = false
 var stamina_regen_timer: float = 0.0
 var _was_sprinting: bool = false
+var _damage_cause: String = ""
 
 
 # =============================================================
@@ -83,8 +90,10 @@ func _process(delta: float) -> void:
 
 	# Schaden, wenn etwas leer ist
 	if hunger <= 0.0:
+		_damage_cause = "starvation"
 		set_health(health - starvation_damage * delta)
 	if thirst <= 0.0:
+		_damage_cause = "dehydration"
 		set_health(health - dehydration_damage * delta)
 
 	# Langsam heilen, wenn satt und nicht durstig
@@ -198,4 +207,26 @@ func heal(amount: float) -> void:
 
 
 func damage(amount: float) -> void:
+	_damage_cause = "health"
 	set_health(health - amount)
+
+
+# =============================================================
+# TOD UND WIEDERBELEBEN
+# =============================================================
+
+func get_death_cause() -> String:
+	return _damage_cause
+
+
+## Reset the stats after the player presses RESPAWN on the death screen.
+func respawn() -> void:
+	is_dead = false
+	stamina_regen_timer = 0.0
+	_was_sprinting = false
+	_damage_cause = ""
+	health = clampf(max_health * respawn_health_ratio, 1.0, max_health)
+	hunger = clampf(max_hunger * respawn_hunger_ratio, 0.0, max_hunger)
+	thirst = clampf(max_thirst * respawn_thirst_ratio, 0.0, max_thirst)
+	stamina = clampf(max_stamina * respawn_stamina_ratio, 0.0, max_stamina)
+	emit_all()
