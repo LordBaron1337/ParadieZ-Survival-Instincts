@@ -25,6 +25,7 @@ class_name DistantRenderEngine
 @export var targets_per_frame: int = 256
 @export var manage_multimesh: bool = false
 @export var impostor_max_extent: float = 30.0
+@export var auto_cull_from_map: bool = true
 
 var _camera: Camera3D = null
 var _targets: Array = []
@@ -43,6 +44,8 @@ var _impostor_eligible: Dictionary = {} # node instance id -> bool
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	if auto_cull_from_map:
+		_apply_map_cull_distance()
 	_collect_targets()
 
 
@@ -100,6 +103,18 @@ func _find_camera_recursive(node: Node) -> Camera3D:
 		if r != null:
 			return r
 	return null
+
+
+func _apply_map_cull_distance() -> void:
+	var path := "res://World/Data/world.json"
+	if not FileAccess.file_exists(path):
+		return
+	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (meta is Dictionary):
+		return
+	var world_size := float((meta as Dictionary).get("world_size", 4096))
+	# Cover from the map centre to a corner, so the whole map can be seen.
+	cull_distance = world_size * 0.5 * 1.414 + 100.0
 
 
 func _collect_targets() -> void:
@@ -192,6 +207,10 @@ func _eligible_for_impostor(node: Node3D) -> bool:
 	var id := node.get_instance_id()
 	if _impostor_eligible.has(id):
 		return bool(_impostor_eligible[id])
+	# Auto-generated mesh pieces are too numerous to bake individually.
+	if String(node.name).begins_with("@"):
+		_impostor_eligible[id] = false
+		return false
 	var mesh := _get_mesh(node)
 	var ok := true
 	if mesh == null:
