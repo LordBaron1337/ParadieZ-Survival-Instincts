@@ -98,13 +98,7 @@ LAKES = [
 
 # Rivers: start -> mouth. levels = [(t in 0..1, water level in m), ...] (monotonic down)
 RIVERS = [
-    {
-        "name": "Tarn Falls",
-        "pts": [(-150, -770), (-40, -735), (110, -712), (240, -690), (360, -668), (470, -630), (560, -600), (640, -580)],
-        "levels": [(0.0, 106.0), (0.28, 103.0), (0.50, 99.0), (0.53, 70.0), (0.58, 67.0), (0.82, 38.0), (0.92, 31.0), (1.0, 30.0)],
-        "width": 4.5,
-        "seed": 31,
-    },
+    # Tarn Falls removed: it started in the mountains and carved a canyon
     {
         "name": "Mistflow",
         "pts": [(640, -580), (700, -455), (740, -320), (790, -180), (840, -60), (868, 40), (878, 120)],
@@ -126,13 +120,7 @@ RIVERS = [
         "width": 5.0,
         "seed": 34,
     },
-    {
-        "name": "Northrush",
-        "pts": [(480, -1300), (640, -1170), (800, -1040), (940, -880), (1050, -700), (1120, -500), (1190, -280), (1280, -60), (1350, 140), (1400, 330), (1440, 480)],
-        "levels": [(0.0, 150.0), (0.12, 128.0), (0.2, 112.0), (0.22, 84.0), (0.3, 70.0), (0.55, 44.0), (0.75, 22.0), (0.9, 6.0), (0.97, 0.5), (1.0, 0.0)],
-        "width": 6.0,
-        "seed": 35,
-    },
+    # Northrush removed: it started in the mountains and carved a canyon
 ]
 
 # Points of interest: name, kind, x, z, flat radius, yaw degrees
