@@ -45,8 +45,8 @@ float scene_depth(vec2 screen_uv, mat4 inv_proj) {
 
 void fragment() {
 	float thickness = max(scene_depth(SCREEN_UV, INV_PROJECTION_MATRIX) - (-VERTEX.z), 0.0);
-	vec2 uv1 = world_pos.xz * wave_scale + vec2(0.013, 0.021) * TIME * wave_speed + flow * TIME * flow_speed;
-	vec2 uv2 = world_pos.xz * wave_scale * 2.7 - vec2(0.017, 0.009) * TIME * wave_speed * 1.3 + flow * TIME * flow_speed * 1.6;
+	vec2 uv1 = world_pos.xz * wave_scale + vec2(0.013, 0.021) * TIME * wave_speed - flow * TIME * flow_speed;
+	vec2 uv2 = world_pos.xz * wave_scale * 2.7 - vec2(0.017, 0.009) * TIME * wave_speed * 1.3 - flow * TIME * flow_speed * 1.6;
 	vec2 uv3 = world_pos.xz * wave_scale * 0.45 + vec2(-0.009, 0.014) * TIME * wave_speed * 0.7;
 	float n1 = texture(noise_tex, uv1).r;
 	float n2 = texture(noise_tex, uv2).r;
