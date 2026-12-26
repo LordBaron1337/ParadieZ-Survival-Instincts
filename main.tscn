@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://dwme8bchs1ar3" path="res://Scenes/hud.tscn" id="14_w48qg"]
 [ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="15_pause"]
 [ext_resource type="Script" uid="uid://dgd55ccpukrhi" path="res://Scripts/InventoryManager.gd" id="16_inventory_mgr"]
+[ext_resource type="Script" path="res://Scripts/Rendering/distant_render_engine.gd" id="distant_render_engine"]
 [ext_resource type="Script" uid="uid://bgkr3jgku2a0y" path="res://Resources/Recipes/RecipeResource.gd" id="17_recipe_class"]
 [ext_resource type="Resource" path="res://Resources/Items/Wood.tres" id="18_item_wood"]
 [ext_resource type="Resource" path="res://Resources/Items/Stone.tres" id="19_item_stone"]
@@ -286,5 +287,8 @@ item = ExtResource("20_item_stick")
 max_uses = 2
 respawn_time = 45.0
 visual_kind = 2
+
+[node name="DistantRenderEngine" type="Node" parent="." unique_id=912345678]
+script = ExtResource("distant_render_engine")
 
 [node name="DeathScreen" parent="." unique_id=1999786881 instance=ExtResource("27_death_screen")]
