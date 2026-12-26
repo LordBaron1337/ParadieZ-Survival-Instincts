@@ -137,6 +137,18 @@ POIS = [
     ("Mire Stilt Hut", "hut", -140, 1075, 10, 60),
     ("Canyon Camp", "camp", -1170, -120, 12, 40),
     ("Overlook Camp", "camp", 1085, 545, 10, 300),
+    ("Abandoned Hut", "hut", -520, 120, 10, 140),
+    ("Fisher Camp", "camp", 760, -60, 12, 210),
+    ("Old Watchpost", "tower", 220, 620, 10, 45),
+    ("Collapsed Cabin", "hut", -980, 300, 10, 300),
+    ("Ruined Farm", "ruin", 350, -180, 18, 70),
+    ("Hunter Camp", "camp", -760, -200, 12, 15),
+    ("Wayside Shrine", "shrine", 150, 430, 10, 160),
+    ("Broken Cart", "wreck", -250, 260, 10, 35),
+    ("Stone Marker", "circle", -1320, 520, 12, 0),
+    ("Forest Shelter", "hut", 620, 560, 10, 260),
+    ("Lonely Camp", "camp", -1450, 850, 12, 90),
+    ("Fallen Tower", "tower", 300, 980, 10, 180),
 ]
 
 # Caves: name, entrance x, entrance z, heading degrees (0 = +x east, 90 = +z south), length, mouth width
