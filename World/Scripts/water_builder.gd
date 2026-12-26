@@ -47,7 +47,7 @@ static func build(parent: Node3D, meta: Dictionary) -> Node3D:
 	var noise: Texture2D = load(NOISE_TEX)
 
 	# ---- sea (south-east ocean, level 0)
-	var sea := _plane(Vector2(3600, 3600), Vector3(0, float(meta["sea_level"]), 0), _mat(noise, {
+	var sea := _plane(Vector2(3000, 3000), Vector3(1600.0, float(meta["sea_level"]), 1560.0), _mat(noise, {
 		"shallow_color": Color(0.10, 0.30, 0.30),
 		"deep_color": Color(0.008, 0.035, 0.075),
 		"depth_fade": 2.6,
