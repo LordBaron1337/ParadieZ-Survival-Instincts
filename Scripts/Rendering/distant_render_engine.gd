@@ -387,12 +387,15 @@ func _run_bake(original: Mesh) -> void:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = tex
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	# Alpha scissor writes depth so distant impostors are occluded by closer geometry.
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	mat.alpha_scissor_threshold = 0.5
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	var quad := QuadMesh.new()
-	quad.size = Vector2(2.0, 2.0)
+	quad.size = Vector2(max_dim, max_dim)
 	quad.material = mat
 
 	_impostor_cache[original] = quad
