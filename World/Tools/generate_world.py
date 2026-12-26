@@ -92,7 +92,7 @@ PEAKS = [
 LAKES = [
     {"name": "Mirror Lake", "x": 880, "z": 130, "r": 235, "level": 16.0, "depth": 15.0, "seed": 11},
     {"name": "Mistwater", "x": 640, "z": -580, "r": 150, "level": 30.0, "depth": 9.0, "seed": 12},
-    {"name": "High Tarn", "x": -150, "z": -770, "r": 64, "level": 106.0, "depth": 5.0, "seed": 13},
+    # High Tarn removed: it sat in the mountains and looked like a crater
     {"name": "Timber Pond", "x": -1080, "z": -420, "r": 55, "level": 40.0, "depth": 5.0, "seed": 14},
 ]
 
