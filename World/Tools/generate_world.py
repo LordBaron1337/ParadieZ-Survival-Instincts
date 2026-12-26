@@ -415,10 +415,10 @@ def build_height(g):
     print("  base+peaks built in %.1fs, raw range %.1f..%.1f" % (time.time() - t0, float(h.min()), float(h.max())), flush=True)
     gc.collect()
 
-            # ---- lake basins
+    # ---- lake basins (soft, no raised rim)
     for lk in LAKES:
         cx, cz, r0, level, depth = lk["x"], lk["z"], lk["r"], lk["level"], lk["depth"]
-        R = r0 * 2.1
+        R = r0 * 2.2
         za, zb, xa, xb = g.bbox(cx - R, cx + R, cz - R, cz + R)
         xs = X[za:zb, xa:xb]
         zs = Z[za:zb, xa:xb]
@@ -427,10 +427,10 @@ def build_height(g):
         th = np.arctan2(dz, dx)
         rr = np.sqrt(dx * dx + dz * dz) / (r0 * (1.0 + 0.17 * noise2(np.cos(th) * 2.4, np.sin(th) * 2.4, 1.0, lk["seed"]) + 0.075 * noise2(np.cos(th) * 8.0, np.sin(th) * 8.0, 1.0, lk["seed"] + 1)))
         sub = h[za:zb, xa:xb]
-        inside = level - depth * np.clip(1.0 - rr * rr, 0.0, 1.0) + 0.35 * fbm(xs, zs, 0.05, 2, lk["seed"] + 2) * smoothstep(0.95, 0.5, rr)
-        outside = level + 0.4 + (rr - 1.0) * r0 * 0.045 + 1.2 * fbm(xs, zs, 0.015, 3, lk["seed"] + 3) * smoothstep(1.0, 1.45, rr)
-        target = np.where(rr < 1.0, inside, outside)
-        blend = smoothstep(1.85, 0.95, rr)      # 1 inside lake, fades out by 1.85 r
+        floor = level - depth * np.clip(1.0 - rr * rr, 0.0, 1.0) + 0.25 * fbm(xs, zs, 0.05, 2, lk["seed"] + 2) * smoothstep(0.95, 0.5, rr)
+        # Only lower terrain inside the basin. Do not raise a rim around it.
+        target = np.minimum(sub, floor)
+        blend = smoothstep(1.35, 0.25, rr)
         sub[:] = lerp(sub, target, blend)
 
     # ---- sea shaping (south-east ocean)
